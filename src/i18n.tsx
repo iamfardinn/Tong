@@ -186,6 +186,11 @@ export function toLocalDigits(n: number | string, lang: Lang) {
   return lang === "bn" ? s.replace(/[0-9]/g, (d) => bnDigits[Number(d)]) : s;
 }
 
+/** Turns Bangla digits (০-৯) typed on a Bangla keyboard into 0-9, so number checks accept both. */
+export function toAsciiDigits(s: string) {
+  return s.replace(/[০-৯]/g, (d) => String(bnDigits.indexOf(d)));
+}
+
 /** "Class 9" → "নবম শ্রেণি" in Bangla; HSC labels pass through. */
 export function classLabel(className: string | undefined, lang: Lang) {
   if (!className) return "";

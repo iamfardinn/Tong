@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useLang } from "../i18n";
+import { useLang, toAsciiDigits } from "../i18n";
 import { useStore, sample } from "../data/store";
 import { Mascot } from "../components/Mascot";
 
@@ -22,7 +22,7 @@ export default function SignIn() {
     e.preventDefault();
     if (!name.trim()) return setError(t("errName"));
     if (mode === "school" && !classInfo) return setError(t("errClassCode"));
-    if (!/^01\d{9}$/.test(phone.replace(/\D/g, ""))) return setError(t("errPhone"));
+    if (!/^01\d{9}$/.test(toAsciiDigits(phone).replace(/\D/g, ""))) return setError(t("errPhone"));
     setError(null);
     setStep("otp");
   }
@@ -95,7 +95,7 @@ export default function SignIn() {
             <input
               className="field"
               value={otp}
-              onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              onChange={(e) => setOtp(toAsciiDigits(e.target.value).replace(/\D/g, "").slice(0, 6))}
               inputMode="numeric"
               autoComplete="one-time-code"
               style={{ letterSpacing: ".3em", fontSize: 22 }}
