@@ -4,7 +4,7 @@ import { hasKey, useLang } from "../i18n";
 import { useStore } from "../data/store";
 import { demoTutorReply, parseTutorReply, replyLanguage } from "../data/tutorDemo";
 import { TopBar } from "../components/TopBar";
-import { Mascot } from "../components/Mascot";
+import { Mascot, type Mood } from "../components/Mascot";
 
 export default function Tutor() {
   const { t } = useLang();
@@ -13,16 +13,30 @@ export default function Tutor() {
   const location = useLocation() as { state?: { question?: string } };
   const [text, setText] = useState(location.state?.question ?? "");
   const end = useRef<HTMLDivElement>(null);
+  // The demo reply is instant; hold it back briefly so the tutor is seen thinking.
+  const [thinking, setThinking] = useState(false);
+  const [poked, setPoked] = useState(0);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  function say(q: string, reply: string) {
+    tutorSay(q, reply);
+    setThinking(true);
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setThinking(false), 1100);
+  }
+
+  const mood: Mood = thinking ? "think" : poked ? "cheer" : tutor.length ? "happy" : "think";
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
-  }, [tutor.length]);
+  }, [tutor.length, thinking]);
 
   function ask(e: FormEvent) {
     e.preventDefault();
     const q = text.trim();
-    if (!q) return;
-    tutorSay(q, demoTutorReply(q));
+    if (!q || thinking) return;
+    say(q, demoTutorReply(q));
     setText("");
   }
 
@@ -32,7 +46,7 @@ export default function Tutor() {
   function pressChip(code: string) {
     if (code === "ask_classmate" || code === "ask_teacher") return navigate("/help");
     const label = hasKey(`chip_${code}`) ? t(`chip_${code}` as Parameters<typeof t>[0]) : code;
-    tutorSay(label, demoTutorReply(lastQuestion, code));
+    say(label, demoTutorReply(lastQuestion, code));
   }
 
   return (
@@ -40,7 +54,9 @@ export default function Tutor() {
       <TopBar />
       <h1 className="display">{t("tutorTitle")}</h1>
       <div className="tutor-intro">
-        <Mascot mood={tutor.length ? "happy" : "think"} size={72} />
+        <button type="button" className="poke" aria-label={t("pokeMascot")} onClick={() => setPoked((n) => n + 1)}>
+          <Mascot key={poked} mood={mood} size={112} className={poked ? "hop" : undefined} />
+        </button>
         <p>{t("tutorIntro")}</p>
       </div>
       <p className="demo-note">{t("tutorDemo")}</p>
@@ -55,9 +71,16 @@ export default function Tutor() {
             );
           const { text: body, chips } = parseTutorReply(turn.text);
           const isLast = i === tutor.length - 1;
+          if (isLast && thinking)
+            return (
+              <div key="thinking" className="msg teacher" role="status">
+                <span className="who"><Mascot face mood="think" size={36} className="avatar-mascot" /><span className="tag tag-rust">{t("tutorTitle")}</span></span>
+                <div className="balloon dots" aria-label={t("tutorThinking")}><i /><i /><i /></div>
+              </div>
+            );
           return (
             <div key={i} className="msg teacher">
-              <span className="who"><Mascot face size={30} className="avatar-mascot" /><span className="tag tag-rust">{t("tutorTitle")}</span></span>
+              <span className="who"><Mascot face size={36} className="avatar-mascot" /><span className="tag tag-rust">{t("tutorTitle")}</span></span>
               <div className="balloon" lang={replyLanguage(body)}>
                 {body}
                 {isLast && chips.length > 0 && (

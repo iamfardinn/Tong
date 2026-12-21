@@ -1,13 +1,14 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useLang, type TKey } from "../i18n";
 import { useStore } from "../data/store";
-import { Mascot, type Mood } from "../components/Mascot";
+import { Mascot } from "../components/Mascot";
+import { DuoScene, Petals, StudyScene } from "../components/Scene";
 
 // First-time welcome: three manga panels, one idea each. Shown once after sign-in.
-const steps: { title: TKey; body: TKey; mood: Mood }[] = [
-  { title: "welcome1Title", body: "welcome1", mood: "happy" },
-  { title: "welcome2Title", body: "welcome2", mood: "think" },
-  { title: "welcome3Title", body: "welcome3", mood: "cheer" },
+const steps: { title: TKey; body: TKey; art: ReactNode }[] = [
+  { title: "welcome1Title", body: "welcome1", art: <DuoScene /> },
+  { title: "welcome2Title", body: "welcome2", art: <StudyScene /> },
+  { title: "welcome3Title", body: "welcome3", art: <Mascot mood="think" size={230} className="scene" /> },
 ];
 
 export default function Welcome() {
@@ -28,7 +29,8 @@ export default function Welcome() {
 
       <section className="welcome-panel" key={i} aria-live="polite">
         <span className="welcome-step" aria-hidden="true">{num(i + 1)}/{num(list.length)}</span>
-        <Mascot mood={step.mood} size={150} />
+        <Petals />
+        <div className="welcome-art">{step.art}</div>
         <h1 className="display">{t(step.title)}</h1>
         <p>{t(step.body)}</p>
       </section>

@@ -4,6 +4,7 @@ import { useStore } from "../data/store";
 import { OfflineBanner, TopBar } from "../components/TopBar";
 import { ChatRows } from "../components/ChatRows";
 import { Mascot } from "../components/Mascot";
+import { StudyScene } from "../components/Scene";
 
 const isBn = (s: string) => /[\u0980-\u09FF]/.test(s);
 
@@ -24,6 +25,7 @@ export default function Home() {
       <div className="panels">
         {me?.schoolId && live ? (
           <Link to={`/chats/${live.id}`} className="panel panel-study">
+            <StudyScene className="study-art" />
             <span className="live">
               <span className="faces" aria-hidden="true">
                 {studying.map((id) => <span key={id}>{userById(id)?.name.slice(0, 1)}</span>)}
@@ -36,6 +38,7 @@ export default function Home() {
           </Link>
         ) : (
           <Link to="/tutor" className="panel panel-study">
+            <StudyScene className="study-art" />
             <h3>{t("panelTutor")}</h3>
             <p>{t("panelTutorSub")}</p>
             <span className="btn">{t("navTutor")}</span>
@@ -63,7 +66,7 @@ export default function Home() {
               <h3>{t("panelTutor")}</h3>
               <p>{t("panelTutorSub")}</p>
             </div>
-            <Mascot mood="think" size={64} className="panel-mascot" />
+            <Mascot mood="think" size={104} className="panel-mascot" />
           </Link>
         )}
       </div>

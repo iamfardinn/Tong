@@ -43,6 +43,8 @@ const dict = {
   panelStudyJoin: { bn: "যোগ দাও", en: "Join" },
   panelHelp: { bn: "কেউ আটকে আছে", en: "Someone is stuck" },
   panelHelpCount: { bn: "টি প্রশ্নের উত্তর দরকার", en: " questions need an answer" },
+  tutorThinking: { bn: "ভাবছি…", en: "Thinking…" },
+  pokeMascot: { bn: "হাই বলো", en: "Say hi" },
   panelHelpCountOne: { bn: "টি প্রশ্নের উত্তর দরকার", en: " question needs an answer" },
   panelNotes: { bn: "নতুন নোট", en: "New notes" },
   panelTutor: { bn: "AI টিউটরকে জিজ্ঞেস করো", en: "Ask the AI tutor" },

@@ -4,6 +4,7 @@ import { clockTime, useLang } from "../i18n";
 import { useStore } from "../data/store";
 import { useEscape } from "../components/useEscape";
 import { Empty } from "../components/Empty";
+import { Mascot } from "../components/Mascot";
 
 function useNow(ms = 1000) {
   const [now, setNow] = useState(Date.now());
@@ -121,6 +122,7 @@ export default function ChatView() {
       {burst && (
         <div className="burst" aria-hidden="true">
           <span>{lang === "bn" ? "শুরু!" : "GO!"}</span>
+          <Mascot mood="cheer" size={240} className="burst-mascot" />
         </div>
       )}
 

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useLang, toAsciiDigits } from "../i18n";
 import { useStore, sample } from "../data/store";
 import { Mascot } from "../components/Mascot";
+import { DuoScene, Petals } from "../components/Scene";
 
 // Demo sign-in: a class code from sample data, any 11-digit 01… number and any
 // 6-digit code. The real version sends the SMS code through Supabase phone auth.
@@ -43,6 +44,7 @@ export default function SignIn() {
   return (
     <main className="app signin">
       <section className="signin-hero">
+        <Petals />
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
           <span className="brand">PoraShona</span>
           <button className="lang-toggle" style={{ borderColor: "currentColor" }} onClick={() => setLang(lang === "bn" ? "en" : "bn")}>
@@ -56,7 +58,9 @@ export default function SignIn() {
           <li>{t("welcome2Title")}</li>
           <li>{t("welcome3Title")}</li>
         </ul>
-        <Mascot mood="cheer" size={104} className="hero-mascot" />
+        {/* the buddies react: a wince when something is wrong, a think while waiting for the SMS */}
+        <Mascot key={error ?? step} mood={error ? "oops" : step === "otp" ? "think" : "cheer"} size={118} className="hero-mascot hop" />
+        <DuoScene oops={!!error} className="hero-duo" />
       </section>
 
       <div className="signin-side">
