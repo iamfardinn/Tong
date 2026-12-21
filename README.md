@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # PoraShona web app — milestone 1
 
 The first build of the study chat web app from [the product spec](../docs/PRODUCT_SPEC.md). It's an installable web app (PWA) in Bangla and English that runs on **sample data in the browser**, so it can be tried before any backend or accounts exist.
@@ -43,3 +44,6 @@ Based on the reference image (paper, ink, rust, heavy condensed type) with manga
 - Real AI tutor (server-side call using [docs/ai-tutor/SYSTEM_PROMPT.md](../docs/ai-tutor/SYSTEM_PROMPT.md)).
 - Photo notes and voice notes, web push, SMS, moderation and reporting, cross-school study rooms. The teacher class view uses sample counts.
 - PNG app icons (only an SVG icon so far; some phones need PNGs to install).
+=======
+# porashona-webapp
+>>>>>>> 9233fd372507f1d2b144717225941296a4437288
