@@ -41,7 +41,7 @@ export default function SignIn() {
   }
 
   return (
-    <main className="app signin" style={{ paddingBottom: 32 }}>
+    <main className="app signin">
       <section className="signin-hero">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
           <span className="brand">PoraShona</span>
@@ -51,9 +51,15 @@ export default function SignIn() {
         </div>
         <h1 className="display">{lang === "bn" ? "একসাথে পড়ি" : "Study together"}</h1>
         <p>{t("tagline")}</p>
+        <ul className="hero-features">
+          <li>{t("welcome1Title")}</li>
+          <li>{t("welcome2Title")}</li>
+          <li>{t("welcome3Title")}</li>
+        </ul>
         <Mascot mood="cheer" size={104} className="hero-mascot" />
       </section>
 
+      <div className="signin-side">
       <h2 className="section-title">{mode === "school" ? t("signInTitle") : t("joinWithoutSchool")}</h2>
 
       {step === "details" ? (
@@ -105,6 +111,7 @@ export default function SignIn() {
           <button className="btn btn-block" type="submit">{t("verify")}</button>
         </form>
       )}
+      </div>
     </main>
   );
 }

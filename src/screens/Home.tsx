@@ -45,7 +45,7 @@ export default function Home() {
         <Link to="/help" className="panel panel-help halftone">
           <span className="sfx" aria-hidden="true">{num(openHelp)}!</span>
           <h3>{t("panelHelp")}</h3>
-          <p>{num(openHelp)} {t("panelHelpCount")}</p>
+          <p>{num(openHelp)}{t(openHelp === 1 ? "panelHelpCountOne" : "panelHelpCount")}</p>
         </Link>
 
         <Link to="/notes" className="panel panel-notes">
