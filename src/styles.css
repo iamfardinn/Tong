@@ -504,7 +504,8 @@ textarea { resize: vertical; min-height: 96px; }
   .sheet { max-width: 520px; border: var(--stroke) solid var(--ink); box-shadow: 10px 10px 0 var(--ink); }
   .toast { bottom: 24px; }
 
-  .welcome { max-width: 640px; }
+  /* the welcome screen shares the .app frame but not its sidebar grid */
+  .app.welcome { display: flex; max-width: 640px; padding-bottom: 28px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
