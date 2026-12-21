@@ -46,6 +46,21 @@ const dict = {
   chatsSub: { bn: "ক্লাস আর শিক্ষকের সাথে কথা বলো।", en: "Talk with your class and your teacher." },
   notesSub: { bn: "নিজের নোট দাও, অন্যের নোট নাও।", en: "Share what you wrote. Borrow what you missed." },
   helpSub: { bn: "আটকে গেলে জিজ্ঞেস করো, পারলে উত্তর দাও।", en: "Ask when you're stuck. Answer when you can." },
+  navPractice: { bn: "অনুশীলন", en: "Practice" },
+  practiceSub: { bn: "প্রতিদিন একটু করে। গাছটা ফুলে ভরে উঠবে।", en: "A little every day, and your tree blooms." },
+  focusTitle: { bn: "মনোযোগ", en: "Focus" },
+  cardsTitle: { bn: "ফ্ল্যাশকার্ড", en: "Flashcards" },
+  quizTitle: { bn: "এমসিকিউ", en: "MCQ test" },
+  planTitle: { bn: "পরিকল্পনা", en: "Planner" },
+  searchNotes: { bn: "নোট খোঁজো", en: "Search notes" },
+  savedOnly: { bn: "সেভ করা", en: "Saved" },
+  noNoteMatch: { bn: "এমন কোনো নোট নেই। অন্য শব্দ বা বিষয় দিয়ে দেখো।", en: "No notes match. Try another word or subject." },
+  writeAnswer: { bn: "উত্তর লেখো", en: "Write an answer" },
+  gotIt: { bn: "বুঝেছি, সমাধান হয়েছে", en: "Got it, mark solved" },
+  report: { bn: "রিপোর্ট", en: "Report" },
+  reportAsk: { bn: "রিপোর্ট করে লুকাবে?", en: "Report and hide?" },
+  reportDone: { bn: "মেসেজটা লুকানো হয়েছে। ডেমোতে রিপোর্ট এখনো শিক্ষকের কাছে যায় না, তাই জরুরি হলে সরাসরি জানাও।", en: "Message hidden. The demo doesn't send reports to a teacher yet, so tell one directly if it's serious." },
+  signOutSure: { bn: "সাইন আউট করলে এই ফোনের কার্ড, পরিকল্পনা আর হিসাব মুছে যাবে। আবার চাপো।", en: "This erases your cards, planner and streak on this device. Tap again to sign out." },
   tutorThinking: { bn: "ভাবছি…", en: "Thinking…" },
   pokeMascot: { bn: "হাই বলো", en: "Say hi" },
   panelHelpCountOne: { bn: "টি প্রশ্নের উত্তর দরকার", en: " question needs an answer" },
@@ -236,3 +251,9 @@ export const useLang = () => useContext(LangContext);
 
 /** True if the key exists in the dictionary (used to translate tutor button codes). */
 export const hasKey = (k: string): k is TKey => k in dict;
+
+/** Picks the interface language from content that may exist in both. */
+export function useBi() {
+  const { lang } = useLang();
+  return (x: string | { bn: string; en: string }) => (typeof x === "string" ? x : x[lang]);
+}

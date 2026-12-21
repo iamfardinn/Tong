@@ -3,24 +3,23 @@ import { Link, useParams } from "react-router-dom";
 import { clockTime, useLang } from "../i18n";
 import { useStore } from "../data/store";
 import { useEscape } from "../components/useEscape";
+import { useNow } from "../components/useNow";
 import { Empty } from "../components/Empty";
 import { Mascot } from "../components/Mascot";
-
-function useNow(ms = 1000) {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), ms);
-    return () => clearInterval(id);
-  }, [ms]);
-  return now;
-}
 
 export default function ChatView() {
   const { id } = useParams();
   const { t, num, lang } = useLang();
-  const { chats, messages, me, userById, send, startStudy, endStudy, online } = useStore();
+  const { chats, messages, me, userById, send, startStudy, endStudy, online, hiddenIds, reportMessage } = useStore();
   const chat = chats.find((c) => c.id === id);
-  const list = messages.filter((m) => m.chatId === id);
+  const list = messages.filter((m) => m.chatId === id && !hiddenIds.includes(m.id));
+  const [asking, setAsking] = useState<string | null>(null); // message whose report button was tapped once
+  const [toast, setToast] = useState(false);
+  useEffect(() => {
+    if (!toast) return;
+    const x = setTimeout(() => setToast(false), 7000);
+    return () => clearTimeout(x);
+  }, [toast]);
   const [text, setText] = useState("");
   const [sheet, setSheet] = useState(false);
   const [topic, setTopic] = useState("");
@@ -107,6 +106,16 @@ export default function ChatView() {
                 {m.status === "queued"
                   ? t("queued")
                   : clockTime(m.at, lang)}
+                {!mine && (
+                  <button className="report" onBlur={() => setAsking(null)} onClick={() => {
+                    if (asking !== m.id) return setAsking(m.id);
+                    reportMessage(m.id);
+                    setAsking(null);
+                    setToast(true);
+                  }}>
+                    {t(asking === m.id ? "reportAsk" : "report")}
+                  </button>
+                )}
               </span>
             </div>
           );
@@ -119,6 +128,7 @@ export default function ChatView() {
         <button className="btn" type="submit" disabled={!text.trim()}>{t("send")}</button>
       </form>
 
+      {toast && <div className="toast toast-long" role="status">{t("reportDone")}</div>}
       {burst && (
         <div className="burst" aria-hidden="true">
           <span>{lang === "bn" ? "শুরু!" : "GO!"}</span>

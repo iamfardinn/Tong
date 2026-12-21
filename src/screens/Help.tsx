@@ -14,7 +14,7 @@ const AI_OFFER_AFTER_MIN = 30; // spec §3.4: AI offers help when a request is u
 
 export default function Help() {
   const { t, lang, num } = useLang();
-  const { help, me, userById, postHelp, takeHelp } = useStore();
+  const { help, me, userById, postHelp, takeHelp, answerHelp, solveHelp } = useStore();
   const navigate = useNavigate();
   const [asking, setAsking] = useState(false);
 
@@ -58,6 +58,15 @@ export default function Help() {
                     </>
                   )}
                 </span>
+                {h.answers?.map((a, i) => (
+                  <span key={i} className="answer" lang={/[\u0980-\u09FF]/.test(a.text) ? "bn" : undefined}>
+                    <strong>{a.authorId === me?.id ? t("you") : userById(a.authorId)?.name}</strong> {a.text}
+                  </span>
+                ))}
+                {h.status === "helping" && h.helperId === me?.id && <AnswerBox onSend={(text) => answerHelp(h.id, text)} />}
+                {mine && h.status !== "solved" && (
+                  <button className="btn btn-ghost" style={{ alignSelf: "flex-start", position: "relative" }} onClick={() => solveHelp(h.id)}>{t("gotIt")}</button>
+                )}
                 {h.status === "open" && !mine && (
                   <button className="btn" style={{ alignSelf: "flex-start", position: "relative" }} onClick={() => takeHelp(h.id)}>{t("illHelp")}</button>
                 )}
@@ -85,6 +94,17 @@ export default function Help() {
         />
       )}
     </main>
+  );
+}
+
+function AnswerBox({ onSend }: { onSend: (text: string) => void }) {
+  const { t } = useLang();
+  const [text, setText] = useState("");
+  return (
+    <form className="inline-form" onSubmit={(e) => { e.preventDefault(); if (text.trim()) { onSend(text.trim()); setText(""); } }}>
+      <input className="field" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("writeAnswer")} aria-label={t("writeAnswer")} />
+      <button className="btn" disabled={!text.trim()}>{t("send")}</button>
+    </form>
   );
 }
 

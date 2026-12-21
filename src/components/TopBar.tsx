@@ -8,6 +8,7 @@ export function TopBar() {
   const { t, lang, setLang } = useLang();
   const { me, signOut } = useStore();
   const [menu, setMenu] = useState(false);
+  const [sure, setSure] = useState(false);
   useEscape(() => setMenu(false), menu);
   const school = sample.schools.find((s) => s.id === me?.schoolId);
 
@@ -20,7 +21,7 @@ export function TopBar() {
       <button className="lang-toggle" onClick={() => setLang(lang === "bn" ? "en" : "bn")} aria-label={t("language")}>
         {lang === "bn" ? "EN" : "বাং"}
       </button>
-      <button className="me-btn" onClick={() => setMenu(true)} aria-label={me?.name} aria-haspopup="dialog">
+      <button className="me-btn" onClick={() => { setSure(false); setMenu(true); }} aria-label={me?.name} aria-haspopup="dialog">
         {me?.name.slice(0, 1)}
       </button>
 
@@ -36,7 +37,8 @@ export function TopBar() {
                 <button aria-pressed={lang === "bn"} onClick={() => setLang("bn")}>বাংলা</button>
                 <button aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
               </div>
-              <button className="btn btn-ghost btn-block" onClick={signOut}>{t("signOut")}</button>
+              {sure && <p className="error" role="alert" style={{ margin: 0 }}>{t("signOutSure")}</p>}
+              <button className="btn btn-ghost btn-block" onClick={() => (sure ? signOut() : setSure(true))}>{t("signOut")}</button>
             </div>
           </div>
         </div>

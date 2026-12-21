@@ -69,6 +69,7 @@ export interface HelpRequest {
   at: number;
   status: "open" | "helping" | "solved";
   helperId?: string;
+  answers?: { authorId: string; text: string; at: number }[];
 }
 
 export interface TutorTurn {

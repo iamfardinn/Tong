@@ -13,7 +13,10 @@ const subjectIds = Object.keys(sample.subjects) as SubjectId[];
 
 export default function Notes() {
   const { t, lang, num } = useLang();
-  const { notes, me, userById, addNote } = useStore();
+  const { notes, me, userById, addNote, savedIds } = useStore();
+  const [query, setQuery] = useState("");
+  const [saved, setSaved] = useState(false);
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const [filter, setFilter] = useState<SubjectId | "all">("all");
   const [adding, setAdding] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -22,6 +25,11 @@ export default function Notes() {
   const visible = notes
     .filter((n) => (me?.schoolId ? n.schoolId === me.schoolId || (n.visibility === "cross" && !n.pending) : n.visibility === "cross" && !n.pending))
     .filter((n) => filter === "all" || n.subject === filter)
+    .filter((n) => !saved || savedIds.includes(n.id))
+    .filter((n) => {
+      const hay = [n.title, n.body, userById(n.authorId)?.name, sample.subjects[n.subject].bn, sample.subjects[n.subject].en].join(" ").toLowerCase();
+      return words.every((w) => hay.includes(w));
+    })
     .sort((a, b) => Number(!!b.verifiedBy) - Number(!!a.verifiedBy) || b.helpful - a.helpful);
 
   return (
@@ -33,15 +41,17 @@ export default function Notes() {
         {me?.schoolId && <button className="btn" onClick={() => setAdding(true)}>{t("uploadNote")}</button>}
       </PageHead>
 
+      <div className="search"><input className="field" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("searchNotes")} aria-label={t("searchNotes")} /></div>
       <div className="chips-row" role="group" aria-label={t("subject")}>
         <button aria-pressed={filter === "all"} onClick={() => setFilter("all")}>{t("allSubjects")}</button>
+        <button aria-pressed={saved} onClick={() => setSaved(!saved)}>{t("savedOnly")}</button>
         {subjectIds.map((s) => (
           <button key={s} aria-pressed={filter === s} onClick={() => setFilter(s)}>{sample.subjects[s][lang]}</button>
         ))}
       </div>
 
       {visible.length === 0 ? (
-        <Empty>{t("noNotes")}</Empty>
+        <Empty>{t(query || saved ? "noNoteMatch" : "noNotes")}</Empty>
       ) : (
         <ul className="list">
           {visible.map((n) => {

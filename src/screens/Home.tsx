@@ -5,6 +5,7 @@ import { OfflineBanner, TopBar } from "../components/TopBar";
 import { ChatRows } from "../components/ChatRows";
 import { Mascot } from "../components/Mascot";
 import { DuoScene, Petals, StudyScene } from "../components/Scene";
+import { TodayStrip } from "../components/Today";
 import { Kanji } from "../components/PageHead";
 import fuji from "../assets/fuji.webp";
 import garden from "../assets/garden.webp";
@@ -34,6 +35,8 @@ export default function Home() {
         <DuoScene className="hh-duo" />
         <Kanji>共に学ぶ</Kanji>
       </header>
+
+      <TodayStrip />
 
       <div className="panels">
         {me?.schoolId && live ? (

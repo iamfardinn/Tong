@@ -7,7 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["icon.svg"],
+      includeAssets: ["icon-192.png", "apple-touch-icon.png"],
       manifest: {
         name: "PoraShona — study together",
         short_name: "PoraShona",
@@ -15,10 +15,12 @@ export default defineConfig({
         lang: "bn",
         start_url: "/",
         display: "standalone",
-        background_color: "#E8E3DA",
-        theme_color: "#1C1917",
+        background_color: "#ECE5D8",
+        theme_color: "#17201D",
         icons: [
-          { src: "icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
+          { src: "icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
       },
       workbox: {

@@ -11,11 +11,13 @@ const icons: Record<string, ReactElement> = {
   notes: <path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7" />,
   help: <path d="M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.5" />,
   tutor: <path d="M12 3 2 8l10 5 10-5zM6 10.5V16c2 2 10 2 12 0v-5.5M21 8v6" />,
+  practice: <path d="M9 7h11v14H9zM5 17V3h11M12.5 14l2 2 3.5-4" />,
   class: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
 };
 
 const items: { to: string; icon: string; label: TKey }[] = [
   { to: "/", icon: "home", label: "navHome" },
+  { to: "/practice", icon: "practice", label: "navPractice" },
   { to: "/chats", icon: "chats", label: "navChats" },
   { to: "/notes", icon: "notes", label: "navNotes" },
   { to: "/help", icon: "help", label: "navHelp" },

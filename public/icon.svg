@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#E8E3DA"/>
-  <!-- speech balloon with a tail, ink outline -->
-  <path d="M96 120h320a40 40 0 0 1 40 40v168a40 40 0 0 1-40 40H236l-92 72 16-72H96a40 40 0 0 1-40-40V160a40 40 0 0 1 40-40z" fill="#FBF9F5" stroke="#1C1917" stroke-width="22" stroke-linejoin="round"/>
-  <!-- Bangla letter "প" for PoraShona -->
-  <text x="256" y="322" text-anchor="middle" font-family="Hind Siliguri, Noto Sans Bengali, sans-serif" font-weight="700" font-size="200" fill="#9E3B24">প</text>
-</svg>
