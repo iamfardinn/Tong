@@ -41,7 +41,7 @@ export default function SignIn() {
   }
 
   return (
-    <main className="app" style={{ paddingBottom: 32 }}>
+    <main className="app signin" style={{ paddingBottom: 32 }}>
       <section className="signin-hero">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
           <span className="brand">PoraShona</span>

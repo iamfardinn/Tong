@@ -24,7 +24,7 @@ export default function App() {
       </Suspense>
     );
   return (
-    <div className="app">
+    <div className="app shell">
       <div className="content">
         <Suspense fallback={null}>
           <Routes>

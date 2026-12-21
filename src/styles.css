@@ -452,7 +452,8 @@ textarea { resize: vertical; min-height: 96px; }
 /* ---------- laptops and school-lab computers ---------- */
 @media (min-width: 960px) {
   :root { --col: 1180px; }
-  .app {
+  /* the sidebar grid is only for the signed-in layout; sign-in and welcome stay one column */
+  .app.shell {
     display: grid; grid-template-columns: 196px minmax(0, 1fr);
     max-width: var(--col); padding-bottom: 0;
   }
@@ -504,8 +505,7 @@ textarea { resize: vertical; min-height: 96px; }
   .sheet { max-width: 520px; border: var(--stroke) solid var(--ink); box-shadow: 10px 10px 0 var(--ink); }
   .toast { bottom: 24px; }
 
-  /* the welcome screen shares the .app frame but not its sidebar grid */
-  .app.welcome { display: flex; max-width: 640px; padding-bottom: 28px; }
+  .app.welcome, .app.signin { max-width: 640px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
