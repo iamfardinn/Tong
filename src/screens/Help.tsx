@@ -1,0 +1,139 @@
+import { useState, type FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
+import { useLang } from "../i18n";
+import { useStore, sample } from "../data/store";
+import type { SubjectId } from "../data/types";
+import { OfflineBanner, TopBar } from "../components/TopBar";
+import { timeAgo } from "../components/ChatRows";
+import { useEscape } from "../components/useEscape";
+import { Empty } from "../components/Empty";
+
+const AI_OFFER_AFTER_MIN = 30; // spec §3.4: AI offers help when a request is untaken this long
+
+export default function Help() {
+  const { t, lang, num } = useLang();
+  const { help, me, userById, postHelp, takeHelp } = useStore();
+  const navigate = useNavigate();
+  const [asking, setAsking] = useState(false);
+
+  const order = { open: 0, helping: 1, solved: 2 } as const;
+  const list = [...help].sort((a, b) => order[a.status] - order[b.status] || b.at - a.at);
+
+  return (
+    <main className="page-pad">
+      <TopBar />
+      <OfflineBanner />
+      <h1 className="display">{t("helpTitle")}</h1>
+      <div style={{ padding: "0 16px 14px" }}>
+        <button className="btn" onClick={() => setAsking(true)}>{t("askForHelp")}</button>
+      </div>
+
+      {list.length === 0 ? (
+        <Empty mood="happy">{t("noHelp")}</Empty>
+      ) : (
+        <ul className="list">
+          {list.map((h) => {
+            const author = h.authorId === me?.id ? t("you") : userById(h.authorId)?.name;
+            const helper = h.helperId ? (h.helperId === me?.id ? t("you") : userById(h.helperId)?.name) : null;
+            const mine = h.authorId === me?.id;
+            const waitedMin = (Date.now() - h.at) / 60_000;
+            return (
+              <li key={h.id} className={`row${h.status === "open" ? " halftone" : ""}`} style={{ flexDirection: "column", alignItems: "stretch", position: "relative", overflow: "clip", opacity: h.status === "solved" ? 0.7 : 1 }}>
+                <span style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", position: "relative" }}>
+                  <span className="kicker">{sample.subjects[h.subject][lang]}, {t("chapter")} {h.chapter}</span>
+                  {h.urgency === "tonight" && h.status === "open" && <span className="tag tag-rust">{t("tonight")}</span>}
+                  {h.status === "solved" && <span className="tag tag-solid">{t("solved")}</span>}
+                </span>
+                <span className="balloon question" lang={/[\u0980-\u09FF]/.test(h.question) ? "bn" : undefined}>{h.question}</span>
+                <span className="byline" style={{ position: "relative", marginTop: 10 }}>
+                  {lang === "bn"
+                    ? `${author} জিজ্ঞেস করেছে, ${timeAgo(h.at, lang, num)}`
+                    : `${author === t("you") ? "You" : author} asked ${timeAgo(h.at, lang, num)}`}
+                  {helper && h.status === "helping" && (
+                    <>
+                      <br />
+                      <strong style={{ color: "var(--ink)" }}>{lang === "bn" ? `${helper} সাহায্য করছে` : `${helper} is helping`}</strong>
+                    </>
+                  )}
+                </span>
+                {h.status === "open" && !mine && (
+                  <button className="btn" style={{ alignSelf: "flex-start", position: "relative" }} onClick={() => takeHelp(h.id)}>{t("illHelp")}</button>
+                )}
+                {h.status === "open" && mine && waitedMin >= AI_OFFER_AFTER_MIN && (
+                  <span style={{ position: "relative", display: "grid", gap: 8 }}>
+                    <span>{t("aiOffer")}</span>
+                    <button className="btn btn-ghost" style={{ justifySelf: "start" }} onClick={() => navigate("/tutor", { state: { question: h.question } })}>
+                      {t("aiOfferYes")}
+                    </button>
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {asking && (
+        <AskSheet
+          onClose={() => setAsking(false)}
+          onPost={(h) => {
+            postHelp(h);
+            setAsking(false);
+          }}
+        />
+      )}
+    </main>
+  );
+}
+
+function AskSheet({ onClose, onPost }: { onClose: () => void; onPost: (h: { subject: SubjectId; chapter: string; question: string; urgency: "tonight" | "week" }) => void }) {
+  const { t, lang } = useLang();
+  const [subject, setSubject] = useState<SubjectId>("math");
+  const [chapter, setChapter] = useState("");
+  const [question, setQuestion] = useState("");
+  const [urgency, setUrgency] = useState<"tonight" | "week">("tonight");
+  useEscape(onClose);
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!question.trim()) return;
+    onPost({ subject, chapter: chapter.trim() || "—", question: question.trim(), urgency });
+  }
+
+  return (
+    <div className="sheet-backdrop" onClick={onClose}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="ask-title" onClick={(e) => e.stopPropagation()}>
+        <h2 className="section-title" id="ask-title">{t("askForHelp")}</h2>
+        <form className="form" onSubmit={submit}>
+          <label>
+            {t("helpQuestion")}
+            <textarea value={question} onChange={(e) => setQuestion(e.target.value)} placeholder={t("helpQuestionPh")} autoFocus required />
+          </label>
+          <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 10 }}>
+            <label>
+              {t("subject")}
+              <select value={subject} onChange={(e) => setSubject(e.target.value as SubjectId)}>
+                {(Object.keys(sample.subjects) as SubjectId[]).map((s) => <option key={s} value={s}>{sample.subjects[s][lang]}</option>)}
+              </select>
+            </label>
+            <label>
+              {t("chapter")}
+              <input className="field" value={chapter} onChange={(e) => setChapter(e.target.value)} inputMode="numeric" />
+            </label>
+          </div>
+          <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
+            <legend style={{ fontWeight: 600, marginBottom: 6 }}>{t("urgency")}</legend>
+            <div className="seg">
+              <button type="button" aria-pressed={urgency === "tonight"} onClick={() => setUrgency("tonight")}>{t("tonight")}</button>
+              <button type="button" aria-pressed={urgency === "week"} onClick={() => setUrgency("week")}>{t("thisWeek")}</button>
+            </div>
+          </fieldset>
+          <div style={{ display: "flex", gap: 8 }}>
+            <button className="btn" type="submit" style={{ flex: 1 }} disabled={!question.trim()}>{t("post")}</button>
+            <button className="btn btn-ghost" type="button" onClick={onClose}>{t("cancel")}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

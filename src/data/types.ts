@@ -1,0 +1,77 @@
+// Shapes of the app's data. The sample store (store.tsx) and, later, the
+// Supabase backend both provide these, so screens don't change when the backend arrives.
+
+export type Role = "student" | "teacher" | "admin";
+export type Bi = { bn: string; en: string }; // a label in both languages
+
+export interface User {
+  id: string;
+  name: string;
+  role: Role;
+  schoolId: string | null; // null = independent student (no partner school)
+  className?: string;
+}
+
+export interface School {
+  id: string;
+  name: Bi;
+}
+
+export interface Message {
+  id: string;
+  chatId: string;
+  authorId: string;
+  text: string;
+  at: number; // epoch ms
+  status: "sent" | "queued";
+}
+
+export interface StudySession {
+  topic: string;
+  endsAt: number;
+  startedBy: string;
+}
+
+export interface Chat {
+  id: string;
+  name: string;
+  kind: "group" | "direct";
+  memberIds: string[];
+  study?: StudySession;
+}
+
+export type SubjectId = "physics" | "chemistry" | "math" | "biology" | "bangla" | "english" | "ict";
+
+export interface Note {
+  id: string;
+  title: string;
+  subject: SubjectId;
+  chapter: string;
+  className: string;
+  authorId: string;
+  schoolId: string;
+  kind: "photo" | "typed";
+  pages: number;
+  verifiedBy?: string;
+  helpful: number;
+  visibility: "class" | "school" | "cross";
+  pending?: boolean; // cross-school share waiting for teacher approval
+  body?: string; // typed notes: the text
+}
+
+export interface HelpRequest {
+  id: string;
+  authorId: string;
+  subject: SubjectId;
+  chapter: string;
+  question: string;
+  urgency: "tonight" | "week";
+  at: number;
+  status: "open" | "helping" | "solved";
+  helperId?: string;
+}
+
+export interface TutorTurn {
+  role: "student" | "tutor";
+  text: string;
+}
