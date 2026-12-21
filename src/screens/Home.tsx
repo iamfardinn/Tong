@@ -4,11 +4,14 @@ import { useStore } from "../data/store";
 import { OfflineBanner, TopBar } from "../components/TopBar";
 import { ChatRows } from "../components/ChatRows";
 import { Mascot } from "../components/Mascot";
-import { StudyScene } from "../components/Scene";
+import { DuoScene, Petals, StudyScene } from "../components/Scene";
+import { Kanji } from "../components/PageHead";
+import fuji from "../assets/fuji.webp";
+import garden from "../assets/garden.webp";
 
 const isBn = (s: string) => /[\u0980-\u09FF]/.test(s);
 
-// Home is a manga page: one loud dark panel (Study Mode), quieter panels around it.
+// Home opens on a painted landscape, then manga panels: Study Mode loudest, quieter ones around it.
 export default function Home() {
   const { t, num } = useLang();
   const { chats, help, notes, me, userById } = useStore();
@@ -20,7 +23,17 @@ export default function Home() {
     <main className="page-pad">
       <TopBar />
       <OfflineBanner />
-      <h1 className="display">{t("homeHello")}</h1>
+      <header className="home-hero">
+        <img src={fuji} alt="" width="1760" height="1100" />
+        <Petals />
+        <div className="hh-copy">
+          <span className="ph-no" aria-hidden="true">{num("01")}</span>
+          <h1 className="display">{t("homeHello")}</h1>
+          <p>{t("tagline")}</p>
+        </div>
+        <DuoScene className="hh-duo" />
+        <Kanji>共に学ぶ</Kanji>
+      </header>
 
       <div className="panels">
         {me?.schoolId && live ? (
@@ -45,8 +58,9 @@ export default function Home() {
           </Link>
         )}
 
-        <Link to="/help" className="panel panel-help halftone">
-          <span className="sfx" aria-hidden="true">{num(openHelp)}!</span>
+        <Link to="/help" className="panel panel-help">
+          <span className="ph-pic"><img src={garden} alt="" loading="lazy" width="1200" height="750" /></span>
+          <span className="seal" aria-hidden="true">{num(openHelp)}</span>
           <h3>{t("panelHelp")}</h3>
           <p>{num(openHelp)}{t(openHelp === 1 ? "panelHelpCountOne" : "panelHelpCount")}</p>
         </Link>

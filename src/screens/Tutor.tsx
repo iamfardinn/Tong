@@ -4,6 +4,8 @@ import { hasKey, useLang } from "../i18n";
 import { useStore } from "../data/store";
 import { demoTutorReply, parseTutorReply, replyLanguage } from "../data/tutorDemo";
 import { TopBar } from "../components/TopBar";
+import { PageHead } from "../components/PageHead";
+import night from "../assets/night.webp";
 import { Mascot, type Mood } from "../components/Mascot";
 
 export default function Tutor() {
@@ -52,13 +54,12 @@ export default function Tutor() {
   return (
     <main className="page-pad">
       <TopBar />
-      <h1 className="display">{t("tutorTitle")}</h1>
-      <div className="tutor-intro">
-        <button type="button" className="poke" aria-label={t("pokeMascot")} onClick={() => setPoked((n) => n + 1)}>
-          <Mascot key={poked} mood={mood} size={112} className={poked ? "hop" : undefined} />
-        </button>
+      <PageHead no="05" kanji="先生" title={t("tutorTitle")} scene={night}>
         <p>{t("tutorIntro")}</p>
-      </div>
+      </PageHead>
+      <button type="button" className="poke" aria-label={t("pokeMascot")} onClick={() => setPoked((n) => n + 1)}>
+        <Mascot key={poked} mood={mood} size={150} className={poked ? "hop" : undefined} />
+      </button>
       <p className="demo-note">{t("tutorDemo")}</p>
 
       <div className="messages" style={{ paddingTop: 6 }}>

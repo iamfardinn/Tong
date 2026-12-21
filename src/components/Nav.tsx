@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import { NavLink } from "react-router-dom";
 import { useLang, type TKey } from "../i18n";
 import { useStore } from "../data/store";
+import { Kanji } from "./PageHead";
 
 // Simple line icons, drawn inline so no icon font is downloaded.
 const icons: Record<string, ReactElement> = {
@@ -28,6 +29,7 @@ export function Nav() {
   const shown = me?.role === "teacher" ? items.map((i) => (i.to === "/tutor" ? { to: "/class", icon: "class", label: "navClass" as TKey } : i)) : items;
   return (
     <nav className="nav" aria-label="Main">
+      <span className="rail-top" aria-hidden="true"><i lang="ja">学</i>PoraShona</span>
       <ul>
         {shown.map((i) => (
           <li key={i.to}>
@@ -40,6 +42,7 @@ export function Nav() {
           </li>
         ))}
       </ul>
+      <Kanji className="rail-foot">共に学ぶ</Kanji>
     </nav>
   );
 }

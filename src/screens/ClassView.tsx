@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import { classLabel, useLang } from "../i18n";
 import { useStore, sample } from "../data/store";
 import { OfflineBanner, TopBar } from "../components/TopBar";
+import { PageHead } from "../components/PageHead";
+import fuji from "../assets/fuji.webp";
 import { Empty } from "../components/Empty";
 
 const isBn = (s: string) => /[\u0980-\u09FF]/.test(s);
@@ -27,8 +29,7 @@ export default function ClassView() {
     <main className="page-pad">
       <TopBar />
       <OfflineBanner />
-      <h1 className="display">{t("classTitle")}</h1>
-      <p className="byline" style={{ margin: "-8px 16px 0" }}>{classLabel(me.className, lang)}</p>
+      <PageHead no="05" kanji="教室" title={t("classTitle")} scene={fuji}><p>{classLabel(me.className, lang)}</p></PageHead>
 
       <h2 className="section-title">{t("classWeek")}</h2>
       <p className="byline" style={{ margin: "-4px 16px 12px", maxWidth: "52ch" }}>{t("classWeekNote")}</p>
@@ -37,7 +38,7 @@ export default function ClassView() {
           const total = w.help + w.ai;
           return (
             <li key={w.subject + w.chapter}>
-              <span className="bar-label">{sample.subjects[w.subject][lang]}, {t("chapter")} {w.chapter}</span>
+              <span className="bar-label">{sample.subjects[w.subject][lang]}, {t("chapter")} {num(w.chapter)}</span>
               <span className="bar-track" aria-hidden="true">
                 <span className="bar-fill" style={{ width: `${(total / max) * 100}%` }} />
               </span>
@@ -56,7 +57,7 @@ export default function ClassView() {
             <li key={n.id} className="row note-row">
               <span className={`thumb thumb-${n.kind}`} aria-hidden="true"><span>{num(n.pages)}</span></span>
               <span className="main">
-                <span className="kicker">{sample.subjects[n.subject][lang]}, {t("chapter")} {n.chapter}</span>
+                <span className="kicker">{sample.subjects[n.subject][lang]}, {t("chapter")} {num(n.chapter)}</span>
                 <Link to={`/notes/${n.id}`} className="title" style={{ display: "block" }} lang={isBn(n.title) ? "bn" : "en"}>{n.title}</Link>
                 <span className="byline">{userById(n.authorId)?.name}</span>
                 <span className="tags">
@@ -76,7 +77,7 @@ export default function ClassView() {
           {open.map((h) => (
             <li key={h.id}>
               <Link to="/help" className="row" style={{ flexDirection: "column", alignItems: "stretch" }}>
-                <span className="kicker">{sample.subjects[h.subject][lang]}, {t("chapter")} {h.chapter}</span>
+                <span className="kicker">{sample.subjects[h.subject][lang]}, {t("chapter")} {num(h.chapter)}</span>
                 <span lang={isBn(h.question) ? "bn" : undefined} style={{ fontWeight: 600 }}>{h.question}</span>
                 <span className="byline">{userById(h.authorId)?.name}</span>
               </Link>

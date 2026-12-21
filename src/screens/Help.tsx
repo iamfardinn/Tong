@@ -6,6 +6,8 @@ import type { SubjectId } from "../data/types";
 import { OfflineBanner, TopBar } from "../components/TopBar";
 import { timeAgo } from "../components/ChatRows";
 import { useEscape } from "../components/useEscape";
+import { PageHead } from "../components/PageHead";
+import garden from "../assets/garden.webp";
 import { Empty } from "../components/Empty";
 
 const AI_OFFER_AFTER_MIN = 30; // spec §3.4: AI offers help when a request is untaken this long
@@ -23,10 +25,10 @@ export default function Help() {
     <main className="page-pad">
       <TopBar />
       <OfflineBanner />
-      <h1 className="display">{t("helpTitle")}</h1>
-      <div style={{ padding: "0 16px 14px" }}>
+      <PageHead no="04" kanji="質問" title={t("helpTitle")} scene={garden}>
+        <p>{t("helpSub")}</p>
         <button className="btn" onClick={() => setAsking(true)}>{t("askForHelp")}</button>
-      </div>
+      </PageHead>
 
       {list.length === 0 ? (
         <Empty mood="happy">{t("noHelp")}</Empty>
@@ -40,7 +42,7 @@ export default function Help() {
             return (
               <li key={h.id} className={`row${h.status === "open" ? " halftone" : ""}`} style={{ flexDirection: "column", alignItems: "stretch", position: "relative", overflow: "clip", opacity: h.status === "solved" ? 0.7 : 1 }}>
                 <span style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", position: "relative" }}>
-                  <span className="kicker">{sample.subjects[h.subject][lang]}, {t("chapter")} {h.chapter}</span>
+                  <span className="kicker">{sample.subjects[h.subject][lang]}, {t("chapter")} {num(h.chapter)}</span>
                   {h.urgency === "tonight" && h.status === "open" && <span className="tag tag-rust">{t("tonight")}</span>}
                   {h.status === "solved" && <span className="tag tag-solid">{t("solved")}</span>}
                 </span>

@@ -4,7 +4,8 @@ import { BrowserRouter } from "react-router-dom";
 import { registerSW } from "virtual:pwa-register";
 
 // Self-hosted fonts: only the subsets and weights the app uses.
-import "@fontsource/anton/latin-400.css";
+import "@fontsource/oranienbaum/latin-400.css";
+import "@fontsource/tiro-bangla/bengali-400.css";
 import "@fontsource/hind-siliguri/bengali-400.css";
 import "@fontsource/hind-siliguri/bengali-600.css";
 import "@fontsource/hind-siliguri/bengali-700.css";
@@ -12,6 +13,7 @@ import "@fontsource/hind-siliguri/latin-400.css";
 import "@fontsource/hind-siliguri/latin-600.css";
 import "@fontsource/hind-siliguri/latin-700.css";
 import "./styles.css";
+import "./japan.css";
 
 import { LangProvider } from "./i18n";
 import { StoreProvider } from "./data/store";

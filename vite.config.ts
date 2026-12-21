@@ -24,6 +24,8 @@ export default defineConfig({
       workbox: {
         // App shell and fonts are cached so the app opens offline.
         globPatterns: ["**/*.{js,css,html,svg,woff2}"],
+        // Scenery is cached the first time it is seen, so installing stays light on data.
+        runtimeCaching: [{ urlPattern: /\.webp$/, handler: "CacheFirst", options: { cacheName: "scenery", expiration: { maxEntries: 20 } } }],
       },
     }),
   ],

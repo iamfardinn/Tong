@@ -1,28 +1,27 @@
 /* ------------------------------------------------------------------
    PoraShona — visual system
-   Reference: concept-art portfolio (paper, ink, rust, condensed type)
-   + manga language: panel borders, speech balloons, halftone, speed lines.
-   One loud thing per screen; everything else quiet.
+   Manga language (panels, speech balloons, speed lines) on Japanese paper.
+   This file: structure and components. japan.css: scenery, lettering, finish.
 ------------------------------------------------------------------- */
 
 :root {
-  --paper: #e8e3da;      /* page */
-  --paper-hi: #f7f4ee;   /* balloons, inputs */
-  --paper-lo: #d8d2c7;   /* pressed / muted fills */
-  --ink: #1c1917;        /* text, panel borders */
+  --paper: #ece5d8;      /* page */
+  --paper-hi: #f9f4ea;   /* balloons, inputs */
+  --paper-lo: #dcd3c2;   /* pressed / muted fills */
+  --ink: #1d211f;        /* text, panel borders */
   --ink-soft: #5c5650;   /* secondary text */
-  --rust: #9e3b24;       /* the one accent: actions, live, teacher */
-  --night: #24211f;      /* dark panels (Study Mode) — dark in both themes */
-  --rust-text: #9e3b24;  /* rust used as text or lines on paper */
+  --rust: #a8321f;       /* the one accent: actions, live, teacher */
+  --night: #17201d;      /* dark panels (Study Mode) — dark in both themes */
+  --rust-text: #a8321f;  /* rust used as text or lines on paper */
   --on-dark: #f7f4ee;    /* text on night, chrome and rust surfaces */
   --on-dark-soft: #cfc8bd;
-  --chrome: #1c1917;     /* bottom nav / side rail */
+  --chrome: #17201d;     /* bottom nav / side rail */
   color-scheme: light;
 
-  --display: "Anton", "Hind Siliguri", sans-serif; /* Bangla falls back to Hind Siliguri */
+  --display: "Oranienbaum", "Tiro Bangla", serif; /* Bangla letters come from Tiro Bangla */
   --text: "Hind Siliguri", system-ui, sans-serif;
 
-  --stroke: 3px;
+  --stroke: 1.5px;
   --gutter: 10px;
   --nav-h: 64px;
   --col: 640px;
@@ -32,15 +31,15 @@
    Surfaces that are always dark (Study Mode, nav) keep --on-dark text. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #1b1917;
-    --paper-hi: #26231f;
-    --paper-lo: #33302b;
+    --paper: #151c1a;
+    --paper-hi: #1e2724;
+    --paper-lo: #2b3531;
     --ink: #ece6dc;
-    --ink-soft: #a9a196;
-    --rust: #a8402a;
+    --ink-soft: #a8aca1;
+    --rust: #ad3a25;
     --rust-text: #e3805f;
-    --night: #0f0e0d;
-    --chrome: #0d0c0b;
+    --night: #0d1412;
+    --chrome: #0e1513;
     color-scheme: dark;
   }
 }
@@ -93,13 +92,13 @@ a { color: inherit; }
   margin: 8px 16px 18px;
   text-wrap: balance;
 }
-:lang(bn) .display { font-weight: 700; line-height: 1.12; font-size: clamp(38px, 11vw, 68px); }
+:lang(bn) .display { font-weight: 400; line-height: 1.12; font-size: clamp(38px, 11vw, 68px); }
 .section-title {
   display: flex; align-items: center; gap: 10px;
   font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.1;
   margin: 26px 16px 12px;
 }
-:lang(bn) .section-title { font-weight: 700; }
+:lang(bn) .section-title { font-weight: 400; }
 .section-title::before { content: ""; width: 4px; height: 1.05em; background: var(--rust-text); }
 
 /* ---------- manga panels (home) ---------- */
@@ -115,7 +114,7 @@ a { color: inherit; }
   padding: 14px; min-height: 128px; display: flex; flex-direction: column; justify-content: flex-end;
 }
 .panel h3 { font-family: var(--display); font-weight: 400; font-size: 26px; line-height: 1; margin: 0 0 4px; position: relative; }
-:lang(bn) .panel h3 { font-weight: 700; font-size: 23px; line-height: 1.2; }
+:lang(bn) .panel h3 { font-weight: 400; font-size: 23px; line-height: 1.2; }
 .panel p { margin: 0; font-size: 15px; color: var(--ink-soft); position: relative; }
 
 /* halftone shading, fading across the panel */
@@ -167,7 +166,7 @@ a { color: inherit; }
   -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill;
   transform: rotate(-9deg); letter-spacing: -.02em;
 }
-:lang(bn) .sfx { font-weight: 700; font-size: 88px; }
+:lang(bn) .sfx { font-weight: 400; font-size: 88px; }
 .panel-help { min-height: 168px; }
 
 /* a slip of paper with a folded corner, listing newest notes */
@@ -227,7 +226,7 @@ a { color: inherit; }
   display: flex; align-items: flex-end; justify-content: flex-end; padding: 3px 5px;
 }
 .thumb span { position: relative; font-family: var(--display); font-size: 18px; line-height: 1; background: var(--paper); padding: 0 2px; }
-:lang(bn) .thumb span { font-weight: 700; font-size: 16px; }
+:lang(bn) .thumb span { font-weight: 400; font-size: 16px; }
 .thumb-photo { background-image: radial-gradient(circle, var(--ink) 1px, transparent 1.4px); background-size: 5px 5px; }
 .thumb-typed { background-image: repeating-linear-gradient(to bottom, transparent 0 8px, var(--ink-soft) 8px 9px); background-position: 0 6px; }
 .thumb::after { content: ""; position: absolute; top: -2px; right: -2px; width: 14px; height: 14px; background: linear-gradient(225deg, transparent 50%, var(--ink) 50% 60%, var(--paper-lo) 60%); }
@@ -259,7 +258,7 @@ a { color: inherit; }
 .welcome-panel .display { margin: 0; }
 .welcome-panel p { margin: 0; font-size: 18px; max-width: 32ch; }
 .welcome-step { position: absolute; top: 12px; left: 14px; font-family: var(--display); font-size: 18px; color: var(--rust-text); }
-:lang(bn) .welcome-step { font-weight: 700; }
+:lang(bn) .welcome-step { font-weight: 400; }
 .welcome-dots { display: flex; gap: 8px; justify-content: center; margin-bottom: 16px; }
 .welcome-dots span { width: 28px; height: 6px; border: 2px solid var(--ink); }
 .welcome-dots span.on { background: var(--ink); }
@@ -276,7 +275,7 @@ a { color: inherit; }
   border-right: 2px solid var(--ink);
 }
 .bar-num { font-family: var(--display); font-size: 22px; line-height: 1; min-width: 4.5ch; }
-:lang(bn) .bar-num { font-weight: 700; font-size: 19px; }
+:lang(bn) .bar-num { font-weight: 400; font-size: 19px; }
 .bar-num small { font-family: var(--text); font-size: 12px; font-weight: 600; color: var(--ink-soft); }
 
 /* ---------- note viewer ---------- */
@@ -387,7 +386,7 @@ textarea { resize: vertical; min-height: 96px; }
   transform: rotate(-6deg);
   animation: punch .45s cubic-bezier(.2,1.6,.4,1) .08s both;
 }
-:lang(bn) .burst span { font-weight: 700; }
+:lang(bn) .burst span { font-weight: 400; }
 @keyframes lines-in { from { transform: scale(1.6) rotate(-4deg); opacity: 0; } }
 @keyframes punch { from { transform: rotate(-6deg) scale(2.4); opacity: 0; } 60% { opacity: 1; } }
 @keyframes burst-out { 0%, 72% { opacity: 1; } 100% { opacity: 0; } }
@@ -596,10 +595,10 @@ textarea { resize: vertical; min-height: 96px; }
 @keyframes hop { 0% { transform: scale(1.1, .82) translateY(8%); } 45% { transform: scale(.95, 1.07) translateY(-10%); } 100% { transform: none; } }
 @keyframes jump-in { from { transform: translateY(100%); } }
 
-/* krishnachura petals */
+/* sakura petals */
 .petals { position: absolute !important; inset: 0; overflow: clip; pointer-events: none; }
 .petals span { position: absolute; top: -24px; animation: fall var(--fall) linear var(--delay) infinite; }
-.petals i { display: block; width: 100%; height: 100%; background: #e8734a; border-radius: 80% 10% 70% 20%; animation: flutter 2.7s ease-in-out var(--delay) infinite alternate; }
+.petals i { display: block; width: 100%; height: 100%; background: linear-gradient(135deg, #fde3e6, #ef9fb0); border-radius: 80% 10% 70% 20%; animation: flutter 2.7s ease-in-out var(--delay) infinite alternate; }
 @keyframes fall { to { transform: translateY(110dvh); } }
 @keyframes flutter { from { transform: translateX(-14px) rotate(-30deg); } to { transform: translateX(26px) rotate(130deg) scaleX(.55); } }
 

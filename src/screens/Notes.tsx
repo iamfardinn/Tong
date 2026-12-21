@@ -5,6 +5,8 @@ import { useStore, sample } from "../data/store";
 import type { Note, SubjectId } from "../data/types";
 import { OfflineBanner, TopBar } from "../components/TopBar";
 import { useEscape } from "../components/useEscape";
+import { PageHead } from "../components/PageHead";
+import room from "../assets/room.webp";
 import { Empty } from "../components/Empty";
 
 const subjectIds = Object.keys(sample.subjects) as SubjectId[];
@@ -26,7 +28,10 @@ export default function Notes() {
     <main className="page-pad">
       <TopBar />
       <OfflineBanner />
-      <h1 className="display">{t("notesTitle")}</h1>
+      <PageHead no="03" kanji="帳面" title={t("notesTitle")} scene={room}>
+        <p>{t("notesSub")}</p>
+        {me?.schoolId && <button className="btn" onClick={() => setAdding(true)}>{t("uploadNote")}</button>}
+      </PageHead>
 
       <div className="chips-row" role="group" aria-label={t("subject")}>
         <button aria-pressed={filter === "all"} onClick={() => setFilter("all")}>{t("allSubjects")}</button>
@@ -34,12 +39,6 @@ export default function Notes() {
           <button key={s} aria-pressed={filter === s} onClick={() => setFilter(s)}>{sample.subjects[s][lang]}</button>
         ))}
       </div>
-
-      {me?.schoolId && (
-        <div style={{ padding: "0 16px 12px" }}>
-          <button className="btn" onClick={() => setAdding(true)}>{t("uploadNote")}</button>
-        </div>
-      )}
 
       {visible.length === 0 ? (
         <Empty>{t("noNotes")}</Empty>
@@ -56,7 +55,7 @@ export default function Notes() {
                   <span>{num(n.pages)}</span>
                 </span>
                 <span className="main">
-                  <span className="kicker">{sample.subjects[n.subject][lang]}, {t("chapter")} {n.chapter}</span>
+                  <span className="kicker">{sample.subjects[n.subject][lang]}, {t("chapter")} {num(n.chapter)}</span>
                   <span className="title" style={{ display: "block" }} lang={/[\u0980-\u09FF]/.test(n.title) ? "bn" : "en"}>{n.title}</span>
                   <span className="byline">{author?.name}, {school?.name[lang]}</span>
                   <span className="tags">

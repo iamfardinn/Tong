@@ -43,6 +43,9 @@ const dict = {
   panelStudyJoin: { bn: "যোগ দাও", en: "Join" },
   panelHelp: { bn: "কেউ আটকে আছে", en: "Someone is stuck" },
   panelHelpCount: { bn: "টি প্রশ্নের উত্তর দরকার", en: " questions need an answer" },
+  chatsSub: { bn: "ক্লাস আর শিক্ষকের সাথে কথা বলো।", en: "Talk with your class and your teacher." },
+  notesSub: { bn: "নিজের নোট দাও, অন্যের নোট নাও।", en: "Share what you wrote. Borrow what you missed." },
+  helpSub: { bn: "আটকে গেলে জিজ্ঞেস করো, পারলে উত্তর দাও।", en: "Ask when you're stuck. Answer when you can." },
   tutorThinking: { bn: "ভাবছি…", en: "Thinking…" },
   pokeMascot: { bn: "হাই বলো", en: "Say hi" },
   panelHelpCountOne: { bn: "টি প্রশ্নের উত্তর দরকার", en: " question needs an answer" },
@@ -183,10 +186,10 @@ const LangContext = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (
 );
 
 const bnDigits = "০১২৩৪৫৬৭৮৯";
-/** Shows numbers in Bangla digits when the interface is in Bangla. */
+/** Shows numbers in the digits of the interface language. */
 export function toLocalDigits(n: number | string, lang: Lang) {
   const s = String(n);
-  return lang === "bn" ? s.replace(/[0-9]/g, (d) => bnDigits[Number(d)]) : s;
+  return lang === "bn" ? s.replace(/[0-9]/g, (d) => bnDigits[Number(d)]) : toAsciiDigits(s);
 }
 
 /** Turns Bangla digits (০-৯) typed on a Bangla keyboard into 0-9, so number checks accept both. */

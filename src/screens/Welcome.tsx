@@ -2,13 +2,17 @@ import { useState, type ReactNode } from "react";
 import { useLang, type TKey } from "../i18n";
 import { useStore } from "../data/store";
 import { Mascot } from "../components/Mascot";
+import { Kanji } from "../components/PageHead";
+import torii from "../assets/torii.webp";
+import room from "../assets/room.webp";
+import night from "../assets/night.webp";
 import { DuoScene, Petals, StudyScene } from "../components/Scene";
 
 // First-time welcome: three manga panels, one idea each. Shown once after sign-in.
-const steps: { title: TKey; body: TKey; art: ReactNode }[] = [
-  { title: "welcome1Title", body: "welcome1", art: <DuoScene /> },
-  { title: "welcome2Title", body: "welcome2", art: <StudyScene /> },
-  { title: "welcome3Title", body: "welcome3", art: <Mascot mood="think" size={230} className="scene" /> },
+const steps: { title: TKey; body: TKey; art: ReactNode; scene: string; kanji: string }[] = [
+  { title: "welcome1Title", body: "welcome1", art: <DuoScene />, scene: torii, kanji: "対話" },
+  { title: "welcome2Title", body: "welcome2", art: <StudyScene />, scene: room, kanji: "共に学ぶ" },
+  { title: "welcome3Title", body: "welcome3", art: <Mascot mood="think" size={230} className="scene" />, scene: night, kanji: "質問" },
 ];
 
 export default function Welcome() {
@@ -29,10 +33,16 @@ export default function Welcome() {
 
       <section className="welcome-panel" key={i} aria-live="polite">
         <span className="welcome-step" aria-hidden="true">{num(i + 1)}/{num(list.length)}</span>
-        <Petals />
-        <div className="welcome-art">{step.art}</div>
-        <h1 className="display">{t(step.title)}</h1>
-        <p>{t(step.body)}</p>
+        <div className="welcome-art">
+          <img src={step.scene} alt="" width="1200" height="750" />
+          <Petals />
+          {step.art}
+          <Kanji>{step.kanji}</Kanji>
+        </div>
+        <div className="welcome-copy">
+          <h1 className="display">{t(step.title)}</h1>
+          <p>{t(step.body)}</p>
+        </div>
       </section>
 
       <div className="welcome-dots" aria-hidden="true">

@@ -49,7 +49,7 @@ export function DuoScene({ className, oops = false }: { className?: string; oops
 // left %, size px, fall seconds, delay seconds (negative: already mid-fall on arrival)
 const PETALS = [[6, 15, 13, -2], [17, 11, 17, -9], [29, 17, 12, -6], [41, 12, 16, -13], [54, 15, 14, -4], [66, 10, 18, -11], [78, 16, 13, -8], [90, 12, 15, -1]];
 
-/** Krishnachura petals drifting down. Decoration only; hidden for reduced motion. */
+/** Sakura petals drifting down. Decoration only; hidden for reduced motion. */
 export function Petals() {
   return (
     <div className="petals" aria-hidden="true">

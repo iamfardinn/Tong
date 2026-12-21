@@ -31,7 +31,7 @@ export default function NoteView() {
       <header className="chat-head">
         <Link to="/notes" className="back" aria-label={t("backToNotes")}>‹</Link>
         <div style={{ minWidth: 0 }}>
-          <span className="kicker">{sample.subjects[n.subject][lang]}, {t("chapter")} {n.chapter}</span>
+          <span className="kicker">{sample.subjects[n.subject][lang]}, {t("chapter")} {num(n.chapter)}</span>
           <h1 lang={isBn(n.title) ? "bn" : "en"}>{n.title}</h1>
         </div>
       </header>

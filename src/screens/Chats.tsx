@@ -2,6 +2,8 @@ import { useLang } from "../i18n";
 import { useStore } from "../data/store";
 import { OfflineBanner, TopBar } from "../components/TopBar";
 import { ChatRows } from "../components/ChatRows";
+import { PageHead } from "../components/PageHead";
+import torii from "../assets/torii.webp";
 import { Empty } from "../components/Empty";
 
 export default function Chats() {
@@ -11,7 +13,7 @@ export default function Chats() {
     <main className="page-pad">
       <TopBar />
       <OfflineBanner />
-      <h1 className="display">{t("navChats")}</h1>
+      <PageHead no="02" kanji="対話" title={t("navChats")} scene={torii}><p>{t("chatsSub")}</p></PageHead>
       {me?.schoolId ? (
         <ChatRows />
       ) : (
