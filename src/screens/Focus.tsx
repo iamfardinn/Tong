@@ -7,10 +7,9 @@ import type { SubjectId } from "../data/types";
 import { TopBar } from "../components/TopBar";
 import { PageHead } from "../components/PageHead";
 import { BloomTree } from "../components/BloomTree";
-import { Mascot } from "../components/Mascot";
+import { Sensei } from "../components/Ink";
 import { SubjectPicker } from "../components/SubjectPicker";
 import { useNow } from "../components/useNow";
-import night from "../assets/night.webp";
 
 export default function Focus() {
   const { t, lang, num } = useLang();
@@ -31,7 +30,7 @@ export default function Focus() {
   return (
     <main className="page-pad">
       <TopBar />
-      <PageHead no="06" kanji="集中" title={t("focusTitle")} scene={night}>
+      <PageHead kanji="集中" title={t("focusTitle")}>
         <Link to="/practice" className="crumb">‹ {t("navPractice")}</Link>
       </PageHead>
 
@@ -48,7 +47,7 @@ export default function Focus() {
             </>
           ) : focusDone > 0 ? (
             <div role="status" className="done">
-              <Mascot mood="cheer" size={150} className="hop" />
+              <Sensei mood="win" size={140} />
               <h2>{bn ? `${num(focusDone)} মিনিট শেষ!` : `${focusDone} minutes done!`}</h2>
               <p>{bn ? "৫ মিনিট উঠে হাঁটো, পানি খাও। তারপর আবার।" : "Walk around for 5 minutes and drink some water. Then go again."}</p>
               <button className="btn" onClick={clearFocusDone}>{bn ? "আরেকটা শুরু করি" : "Plan another block"}</button>

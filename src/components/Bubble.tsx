@@ -6,6 +6,7 @@ import { questions } from "../data/practice";
 import { useMediaUrl } from "../data/media";
 import type { Media, Message } from "../data/types";
 import { Mascot, type Mood, type Who } from "./Mascot";
+import { WordSticker, WORDS } from "./Ink";
 import { hue } from "./Avatar";
 
 const isBn = (s: string) => /[\u0980-\u09FF]/.test(s);
@@ -23,7 +24,7 @@ export function usePreview() {
     if (m.media) return { photo: bn ? "📷 ছবি" : "📷 Photo", voice: bn ? "🎤 ভয়েস মেসেজ" : "🎤 Voice message", file: `📄 ${m.media.name}` }[m.media.kind];
     if (m.noteId) return `📒 ${notes.find((n) => n.id === m.noteId)?.title ?? (bn ? "নোট" : "Note")}`;
     if (m.quizId) return bn ? "❓ একটা এমসিকিউ" : "❓ Quick question";
-    return bn ? "স্টিকার" : "Sticker";
+    return m.sticker?.startsWith("word:") ? WORDS[Number(m.sticker.slice(5))] : bn ? "স্টিকার" : "Sticker";
   };
 }
 
@@ -122,7 +123,7 @@ export function Bubble({ m, first, group, onMenu, onQuote }: { m: Message; first
         {m.media && <MediaView m={m.media} />}
         {m.noteId && <NoteCard id={m.noteId} />}
         {m.quizId && <QuizCard m={m} />}
-        {m.sticker && <button className="stick" aria-label={preview(m)} onClick={() => setBig(!big)}><Mascot key={String(big)} who={who as Who} mood={mood as Mood} size={132} className={big ? "hop" : undefined} /></button>}
+        {m.sticker && <button className="stick" aria-label={preview(m)} onClick={() => setBig(!big)}>{who === "word" ? <WordSticker key={String(big)} n={Number(mood)} /> : <Mascot key={String(big)} who={who as Who} mood={mood as Mood} size={132} className={big ? "hop" : undefined} />}</button>}
         {m.text && <span className="body" lang={isBn(m.text) ? "bn" : undefined}><Rich text={m.text} /></span>}
         <span className={`meta${m.status === "queued" ? " queued" : ""}`}>
           {m.status === "queued" ? t("queued") : clockTime(m.at, lang)}

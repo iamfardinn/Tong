@@ -10,9 +10,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/atma": "^5.3.1",
     "@fontsource/hind-siliguri": "^5.3.1",
-    "@fontsource/oranienbaum": "^5.3.1",
-    "@fontsource/tiro-bangla": "^5.3.1",
+    "@fontsource/reggae-one": "^5.3.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8"

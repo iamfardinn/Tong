@@ -14,7 +14,7 @@ export function TopBar() {
 
   return (
     <header className="topbar">
-      <Link to="/" className="brand">PoraShona</Link>
+      <Link to="/" className="brand">Pora<i>Shona</i></Link>
       <span className="brand-rule" aria-hidden="true" />
       <span className="brand-sub">{school ? school.name[lang] : me?.name}</span>
       <span className="spacer" />

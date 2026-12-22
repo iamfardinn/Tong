@@ -5,7 +5,7 @@ import { useStore } from "../data/store";
 import { dayKey } from "../data/practice";
 import { useNow } from "../components/useNow";
 import { Empty } from "../components/Empty";
-import { Mascot } from "../components/Mascot";
+import { Ronin } from "../components/Ink";
 import { Sheet } from "../components/Sheet";
 import { AiPic, ChatPic, UserPic } from "../components/Avatar";
 import { Bubble, usePreview } from "../components/Bubble";
@@ -138,7 +138,7 @@ export default function ChatView() {
 
       {toast && <div className="toast toast-long" role="status">{toast}</div>}
       {burst && (
-        <div className="burst" aria-hidden="true"><span>{bn ? "শুরু!" : "GO!"}</span><Mascot mood="cheer" size={240} className="burst-mascot" /></div>
+        <div className="burst" aria-hidden="true"><span>{bn ? "শুরু!" : "GO!"}</span><Ronin /></div>
       )}
 
       {menu && (

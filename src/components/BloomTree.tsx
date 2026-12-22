@@ -14,8 +14,8 @@ export function BloomTree({ progress }: { progress: number }) {
       {TIPS.map(([x, y], i) => (
         // spread the order so blossoms open all over the crown, not left to right
         <g key={i} className={`blossom${(i * 7) % TIPS.length < open ? " open" : ""}`} style={{ transformOrigin: `${x}px ${y}px`, transitionDelay: `${i * 25}ms` }}>
-          {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx={x} cy={y - 8} rx="6.5" ry="9" fill={i % 3 ? "#f8c9d2" : "#ee9fb1"} transform={`rotate(${a + i * 20} ${x} ${y})`} />)}
-          <circle cx={x} cy={y} r="3" fill="#a8321f" />
+          {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx={x} cy={y - 8} rx="6.5" ry="9" fill={i % 3 ? "#e23b45" : "#b3222c"} transform={`rotate(${a + i * 20} ${x} ${y})`} />)}
+          <circle cx={x} cy={y} r="3" fill="#161514" />
         </g>
       ))}
     </svg>

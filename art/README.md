@@ -1,6 +1,9 @@
 # Artwork
 
-- `paint.js` draws every background scene; `node render.cjs [scene…]` writes them to `src/assets/`.
-- `src/assets/kanji.woff2` is Shippori Mincho (SIL Open Font License 1.1, © The Shippori Mincho Project
-  Authors), cut down to the characters used in the app: 共に学ぶ 対話 帳面 質問 先生 教室 び舎 練習 集中 暗記 試験 計画.
-  To add a word, subset the full font again with `pyftsubset --text=… --flavor=woff2`.
+- `ink.js` draws the wandering scholar, the crumpled paper and the brush marks from scratch.
+  `node art/render.cjs [ronin|paper|enso|slash]` writes them to `src/assets/`.
+- `sensei.webp` (tutor portrait) and the app icons are crops of the scholar.
+- Fonts, all SIL Open Font License or Apache 2.0: Reggae One (titles), Atma (Bangla titles), Rock Salt (wordmark).
+- `src/assets/kanji.woff2` is Reggae One cut down to the characters used in the app:
+  共に学ぶ 対話 帳面 質問 先生 教室 び舎 練習 集中 暗記 試験 計画 理数友師筆道勝合格.
+  To add one, subset the full font again with `pyftsubset --text=… --flavor=woff2`.

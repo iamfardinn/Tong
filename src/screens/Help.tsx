@@ -7,7 +7,6 @@ import { OfflineBanner, TopBar } from "../components/TopBar";
 import { timeAgo } from "../components/ChatRows";
 import { useEscape } from "../components/useEscape";
 import { PageHead } from "../components/PageHead";
-import garden from "../assets/garden.webp";
 import { Empty } from "../components/Empty";
 
 const AI_OFFER_AFTER_MIN = 30; // spec §3.4: AI offers help when a request is untaken this long
@@ -25,13 +24,13 @@ export default function Help() {
     <main className="page-pad">
       <TopBar />
       <OfflineBanner />
-      <PageHead no="04" kanji="質問" title={t("helpTitle")} scene={garden}>
+      <PageHead kanji="質問" title={t("helpTitle")}>
         <p>{t("helpSub")}</p>
         <button className="btn" onClick={() => setAsking(true)}>{t("askForHelp")}</button>
       </PageHead>
 
       {list.length === 0 ? (
-        <Empty mood="happy">{t("noHelp")}</Empty>
+        <Empty>{t("noHelp")}</Empty>
       ) : (
         <ul className="list">
           {list.map((h) => {

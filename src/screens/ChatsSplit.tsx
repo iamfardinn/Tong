@@ -2,7 +2,8 @@ import { lazy, Suspense } from "react";
 import { useParams } from "react-router-dom";
 import { useLang } from "../i18n";
 import { useMedia, WIDE } from "../components/useMedia";
-import { Empty } from "../components/Empty";
+import { Ronin } from "../components/Ink";
+import { Kanji } from "../components/PageHead";
 import Chats from "./Chats";
 
 const ChatView = lazy(() => import("./ChatView"));
@@ -20,7 +21,13 @@ export default function ChatsSplit() {
     <div className="split">
       <div className="split-list"><Chats /></div>
       <div className="split-pane">
-        {open || <Empty mood="happy">{lang === "bn" ? "বাম দিক থেকে একটা চ্যাট বেছে নাও।" : "Pick a chat on the left."}</Empty>}
+        {open || (
+          <section className="idle">
+            <Kanji>共に学ぶ</Kanji>
+            <Ronin />
+            <p><b className="display">{lang === "bn" ? "চ্যাটেই পড়া" : "Chat. Study."}</b>{lang === "bn" ? "বাম দিক থেকে একটা চ্যাট বেছে নাও।" : "Pick a chat on the left."}</p>
+          </section>
+        )}
       </div>
     </div>
   );

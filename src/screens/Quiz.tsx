@@ -6,9 +6,8 @@ import { questions, type Question } from "../data/practice";
 import type { SubjectId } from "../data/types";
 import { TopBar } from "../components/TopBar";
 import { PageHead } from "../components/PageHead";
-import { Mascot } from "../components/Mascot";
+import { Sensei } from "../components/Ink";
 import { subjectIds } from "../components/SubjectPicker";
-import torii from "../assets/torii.webp";
 
 const LENGTH = 8;
 function shuffle<T>(list: readonly T[]): T[] {
@@ -45,7 +44,7 @@ export default function Quiz() {
   return (
     <main className="page-pad">
       <TopBar />
-      <PageHead no="06" kanji="試験" title={t("quizTitle")} scene={torii}>
+      <PageHead kanji="試験" title={t("quizTitle")}>
         <Link to="/practice" className="crumb">‹ {t("navPractice")}</Link>
       </PageHead>
 
@@ -83,7 +82,7 @@ export default function Quiz() {
           </div>
           {item.picked !== undefined && (
             <div className="why" role="status">
-              <Mascot face mood={item.picked === 0 ? "cheer" : "oops"} size={64} className="hop" />
+              <Sensei size={64} mood={item.picked === 0 ? "win" : "miss"} />
               <p><b>{item.picked === 0 ? (bn ? "ঠিক!" : "Correct!") : bn ? "এবার হয়নি।" : "Not this time."}</b> {tx(item.q.why)}</p>
               <button className="btn" autoFocus onClick={() => setAt(at + 1)}>{at + 1 === run!.length ? (bn ? "ফল দেখো" : "See result") : t("next")}</button>
             </div>
@@ -93,7 +92,7 @@ export default function Quiz() {
 
       {run && !item && (
         <section className="tree-card solo" role="status">
-          <Mascot mood={score / run.length >= 0.5 ? "cheer" : "think"} size={150} className="hop" />
+          <Sensei size={140} mood={score / run.length >= 0.5 ? "win" : "still"} />
           <p className="score">{num(score)}/{num(run.length)}</p>
           <p>{score === run.length ? (bn ? "সব ঠিক! দারুণ।" : "All correct. Brilliant!") : bn ? "ভুলগুলো কার্ড বানিয়ে রাখো, কাল আবার দেখবে।" : "Turn the ones you missed into flashcards and see them again."}</p>
           {wrong.length > 0 && (

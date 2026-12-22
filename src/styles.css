@@ -1,7 +1,6 @@
 /* ------------------------------------------------------------------
    PoraShona — visual system
-   Manga language (panels, speech balloons, speed lines) on Japanese paper.
-   This file: structure and components. japan.css: scenery, lettering, finish.
+   This file: structure and components. ink.css: the poster look. chat.css: messenger.
 ------------------------------------------------------------------- */
 
 :root {
@@ -101,92 +100,14 @@ a { color: inherit; }
 :lang(bn) .section-title { font-weight: 400; }
 .section-title::before { content: ""; width: 4px; height: 1.05em; background: var(--rust-text); }
 
-/* ---------- manga panels (home) ---------- */
-.panels {
-  display: grid; gap: var(--gutter);
-  grid-template-columns: 1.15fr 1fr;
-  grid-template-areas: "study study" "help notes" "tutor tutor";
-  padding: 0 16px;
-}
-.panel {
-  position: relative; overflow: clip; text-decoration: none;
-  border: var(--stroke) solid var(--ink); background: var(--paper-hi);
-  padding: 14px; min-height: 128px; display: flex; flex-direction: column; justify-content: flex-end;
-}
-.panel h3 { font-family: var(--display); font-weight: 400; font-size: 26px; line-height: 1; margin: 0 0 4px; position: relative; }
-:lang(bn) .panel h3 { font-weight: 400; font-size: 23px; line-height: 1.2; }
-.panel p { margin: 0; font-size: 15px; color: var(--ink-soft); position: relative; }
-
-/* halftone shading, fading across the panel */
+/* halftone shading, fading across the card */
 .halftone::before {
-  content: ""; position: absolute; inset: 0;
+  content: ""; position: absolute; inset: 0; pointer-events: none;
   background-image: radial-gradient(circle at center, var(--ink) 1.1px, transparent 1.6px);
   background-size: 7px 7px;
-  -webkit-mask-image: linear-gradient(135deg, rgba(0,0,0,.28), transparent 65%);
-  mask-image: linear-gradient(135deg, rgba(0,0,0,.28), transparent 65%);
+  -webkit-mask-image: linear-gradient(135deg, rgba(0,0,0,.2), transparent 55%);
+  mask-image: linear-gradient(135deg, rgba(0,0,0,.2), transparent 55%);
 }
-
-/* Study Mode: the one loud panel. Dark, speed lines, diagonal cut. */
-.panel-study {
-  grid-area: study; min-height: 200px; background: var(--night); color: var(--on-dark);
-  clip-path: polygon(0 0, 100% 0, 100% 86%, 0 100%);
-  padding-bottom: 34px;
-}
-.panel-study::before {
-  content: ""; position: absolute; inset: -40%;
-  background: repeating-conic-gradient(from 0deg at 72% 40%, rgba(247,244,238,.10) 0deg 1.6deg, transparent 1.6deg 7deg);
-  animation: speed 14s linear infinite;
-}
-@keyframes speed { to { transform: rotate(6deg); } }
-.panel-study p { color: var(--on-dark-soft); }
-.panel-study .live {
-  position: relative; display: inline-flex; align-items: center; gap: 8px;
-  font-weight: 700; font-size: 14px; margin-bottom: 10px; color: var(--on-dark);
-}
-.panel-study .live::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #e0583b; box-shadow: 0 0 0 4px rgba(224,88,59,.25); }
-.panel-study .btn { position: relative; align-self: flex-start; margin-top: 12px; }
-.panel-help { grid-area: help; }
-.panel-notes { grid-area: notes; }
-.panel-tutor { grid-area: tutor; min-height: 96px; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
-.panel .big-num { font-family: var(--display); font-size: 54px; line-height: .9; color: var(--rust-text); position: relative; }
-
-/* who's studying: little ink faces */
-.faces { display: inline-flex; }
-.faces span {
-  width: 24px; height: 24px; margin-right: -6px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--paper-hi); color: var(--ink); border: 2px solid var(--night); font-size: 12px; font-weight: 700;
-}
-.faces + * { margin-left: 6px; }
-.panel-study .live:has(.faces)::before { display: none; }
-
-/* manga sound-effect number: huge, tilted, outlined */
-.sfx {
-  position: absolute; top: -6px; right: 4px;
-  font-family: var(--display); font-size: 96px; line-height: 1; color: var(--rust-text);
-  -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill;
-  transform: rotate(-9deg); letter-spacing: -.02em;
-}
-:lang(bn) .sfx { font-weight: 400; font-size: 88px; }
-.panel-help { min-height: 168px; }
-
-/* a slip of paper with a folded corner, listing newest notes */
-.slip {
-  position: relative; display: grid; gap: 6px; margin-top: 8px; padding: 10px 12px 10px 10px;
-  background: var(--paper); border: 2px solid var(--ink); font-size: 14px; line-height: 1.35;
-  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
-}
-.slip::after { content: ""; position: absolute; top: -2px; right: -2px; width: 16px; height: 16px; background: linear-gradient(225deg, transparent 50%, var(--ink) 50% 58%, var(--paper-lo) 58%); }
-.slip span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.slip span + span { border-top: 1px dashed var(--ink-soft); padding-top: 6px; }
-.panel-notes { justify-content: space-between; }
-
-/* small speech balloon mark for the tutor panel */
-.mini-balloon {
-  position: relative; flex: none; width: 54px; height: 44px; display: grid; place-items: center;
-  border: 3px solid var(--ink); border-radius: 50%; background: var(--paper);
-  font-family: var(--display); font-size: 26px; color: var(--rust-text);
-}
-.mini-balloon::after { content: ""; position: absolute; bottom: -10px; left: 10px; border-style: solid; border-width: 12px 12px 0 0; border-color: var(--ink) transparent transparent; }
 
 /* ---------- buttons ---------- */
 .btn {
@@ -425,10 +346,7 @@ textarea { resize: vertical; min-height: 96px; }
 .empty p { margin: 0; max-width: 34ch; }
 
 /* mascot placements */
-.signin-hero .hero-mascot { position: absolute; right: 4px; bottom: 0; }
-.signin-hero .hero-duo { display: none; }
 .signin-hero .display, .signin-hero p { max-width: calc(100% - 100px); }
-.panel-mascot { position: relative; flex: none; margin: 0 0 -17px 0; align-self: flex-end; }
 .avatar-mascot { border: 2px solid var(--ink); border-radius: 50%; background: #e8e3da; }
 .tutor-intro { display: flex; gap: 12px; align-items: flex-end; }
 .tutor-intro svg, .empty svg { flex: none; }
@@ -479,15 +397,8 @@ textarea { resize: vertical; min-height: 96px; }
   .display { margin-left: 28px; margin-right: 28px; }
   .topbar { padding: 18px 28px 10px; }
   .section-title, .tutor-intro, .demo-note, .offline { margin-left: 28px; margin-right: 28px; }
-  .list, .panels, .form, .bars, .chips-row, .note-actions, .pages { padding-left: 28px; padding-right: 28px; }
+  .list, .form, .bars, .chips-row, .note-actions, .pages { padding-left: 28px; padding-right: 28px; }
 
-  /* home: three-column manga page */
-  .panels {
-    grid-template-columns: 1.4fr 1fr 1fr;
-    grid-template-areas: "study study help" "tutor tutor notes";
-  }
-  .panel-study { min-height: 260px; }
-  :lang(bn) .panel-study h3 { font-size: 34px; }
 
   /* notes in two columns */
   .list:has(.note-row) { grid-template-columns: 1fr 1fr; }
@@ -535,8 +446,6 @@ textarea { resize: vertical; min-height: 96px; }
   }
   .hero-features li { display: flex; align-items: center; gap: 14px; }
   .hero-features li::before { content: ""; width: 10px; height: 10px; flex: none; background: var(--rust-text); transform: rotate(45deg); }
-  .signin-hero .hero-mascot { display: none; }
-  .signin-hero .hero-duo { display: block; position: absolute; width: min(50%, 520px); right: 7%; bottom: 0; }
   .signin-side { align-self: center; justify-self: center; width: 100%; max-width: 480px; padding: 48px 32px; }
   .signin-side .section-title { margin: 0 0 18px; font-size: 40px; }
   .signin-side .form { padding: 0; }
@@ -545,10 +454,6 @@ textarea { resize: vertical; min-height: 96px; }
 /* ---------- anime art ---------- */
 .mascot, .scene { overflow: visible; }
 .avatar-mascot { overflow: hidden; }
-.study-art { position: absolute; right: 0; bottom: 0; width: min(54%, 350px); height: auto; }
-@media (min-width: 540px) and (max-width: 959px) { .study-art { width: 280px; } }
-.panel-study > :not(.study-art) { z-index: 1; }
-.panel-study > h3, .panel-study > p { max-width: 48%; }
 /* keep the newest message clear of the composer and bottom nav */
 .messages > :last-child { scroll-margin-bottom: 150px; }
 @media (min-width: 960px) {
@@ -558,7 +463,6 @@ textarea { resize: vertical; min-height: 96px; }
   .tutor-intro { align-items: center; }
 }
 .poke { border: 0; background: none; padding: 0; flex: none; }
-.burst-mascot { position: absolute; bottom: 0; left: 50%; margin-left: -120px; animation: jump-in .5s cubic-bezier(.2,1.5,.4,1) .12s both; }
 
 /* ---------- motion ----------
    Transforms and opacity only, so cheap phones keep up.
@@ -578,9 +482,6 @@ textarea { resize: vertical; min-height: 96px; }
 .m-bubbles circle { animation: bubble 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .m-bubbles circle + circle { animation-delay: .35s; }
 .m-sweat { animation: drip 1.2s ease-in infinite; }
-.s-steam path { transform-box: fill-box; transform-origin: bottom; animation: steam 2.6s ease-out infinite; }
-.s-steam path + path { animation-delay: -1.3s; }
-.s-glow { animation: glow 3s ease-in-out infinite alternate; }
 .hop { animation: hop .5s cubic-bezier(.3,1.4,.5,1); }
 @keyframes head-bob { 50% { transform: translateY(-2.5px) rotate(1.4deg); } }
 @keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
@@ -590,25 +491,11 @@ textarea { resize: vertical; min-height: 96px; }
 @keyframes tap { from { transform: rotate(-4deg); } to { transform: rotate(6deg); } }
 @keyframes bubble { 0%, 100% { transform: scale(.75); opacity: .6; } 50% { transform: scale(1.1); opacity: 1; } }
 @keyframes drip { 0% { transform: translateY(-6px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
-@keyframes steam { 0% { transform: translateY(6px) scaleY(.6); opacity: 0; } 40% { opacity: .85; } 100% { transform: translateY(-12px) scaleY(1.15); opacity: 0; } }
-@keyframes glow { to { opacity: .32; } }
 @keyframes hop { 0% { transform: scale(1.1, .82) translateY(8%); } 45% { transform: scale(.95, 1.07) translateY(-10%); } 100% { transform: none; } }
-@keyframes jump-in { from { transform: translateY(100%); } }
 
-/* sakura petals */
-.petals { position: absolute !important; inset: 0; overflow: clip; pointer-events: none; }
-.petals span { position: absolute; top: -24px; animation: fall var(--fall) linear var(--delay) infinite; }
-.petals i { display: block; width: 100%; height: 100%; background: linear-gradient(135deg, #fde3e6, #ef9fb0); border-radius: 80% 10% 70% 20%; animation: flutter 2.7s ease-in-out var(--delay) infinite alternate; }
-@keyframes fall { to { transform: translateY(110dvh); } }
-@keyframes flutter { from { transform: translateX(-14px) rotate(-30deg); } to { transform: translateX(26px) rotate(130deg) scaleX(.55); } }
 
 /* pages arrive like a manga spread: heading first, then the panels land in reading order */
 .page-pad > .display { animation: ink-in .34s cubic-bezier(.2,.8,.2,1) both; }
-.panels > .panel { animation: land .38s cubic-bezier(.2,1.25,.4,1) both; }
-.panels > :nth-child(2) { animation-delay: .07s; }
-.panels > :nth-child(3) { animation-delay: .14s; }
-.panels > :nth-child(4) { animation-delay: .21s; }
-.panel .sfx { animation: sfx-in .4s cubic-bezier(.2,1.6,.4,1) .32s both; }
 .list > li { animation: row-in .26s ease-out both; }
 .list > :nth-child(2) { animation-delay: .05s; }
 .list > :nth-child(3) { animation-delay: .1s; }
@@ -630,16 +517,13 @@ textarea { resize: vertical; min-height: 96px; }
 @keyframes dot { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-7px); } }
 
 /* press and hover: panels lift off the page */
-.btn, .row, .panel { transition: transform .14s ease-out, box-shadow .14s ease-out; }
+.btn, .row { transition: transform .14s ease-out, box-shadow .14s ease-out; }
 .btn:active { transform: scale(.96); }
 @media (hover: hover) {
-  .panel:hover, a.row:hover, .list .row:hover { transform: translate(-3px, -3px); box-shadow: 5px 5px 0 var(--ink); }
-  .panel-study:hover { transform: scale(1.008); box-shadow: none; }
-  .panel-help:hover .sfx { animation: shake .3s linear 2; }
+  a.row:hover, .list .row:hover { transform: translate(-3px, -3px); box-shadow: 5px 5px 0 var(--ink); }
 }
 @keyframes shake { 25% { transform: rotate(-15deg); } 75% { transform: rotate(-3deg); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .petals { display: none; }
 }

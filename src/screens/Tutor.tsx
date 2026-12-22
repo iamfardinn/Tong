@@ -5,7 +5,7 @@ import { useStore } from "../data/store";
 import { demoTutorReply, parseTutorReply, replyLanguage } from "../data/tutorDemo";
 import { AiPic } from "../components/Avatar";
 import { Composer } from "../components/Composer";
-import { Mascot, type Mood } from "../components/Mascot";
+import { Sensei } from "../components/Ink";
 
 export default function Tutor() {
   const { t } = useLang();
@@ -25,8 +25,6 @@ export default function Tutor() {
     clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setThinking(false), 1100);
   }
-
-  const mood: Mood = thinking ? "think" : poked ? "cheer" : tutor.length ? "happy" : "think";
 
   useLayoutEffect(() => {
     const el = scroller.current;
@@ -57,7 +55,7 @@ export default function Tutor() {
       <div className="messages" ref={scroller} tabIndex={0} role="log" aria-label={t("tutorTitle")}>
         <div className="ai-hello">
           <button type="button" className="poke" aria-label={t("pokeMascot")} onClick={() => setPoked((n) => n + 1)}>
-            <Mascot key={poked} mood={mood} size={120} className={poked ? "hop" : undefined} />
+            <Sensei key={poked} size={92} mood={poked ? "win" : "still"} />
           </button>
           <p>{t("tutorIntro")}</p>
         </div>

@@ -6,9 +6,8 @@ import { GAPS, dayKey } from "../data/practice";
 import type { SubjectId } from "../data/types";
 import { TopBar } from "../components/TopBar";
 import { PageHead } from "../components/PageHead";
-import { Mascot } from "../components/Mascot";
+import { Sensei } from "../components/Ink";
 import { SubjectPicker } from "../components/SubjectPicker";
-import room from "../assets/room.webp";
 
 export default function Cards() {
   const { t, lang, num } = useLang();
@@ -58,7 +57,7 @@ export default function Cards() {
   return (
     <main className="page-pad">
       <TopBar />
-      <PageHead no="06" kanji="暗記" title={t("cardsTitle")} scene={room}>
+      <PageHead kanji="暗記" title={t("cardsTitle")}>
         <Link to="/practice" className="crumb">‹ {t("navPractice")}</Link>
       </PageHead>
 
@@ -79,7 +78,7 @@ export default function Cards() {
         </section>
       ) : (
         <section className="tree-card solo">
-          <Mascot mood={queue ? "cheer" : due.length ? "read" : "happy"} size={140} className={queue ? "hop" : undefined} />
+          <Sensei size={130} mood={queue ? "win" : "still"} />
           <p>
             {due.length
               ? bn ? `আজ ${num(due.length)}টি কার্ড দেখার আছে। ভুলে যাওয়ার ঠিক আগে কার্ড ফিরে আসে।` : `${due.length} ${due.length === 1 ? "card" : "cards"} to review. Each card returns just before you'd forget it.`

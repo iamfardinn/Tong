@@ -1,10 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useLang, toAsciiDigits } from "../i18n";
 import { useStore, sample } from "../data/store";
-import { Mascot } from "../components/Mascot";
-import { Kanji } from "../components/PageHead";
-import fuji from "../assets/fuji.webp";
-import { DuoScene, Petals } from "../components/Scene";
+import { Ronin } from "../components/Ink";
 
 // Demo sign-in: a class code from sample data, any 11-digit 01… number and any
 // 6-digit code. The real version sends the SMS code through Supabase phone auth.
@@ -46,11 +43,8 @@ export default function SignIn() {
   return (
     <main className="app signin">
       <section className="signin-hero">
-        <img className="hero-bg" src={fuji} alt="" width="1760" height="1100" />
-        <Petals />
-        <Kanji>学び舎</Kanji>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
-          <span className="brand">PoraShona</span>
+          <span className="brand">Pora<i>Shona</i></span>
           <button className="lang-toggle" style={{ borderColor: "currentColor" }} onClick={() => setLang(lang === "bn" ? "en" : "bn")}>
             {lang === "bn" ? "EN" : "বাং"}
           </button>
@@ -62,9 +56,7 @@ export default function SignIn() {
           <li>{t("welcome2Title")}</li>
           <li>{t("welcome3Title")}</li>
         </ul>
-        {/* the buddies react: a wince when something is wrong, a think while waiting for the SMS */}
-        <Mascot key={error ?? step} mood={error ? "oops" : step === "otp" ? "think" : "cheer"} size={118} className="hero-mascot hop" />
-        <DuoScene oops={!!error} className="hero-duo" />
+        <Ronin />
       </section>
 
       <div className="signin-side">

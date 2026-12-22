@@ -58,7 +58,7 @@ export const messages: Message[] = [
   { id: "m2", chatId: "c9a", authorId: "tanvir", text: "ok ami ashchi. newton er 3rd law ta ekhono confusing", at: now - 12 * min, status: "sent" },
   { id: "m3", chatId: "c9a", authorId: "rahman", text: "নৌকা থেকে লাফ দেওয়ার কথা ভাবো। তুমি নৌকাকে পেছনে ঠেলো, নৌকা তোমাকে সামনে। দুটো বল আলাদা বস্তুর উপর।", at: now - 9 * min, status: "sent" },
   { id: "m4", chatId: "c9a", authorId: "tanvir", text: "ohh ekhon bujhlam 🙌", at: now - 8 * min, status: "sent", replyTo: "m3", reactions: { "👍": ["nadia", "rahman"] } },
-  { id: "m7", chatId: "c9a", authorId: "tanvir", text: "", sticker: "boy:cheer", at: now - 8 * min + 5000, status: "sent" },
+  { id: "m7", chatId: "c9a", authorId: "tanvir", text: "", sticker: "word:2", at: now - 8 * min + 5000, status: "sent" },
   { id: "m8", chatId: "c9a", authorId: "rahman", text: "", noteId: "n1", at: now - 6 * min, status: "sent" },
   { id: "m9", chatId: "c9a", authorId: "rahman", text: "", quizId: "p4", at: now - 4 * min, status: "sent", answers: { nadia: 0, rafi: 1 } },
   { id: "m10", chatId: "dm-rahman", authorId: "rahman", text: "কাল ক্লাসে জ্যামিতি বক্স নিয়ে এসো।", at: now - 26 * 60 * min, status: "sent" },

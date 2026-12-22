@@ -6,7 +6,6 @@ import type { Note, SubjectId } from "../data/types";
 import { OfflineBanner, TopBar } from "../components/TopBar";
 import { useEscape } from "../components/useEscape";
 import { PageHead } from "../components/PageHead";
-import room from "../assets/room.webp";
 import { Empty } from "../components/Empty";
 
 const subjectIds = Object.keys(sample.subjects) as SubjectId[];
@@ -36,7 +35,7 @@ export default function Notes() {
     <main className="page-pad">
       <TopBar />
       <OfflineBanner />
-      <PageHead no="03" kanji="帳面" title={t("notesTitle")} scene={room}>
+      <PageHead kanji="帳面" title={t("notesTitle")}>
         <p>{t("notesSub")}</p>
         {me?.schoolId && <button className="btn" onClick={() => setAdding(true)}>{t("uploadNote")}</button>}
       </PageHead>

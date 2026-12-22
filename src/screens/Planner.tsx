@@ -7,7 +7,6 @@ import type { SubjectId } from "../data/types";
 import { TopBar } from "../components/TopBar";
 import { PageHead } from "../components/PageHead";
 import { SubjectPicker } from "../components/SubjectPicker";
-import garden from "../assets/garden.webp";
 
 export default function Planner() {
   const { t, lang, num } = useLang();
@@ -47,7 +46,7 @@ export default function Planner() {
   return (
     <main className="page-pad">
       <TopBar />
-      <PageHead no="06" kanji="計画" title={t("planTitle")} scene={garden}>
+      <PageHead kanji="計画" title={t("planTitle")}>
         <Link to="/practice" className="crumb">‹ {t("navPractice")}</Link>
       </PageHead>
 

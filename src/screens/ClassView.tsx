@@ -3,7 +3,6 @@ import { classLabel, useLang } from "../i18n";
 import { useStore, sample } from "../data/store";
 import { OfflineBanner, TopBar } from "../components/TopBar";
 import { PageHead } from "../components/PageHead";
-import fuji from "../assets/fuji.webp";
 import { Empty } from "../components/Empty";
 
 const isBn = (s: string) => /[\u0980-\u09FF]/.test(s);
@@ -29,7 +28,7 @@ export default function ClassView() {
     <main className="page-pad">
       <TopBar />
       <OfflineBanner />
-      <PageHead no="05" kanji="教室" title={t("classTitle")} scene={fuji}><p>{classLabel(me.className, lang)}</p></PageHead>
+      <PageHead kanji="教室" title={t("classTitle")}><p>{classLabel(me.className, lang)}</p></PageHead>
 
       <h2 className="section-title">{t("classWeek")}</h2>
       <p className="byline" style={{ margin: "-4px 16px 12px", maxWidth: "52ch" }}>{t("classWeekNote")}</p>
@@ -50,7 +49,7 @@ export default function ClassView() {
 
       <h2 className="section-title">{t("approvals")}</h2>
       {pending.length === 0 ? (
-        <Empty mood="happy">{t("noApprovals")}</Empty>
+        <Empty>{t("noApprovals")}</Empty>
       ) : (
         <ul className="list">
           {pending.map((n) => (
@@ -71,7 +70,7 @@ export default function ClassView() {
 
       <h2 className="section-title">{t("openInClass")}</h2>
       {open.length === 0 ? (
-        <Empty mood="happy">{t("noHelp")}</Empty>
+        <Empty>{t("noHelp")}</Empty>
       ) : (
         <ul className="list">
           {open.map((h) => (

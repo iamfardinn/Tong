@@ -31,8 +31,8 @@ Needs Node.js 20.19+ or 22.12+.
 - `src/data/store.tsx`: all state and actions, saved in localStorage. Screens only use these, so a backend can replace it.
 - `src/data/media.ts`: photos, voice and files, kept in IndexedDB on this device.
 - `src/components/Bubble.tsx`, `Composer.tsx`: messages and the message box.
-- `src/styles.css` (base), `src/japan.css` (scenery and lettering), `src/chat.css` (messenger).
-- `art/`: sources for the painted scenes and the kanji font.
+- `src/styles.css` (base), `src/ink.css` (paper, ink and lettering), `src/chat.css` (messenger).
+- `art/`: source of the ink figure, paper and brush marks.
 
 ## Not built yet
 

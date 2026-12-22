@@ -5,6 +5,7 @@ import { questions } from "../data/practice";
 import { MAX_FILE, saveFile, savePhoto, saveVoice } from "../data/media";
 import type { Message } from "../data/types";
 import { Mascot, type Mood, type Who } from "./Mascot";
+import { Sensei, WordSticker, WORDS } from "./Ink";
 import { Sheet } from "./Sheet";
 import { clip } from "./Bubble";
 
@@ -112,7 +113,7 @@ export function Composer({ onSend, onExtra, initial = "", placeholder, aiHint, b
       {error && <p className="composer-error" role="alert">{error}</p>}
       {aiHint && /(^|\s)@$/.test(text) && (
         <button className="ai-suggest" onClick={() => { setText(text + "AI "); box.current?.focus(); }}>
-          <Mascot face size={32} /><span><b>@AI</b> {bn ? "এখানে প্রশ্ন করো, সবাই উত্তর দেখবে" : "Ask here and the whole group sees the answer"}</span>
+          <Sensei size={32} /><span><b>@AI</b> {bn ? "এখানে প্রশ্ন করো, সবাই উত্তর দেখবে" : "Ask here and the whole group sees the answer"}</span>
         </button>
       )}
       {tray === "attach" && (
@@ -126,6 +127,7 @@ export function Composer({ onSend, onExtra, initial = "", placeholder, aiHint, b
       )}
       {tray === "stickers" && (
         <div className="tray stickers">
+          {WORDS.map((w, i) => <button key={w} className="wide" aria-label={w} onClick={() => { onExtra?.({ sticker: `word:${i}` }); setTray(""); }}><WordSticker n={i} /></button>)}
           {(["girl", "boy"] as Who[]).flatMap((w) => moods.map((m) => (
             <button key={w + m} aria-label={`${bn ? "স্টিকার" : "Sticker"}: ${w} ${m}`} onClick={() => { onExtra?.({ sticker: `${w}:${m}` }); setTray(""); }}><Mascot who={w} mood={m} size={64} /></button>
           )))}
