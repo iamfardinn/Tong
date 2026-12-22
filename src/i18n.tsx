@@ -65,7 +65,7 @@ const dict = {
   report: { bn: "রিপোর্ট", en: "Report" },
   reportAsk: { bn: "রিপোর্ট করে লুকাবে?", en: "Report and hide?" },
   reportDone: { bn: "মেসেজটা লুকানো হয়েছে। আসল অ্যাপে রিপোর্ট টং-এর মডারেটরদের কাছে যাবে; ডেমোতে এটা এই ফোনেই থাকে।", en: "Message hidden. In the real app reports go to Tong's moderators; in this demo they stay on this device." },
-  signOutSure: { bn: "সাইন আউট করলে এই ফোনের কার্ড, পরিকল্পনা আর হিসাব মুছে যাবে। আবার চাপো।", en: "This erases your cards, planner and streak on this device. Tap again to sign out." },
+  signOutSure: { bn: "নিশ্চিত? আবার \"সাইন আউট\" চাপো। চ্যাট থেকে যাবে, শুধু এই ফোনের ফ্ল্যাশকার্ড, পরিকল্পনা আর স্ট্রিক মুছে যাবে।", en: "Sure? Tap Sign out again. Your chats stay; only the flashcards, planner and streak saved on this phone are cleared." },
   tutorThinking: { bn: "ভাবছি…", en: "Thinking…" },
   pokeMascot: { bn: "হাই বলো", en: "Say hi" },
   panelHelpCountOne: { bn: "টি প্রশ্নের উত্তর দরকার", en: " question needs an answer" },

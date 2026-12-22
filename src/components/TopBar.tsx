@@ -4,10 +4,12 @@ import { classLabel, useLang } from "../i18n";
 import { useStore, sample } from "../data/store";
 import { useEscape } from "./useEscape";
 import { Brand } from "./Brand";
+import { useClassLabel } from "./ClassPicker";
 
 export function TopBar() {
   const { t, lang, setLang } = useLang();
   const { me, signOut } = useStore();
+  const myClass = useClassLabel();
   const [menu, setMenu] = useState(false);
   const [sure, setSure] = useState(false);
   useEscape(() => setMenu(false), menu);
@@ -35,7 +37,10 @@ export function TopBar() {
             <h2 className="section-title" id="me-title">{me?.name}</h2>
             <div className="form">
               <p className="hint" style={{ margin: 0 }}>
-                {school ? `${school.name[lang]}, ${classLabel(me?.className, lang)}` : t("noSchoolNote")}
+                {[
+                  me?.role === "teacher" ? (lang === "bn" ? "শিক্ষক" : "Teacher") : lang === "bn" ? "শিক্ষার্থী" : "Student",
+                  myClass(me?.classLevel, me?.group) || (school ? `${school.name[lang]}, ${classLabel(me?.className, lang)}` : ""),
+                ].filter(Boolean).join(" · ")}
               </p>
               <div className="seg" role="group" aria-label={t("language")}>
                 <button aria-pressed={lang === "bn"} onClick={() => setLang("bn")}>বাংলা</button>
