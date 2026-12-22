@@ -1,7 +1,7 @@
 // App state, saved in the browser (localStorage). Chats come from Supabase when
 // VITE_SUPABASE_URL is set (live.ts), otherwise from sample data (the demo).
 // Screens only use the actions exposed here, so they don't care which.
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { clearMedia } from "./media";
 import { demoTutorReply, parseTutorReply } from "./tutorDemo";
 import type { Chat, HelpRequest, Message, Note, SubjectId, TutorTurn, User } from "./types";
@@ -179,15 +179,28 @@ function useStoreState() {
   async function flush(only?: Message[]) {
     if (!IS_LIVE || !navigator.onLine) return;
     const L = await live();
-    const out = only ?? s.messages.filter((m) => m.status === "queued" && m.id.startsWith("out-"));
+    const out = (only ?? s.messages.filter((m) => m.status === "queued" && m.id.startsWith("out-"))).filter((m) => !sending.current.has(m.id));
     for (const m of out) {
+      sending.current.add(m.id); // never send the same message twice at once
       try {
         await L.send(m.chatId, m.text, m);
         setS((p) => ({ ...p, messages: p.messages.filter((x) => x.id !== m.id) }));
-      } catch { /* stays queued; tried again when back online */ }
+      } catch (e) {
+        console.warn("PoraShona: message not sent yet, will retry", e); // stays queued
+      } finally {
+        sending.current.delete(m.id);
+      }
     }
     void reload();
   }
+  const sending = useRef(new Set<string>());
+  // Anything still waiting is tried again every few seconds, not only when the network returns.
+  const waiting = IS_LIVE && s.messages.some((m) => m.status === "queued" && m.id.startsWith("out-"));
+  useEffect(() => {
+    if (!waiting || !online) return;
+    const t = setTimeout(() => void flush(), 4000);
+    return () => clearTimeout(t);
+  }); // eslint-disable-line react-hooks/exhaustive-deps
 
   // When the connection returns, send everything that was queued.
   useEffect(() => {
