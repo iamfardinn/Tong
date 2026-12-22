@@ -5,7 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { clearMedia } from "./media";
 import { demoTutorReply, forClass, parseTutorReply } from "./tutorDemo";
 import { CLASSES } from "./syllabus";
-import type { Chat, GroupType, HelpRequest, Message, Note, SubjectId, TeacherNote, TutorTurn, User } from "./types";
+import type { Chat, ClassExam, FeePayment, FeePlan, GroupType, HelpRequest, Message, Note, Notice, PayMethod, Routine, RoutineSlot, SubjectId, TeacherNote, TutorTurn, User } from "./types";
 import type { Box } from "./boxes";
 import * as sample from "./sample";
 
@@ -41,6 +41,11 @@ interface State {
   contacts: string[];               // people I saved, by user id
   teacherNotes: TeacherNote[];      // teachers: all; students: only the public parts
   fileBoxes: Record<string, Box>;   // media id → box I moved it to
+  classExams: ClassExam[];          // teachers: theirs; students: their own marks, once sent
+  feePlans: FeePlan[];
+  feePayments: FeePayment[];        // students: only their own
+  notices: Notice[];
+  routines: Routine[];
 }
 
 export interface Day { min: number; cards: number; quiz: number }
@@ -95,6 +100,11 @@ function fresh(): State {
     contacts: [],
     teacherNotes: IS_LIVE ? [] : sample.teacherNotes,
     fileBoxes: {},
+    classExams: IS_LIVE ? [] : sample.classExams,
+    feePlans: IS_LIVE ? [] : sample.feePlans,
+    feePayments: IS_LIVE ? [] : sample.feePayments,
+    notices: IS_LIVE ? [] : sample.notices,
+    routines: IS_LIVE ? [] : sample.routines,
   };
 }
 
@@ -172,6 +182,11 @@ function useStoreState() {
         people: snap.people,
         contacts: snap.contacts ?? p.contacts,
         teacherNotes: snap.teacherNotes ?? p.teacherNotes,
+        classExams: snap.classExams ?? p.classExams,
+        feePlans: snap.feePlans ?? p.feePlans,
+        feePayments: snap.feePayments ?? p.feePayments,
+        notices: snap.notices ?? p.notices,
+        routines: snap.routines ?? p.routines,
         chats: snap.chats.map((c) => ({ ...c, study: p.chats.find((x) => x.id === c.id)?.study })),
         // keep what only exists here: tutor answers and messages still on their way
         messages: [...snap.messages, ...p.messages.filter((m) => m.id.startsWith("local-") || (m.status === "queued" && m.id.startsWith("out-")))].sort((a, b) => a.at - b.at),
@@ -367,6 +382,66 @@ function useStoreState() {
     deleteTeacherNote(id: string) {
       setS((p) => ({ ...p, teacherNotes: p.teacherNotes.filter((x) => x.id !== id) }));
       if (IS_LIVE) void live().then((L) => L.deleteTeacherNote(id)).catch(() => {});
+    },
+    // ---------- teacher tools ----------
+    /** Create or change an exam (title, date, parts). Returns its id. */
+    saveExam(x: Pick<ClassExam, "chatId" | "title" | "date" | "parts"> & { id?: string }): string | undefined {
+      if (s.me?.role !== "teacher") return;
+      const old = x.id ? s.classExams.find((e) => e.id === x.id) : undefined;
+      const exam: ClassExam = { marks: {}, ...old, ...x, id: x.id ?? (IS_LIVE ? crypto.randomUUID() : uid()), teacherId: old?.teacherId ?? s.me.id };
+      setS((p) => ({ ...p, classExams: [exam, ...p.classExams.filter((e) => e.id !== exam.id)] }));
+      if (IS_LIVE) void live().then((L) => L.saveExam(exam, !old)).catch(() => {});
+      return exam.id;
+    },
+    deleteExam(id: string) {
+      setS((p) => ({ ...p, classExams: p.classExams.filter((e) => e.id !== id) }));
+      if (IS_LIVE) void live().then((L) => L.deleteExam(id)).catch(() => {});
+    },
+    /** One student's mark for one part; null clears it. */
+    setMark(examId: string, studentId: string, part: number, value: number | null) {
+      const fill = (e: ClassExam) => {
+        const row = [...(e.marks[studentId] ?? [])];
+        while (row.length < e.parts.length) row.push(null);
+        row[part] = value;
+        return row;
+      };
+      const cur = s.classExams.find((e) => e.id === examId);
+      setS((p) => ({ ...p, classExams: p.classExams.map((e) => (e.id === examId ? { ...e, marks: { ...e.marks, [studentId]: fill(e) } } : e)) }));
+      if (IS_LIVE && cur) void live().then((L) => L.saveMarks(examId, studentId, fill(cur))).catch(() => {});
+    },
+    /** Each student can now see their own result (and only theirs). */
+    sendResults(examId: string) {
+      const at = Date.now();
+      setS((p) => ({ ...p, classExams: p.classExams.map((e) => (e.id === examId ? { ...e, sentAt: at } : e)) }));
+      if (IS_LIVE) void live().then((L) => L.sendResults(examId)).catch(() => {});
+    },
+    setFeePlan(chatId: string, amount: number) {
+      if (s.me?.role !== "teacher") return;
+      const plan: FeePlan = { chatId, teacherId: s.me.id, amount };
+      setS((p) => ({ ...p, feePlans: [plan, ...p.feePlans.filter((x) => x.chatId !== chatId)] }));
+      if (IS_LIVE) void live().then((L) => L.setFeePlan(plan)).catch(() => {});
+    },
+    /** Tick a month as paid (method), or untick it with method null. */
+    setPaid(chatId: string, studentId: string, month: string, method: PayMethod | null, amount: number) {
+      const pay: FeePayment = { chatId, studentId, month, amount, method: method ?? "cash", at: Date.now() };
+      setS((p) => ({ ...p, feePayments: [...p.feePayments.filter((x) => !(x.chatId === chatId && x.studentId === studentId && x.month === month)), ...(method ? [pay] : [])] }));
+      if (IS_LIVE) void live().then((L) => (method ? L.savePayment(pay) : L.deletePayment(chatId, studentId, month))).catch(() => {});
+    },
+    postNotice(chatId: string, text: string) {
+      if (s.me?.role !== "teacher") return;
+      const n: Notice = { id: uid(), chatId, teacherId: s.me.id, text, at: Date.now() };
+      setS((p) => ({ ...p, notices: [n, ...p.notices] }));
+      if (IS_LIVE) void live().then((L) => L.postNotice(n)).then(() => reload(), () => {});
+    },
+    deleteNotice(id: string) {
+      setS((p) => ({ ...p, notices: p.notices.filter((n) => n.id !== id) }));
+      if (IS_LIVE) void live().then((L) => L.deleteNotice(id)).catch(() => {});
+    },
+    saveRoutine(chatId: string, slots: RoutineSlot[]) {
+      if (s.me?.role !== "teacher") return;
+      const r: Routine = { chatId, teacherId: s.me.id, slots: [...slots].sort((a, b) => a.day - b.day || a.time.localeCompare(b.time)) };
+      setS((p) => ({ ...p, routines: [r, ...p.routines.filter((x) => x.chatId !== chatId)] }));
+      if (IS_LIVE) void live().then((L) => L.saveRoutine(r)).catch(() => {});
     },
     /** Move a file into another box (only for me). */
     setFileBox(mediaId: string, box: Box) {

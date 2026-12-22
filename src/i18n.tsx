@@ -38,6 +38,7 @@ const dict = {
   navNotes: { bn: "নোট", en: "Notes" },
   navAnon: { bn: "বেনামে", en: "Anonymous" },
   navTeachers: { bn: "শিক্ষক কক্ষ", en: "Teachers" },
+  navWork: { bn: "আমার কাজ", en: "My work" },
   navHelp: { bn: "সাহায্য", en: "Help" },
   navTutor: { bn: "টিউটর", en: "Tutor" },
 

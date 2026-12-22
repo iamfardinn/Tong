@@ -21,6 +21,12 @@ const Welcome = lazy(() => import("./screens/Welcome"));
 const Profile = lazy(() => import("./screens/Profile"));
 const Syllabus = lazy(() => import("./screens/Syllabus"));
 const TeachersRoom = lazy(() => import("./screens/TeachersRoom"));
+const Work = lazy(() => import("./screens/Work"));
+const Marks = lazy(() => import("./screens/Marks"));
+const Fees = lazy(() => import("./screens/Fees"));
+const Notices = lazy(() => import("./screens/Notices"));
+const Routine = lazy(() => import("./screens/Routine"));
+const MyResults = lazy(() => import("./screens/MyResults"));
 const Boxes = lazy(() => import("./screens/Boxes"));
 
 export default function App() {
@@ -29,6 +35,9 @@ export default function App() {
   // my theme dresses the whole app
   const theme = themeOf(me?.theme).id;
   useEffect(() => { document.documentElement.dataset.theme = theme; loadTheme(theme); }, [theme]);
+  // teachers get bigger text and buttons
+  useEffect(() => { document.documentElement.dataset.role = me?.role ?? ""; }, [me?.role]);
+  const teacher = me?.role === "teacher";
   const inChat = pathname.startsWith("/chats/") || pathname.startsWith("/anon/");
   if (!me) return <SignIn portal={pathname.replace(/\/$/, "").endsWith("/teacher") ? "teacher" : "student"} />;
   if (!welcomed)
@@ -52,7 +61,14 @@ export default function App() {
             <Route path="/notes" element={<Notes />} />
             <Route path="/notes/:id" element={<NoteView />} />
             <Route path="/help" element={<Help />} />
-            <Route path="/practice" element={<Practice />} />
+            <Route path="/practice" element={teacher ? <Navigate to="/work" replace /> : <Practice />} />
+            <Route path="/practice/results" element={<MyResults />} />
+            <Route path="/work" element={<Work />} />
+            <Route path="/work/marks" element={<Marks />} />
+            <Route path="/work/marks/:id" element={<Marks />} />
+            <Route path="/work/fees" element={<Fees />} />
+            <Route path="/work/notices" element={<Notices />} />
+            <Route path="/work/routine" element={<Routine />} />
             <Route path="/practice/focus" element={<Focus />} />
             <Route path="/practice/cards" element={<Cards />} />
             <Route path="/practice/quiz" element={<Quiz />} />

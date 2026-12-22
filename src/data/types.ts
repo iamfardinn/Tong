@@ -127,3 +127,22 @@ export interface TutorTurn {
   role: "student" | "tutor";
   text: string;
 }
+
+// ---------- teacher tools ----------
+/** An exam a teacher marks. Students only ever get their own marks, once sent. */
+export interface ClassExam {
+  id: string;
+  teacherId: string;
+  chatId: string;                  // the batch (a group chat)
+  title: string;
+  date: string;                    // YYYY-MM-DD
+  parts: { name: string; full: number }[]; // e.g. Creative 70 + MCQ 30
+  marks: Record<string, (number | null)[]>; // student id → marks per part
+  sentAt?: number;                 // results sent to students
+}
+export type PayMethod = "cash" | "bkash" | "nagad" | "other";
+export interface FeePlan { chatId: string; teacherId: string; amount: number }
+export interface FeePayment { chatId: string; studentId: string; month: string; amount: number; method: PayMethod; at: number }
+export interface Notice { id: string; chatId: string; teacherId: string; text: string; at: number }
+export interface RoutineSlot { day: number; time: string; subject: string; place?: string } // day: 0 = Sunday
+export interface Routine { chatId: string; teacherId: string; slots: RoutineSlot[] }

@@ -1,6 +1,6 @@
 // Sample data so the app can be tried before the backend exists.
 // All people and schools are fictional.
-import type { TeacherNote, Chat, HelpRequest, Message, Note, School, SubjectId, User, Bi } from "./types";
+import type { ClassExam, FeePayment, FeePlan, Notice, Routine, TeacherNote, Chat, HelpRequest, Message, Note, School, SubjectId, User, Bi } from "./types";
 
 const min = 60_000;
 const now = Date.now();
@@ -33,6 +33,8 @@ export const users: User[] = [
   { id: "tanvir", name: "Tanvir", role: "student", schoolId: "shapla", className: "Class 9", theme: "powerup" },
   { id: "mitu", name: "Mitu", role: "student", schoolId: "kadam", className: "Class 10" },
   { id: "rahman", name: "Mr. Rahman", role: "teacher", schoolId: "shapla", theme: "pitwall" },
+  // the demo student account, so teachers see her in their class too
+  { id: "me", name: "Mithila", role: "student", schoolId: "shapla", className: "Class 9", classLevel: "9-10", group: "science" },
   { id: "arif", name: "Arif", role: "student", schoolId: "kadam", className: "Class 10" },
   { id: "ai", name: "AI tutor", role: "student", schoolId: null }, // answers in groups when someone writes @AI
 ];
@@ -42,7 +44,7 @@ export const chats: Chat[] = [
     id: "c9a",
     name: "Class 9A Science",
     kind: "group",
-    memberIds: ["rafi", "nadia", "tanvir", "rahman"],
+    memberIds: ["rafi", "nadia", "tanvir", "rahman", "me"],
     schoolId: "shapla",
     pic: "fuji",
     study: { topic: "পদার্থবিজ্ঞান, অধ্যায় ৩: বল", endsAt: now + 32 * min, startedBy: "nadia" },
@@ -128,12 +130,35 @@ export const weekQuestions: { subject: SubjectId; chapter: string; help: number;
 
 /** Teachers' room: teachers see whole notes; students see only the parts marked public. */
 export const teacherNotes: TeacherNote[] = [
-  { id: "tn1", authorId: "rahman", title: "Newton's third law — class 9 plan", classLevel: "9-10", subject: "ssc-physics", at: now - 2 * 24 * 60 * min, parts: [
-    { text: "ক্রিয়া ও প্রতিক্রিয়া সমান ও বিপরীত, কিন্তু দুটি আলাদা বস্তুর উপর কাজ করে। তাই একে অপরকে বাতিল করে না।", public: true },
-    { text: "উদাহরণ: নৌকা থেকে লাফ দিলে তুমি নৌকাকে পেছনে ঠেলো, নৌকা তোমাকে সামনে ঠেলে।", public: true },
-    { text: "Teaching tip: start with the boat demo, then ask why the forces don't cancel. Most students say they do.", public: false },
+  { id: "tn1", authorId: "rahman", title: "Newton's third law — summary", classLevel: "9-10", subject: "ssc-physics", at: now - 2 * 24 * 60 * min, parts: [
+    { text: "ক্রিয়া ও প্রতিক্রিয়া সমান ও বিপরীত, কিন্তু দুটি আলাদা বস্তুর উপর কাজ করে। তাই একে অপরকে বাতিল করে না।\n\nউদাহরণ: নৌকা থেকে লাফ দিলে তুমি নৌকাকে পেছনে ঠেলো, নৌকা তোমাকে সামনে ঠেলে।", public: true },
   ] },
   { id: "tn2", authorId: "rahman", title: "Class test 3 — answer key", classLevel: "9-10", subject: "ssc-physics", at: now - 5 * 24 * 60 * min, parts: [
     { text: "1 (a), 2 (c), 3 (b), 4 (d), 5 (a)", public: false },
   ] },
+];
+
+// ---------- teacher tools (Mr. Rahman's batch: Class 9A Science) ----------
+const day = (back: number) => new Date(now - back * 24 * 60 * min).toISOString().slice(0, 10);
+const thisMonth = new Date(now).toISOString().slice(0, 7);
+const lastMonth = (() => { const d = new Date(now); d.setDate(1); d.setMonth(d.getMonth() - 1); return d.toISOString().slice(0, 7); })();
+export const classExams: ClassExam[] = [
+  { id: "ex1", teacherId: "rahman", chatId: "c9a", title: "Physics class test 3", date: day(4), parts: [{ name: "সৃজনশীল", full: 35 }, { name: "বহুনির্বাচনি", full: 15 }],
+    marks: { rafi: [28, 12], nadia: [31, 14], tanvir: [9, 10], me: [24, 11] }, sentAt: now - 3 * 24 * 60 * min },
+  { id: "ex2", teacherId: "rahman", chatId: "c9a", title: "Monthly exam — Physics", date: day(1), parts: [{ name: "সৃজনশীল", full: 70 }, { name: "বহুনির্বাচনি", full: 30 }],
+    marks: { rafi: [52, null], nadia: [61, 26] } },
+];
+export const feePlans: FeePlan[] = [{ chatId: "c9a", teacherId: "rahman", amount: 1500 }];
+export const feePayments: FeePayment[] = [
+  { chatId: "c9a", studentId: "rafi", month: lastMonth, amount: 1500, method: "bkash", at: now - 30 * 24 * 60 * min },
+  { chatId: "c9a", studentId: "nadia", month: lastMonth, amount: 1500, method: "cash", at: now - 29 * 24 * 60 * min },
+  { chatId: "c9a", studentId: "tanvir", month: lastMonth, amount: 1500, method: "nagad", at: now - 27 * 24 * 60 * min },
+  { chatId: "c9a", studentId: "me", month: lastMonth, amount: 1500, method: "cash", at: now - 28 * 24 * 60 * min },
+  { chatId: "c9a", studentId: "nadia", month: thisMonth, amount: 1500, method: "bkash", at: now - 2 * 24 * 60 * min },
+];
+export const notices: Notice[] = [
+  { id: "no1", chatId: "c9a", teacherId: "rahman", text: "শনিবার মাসিক পরীক্ষা, সকাল ১০টা। ক্যালকুলেটর আনবে। / Monthly exam on Saturday, 10 am. Bring a calculator.", at: now - 20 * 60 * min },
+];
+export const routines: Routine[] = [
+  { chatId: "c9a", teacherId: "rahman", slots: [{ day: 0, time: "16:00", subject: "Physics", place: "Room 3" }, { day: 2, time: "16:00", subject: "Physics" }, { day: 4, time: "17:30", subject: "Higher Math" }] },
 ];

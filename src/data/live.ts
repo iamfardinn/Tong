@@ -4,7 +4,7 @@
 // Accounts are email + password (auth.ts). Students sign up themselves; teacher
 // accounts are made by the owner (supabase/006). Phone codes need a paid SMS provider.
 import { createClient, type RealtimeChannel } from "@supabase/supabase-js";
-import type { Chat, GroupType, Media, Message, Role, TeacherNote, User } from "./types";
+import type { Chat, ClassExam, FeePayment, FeePlan, GroupType, Media, Message, Notice, Role, Routine, TeacherNote, User } from "./types";
 import { loadBlob } from "./media";
 
 const url = import.meta.env.VITE_SUPABASE_URL as string;
@@ -94,7 +94,7 @@ export async function signOut() {
   await db.auth.signOut();
 }
 
-export interface Snapshot { people: User[]; chats: Chat[]; messages: Message[]; contacts?: string[]; teacherNotes?: TeacherNote[] }
+export interface Snapshot { people: User[]; chats: Chat[]; messages: Message[]; contacts?: string[]; teacherNotes?: TeacherNote[]; classExams?: ClassExam[]; feePlans?: FeePlan[]; feePayments?: FeePayment[]; notices?: Notice[]; routines?: Routine[] }
 
 /** Everything this person can see, shaped like the sample data. */
 export async function load(me: string): Promise<Snapshot> {
@@ -132,6 +132,7 @@ export async function load(me: string): Promise<Snapshot> {
     people: users, chats: list, messages,
     contacts: cons.error ? undefined : (cons.data as { contact_id: string }[]).map((x) => x.contact_id),
     teacherNotes: notes.error ? undefined : (notes.data as NoteRow[]).map(toNote),
+    ...(await teacherTools()),
   };
 }
 
@@ -234,3 +235,48 @@ export async function report(messageId: string) {
   // a second report of the same message is fine to ignore
   await db.from("reports").insert({ message_id: messageId });
 }
+
+// ---------- teacher tools (update 9). Row-level security decides what each person gets:
+// teachers their own batches' records; students only their own marks and fees. ----------
+type ExamRow = { id: string; teacher_id: string; chat_id: string; title: string; exam_date: string; parts: ClassExam["parts"]; sent_at: string | null };
+async function teacherTools(): Promise<Partial<Snapshot>> {
+  const [ex, mk, plans, pays, nots, rts] = await Promise.all([
+    db.from("exams").select("*").order("exam_date", { ascending: false }),
+    db.from("exam_marks").select("exam_id, student_id, marks"),
+    db.from("fee_plans").select("chat_id, teacher_id, amount"),
+    db.from("fee_payments").select("chat_id, student_id, month, amount, method, paid_at"),
+    db.from("notices").select("id, chat_id, teacher_id, text, created_at").order("created_at", { ascending: false }).limit(200),
+    db.from("routines").select("chat_id, teacher_id, slots"),
+  ]);
+  if (ex.error) return {}; // update 9 not run yet
+  const marks = (mk.data ?? []) as { exam_id: string; student_id: string; marks: (number | null)[] }[];
+  return {
+    classExams: (ex.data as ExamRow[]).map((r) => ({
+      id: r.id, teacherId: r.teacher_id, chatId: r.chat_id, title: r.title, date: r.exam_date, parts: r.parts,
+      marks: Object.fromEntries(marks.filter((m) => m.exam_id === r.id).map((m) => [m.student_id, m.marks])),
+      ...(r.sent_at ? { sentAt: Date.parse(r.sent_at) } : {}),
+    })),
+    feePlans: ((plans.data ?? []) as { chat_id: string; teacher_id: string; amount: number }[]).map((r) => ({ chatId: r.chat_id, teacherId: r.teacher_id, amount: r.amount })),
+    feePayments: ((pays.data ?? []) as { chat_id: string; student_id: string; month: string; amount: number; method: FeePayment["method"]; paid_at: string }[])
+      .map((r) => ({ chatId: r.chat_id, studentId: r.student_id, month: r.month, amount: r.amount, method: r.method, at: Date.parse(r.paid_at) })),
+    notices: ((nots.data ?? []) as { id: string; chat_id: string; teacher_id: string; text: string; created_at: string }[]).map((r) => ({ id: r.id, chatId: r.chat_id, teacherId: r.teacher_id, text: r.text, at: Date.parse(r.created_at) })),
+    routines: ((rts.data ?? []) as { chat_id: string; teacher_id: string; slots: Routine["slots"] }[]).map((r) => ({ chatId: r.chat_id, teacherId: r.teacher_id, slots: r.slots })),
+  };
+}
+const must = async (q: PromiseLike<{ error: unknown }>) => { const { error } = await q; if (error) throw error; };
+export const saveExam = (e: ClassExam, isNew: boolean) => {
+  const row = { title: e.title, exam_date: e.date, parts: e.parts, chat_id: e.chatId };
+  return must(isNew ? db.from("exams").insert({ id: e.id, ...row }) : db.from("exams").update(row).eq("id", e.id));
+};
+export const deleteExam = (id: string) => must(db.from("exams").delete().eq("id", id));
+export const saveMarks = (examId: string, studentId: string, marks: (number | null)[]) =>
+  must(db.from("exam_marks").upsert({ exam_id: examId, student_id: studentId, marks }));
+export const sendResults = (examId: string) => must(db.from("exams").update({ sent_at: new Date().toISOString() }).eq("id", examId));
+export const setFeePlan = (p: FeePlan) => must(db.from("fee_plans").upsert({ chat_id: p.chatId, amount: p.amount }));
+export const savePayment = (p: FeePayment) =>
+  must(db.from("fee_payments").upsert({ chat_id: p.chatId, student_id: p.studentId, month: p.month, amount: p.amount, method: p.method }));
+export const deletePayment = (chatId: string, studentId: string, month: string) =>
+  must(db.from("fee_payments").delete().eq("chat_id", chatId).eq("student_id", studentId).eq("month", month));
+export const postNotice = (n: Notice) => must(db.from("notices").insert({ chat_id: n.chatId, text: n.text }));
+export const deleteNotice = (id: string) => must(db.from("notices").delete().eq("id", id));
+export const saveRoutine = (r: Routine) => must(db.from("routines").upsert({ chat_id: r.chatId, slots: r.slots, updated_at: new Date().toISOString() }));

@@ -16,6 +16,7 @@ import "./styles.css";
 import "./ink.css";
 import "./chat.css";
 import "./profile.css";
+import "./teacher.css";
 
 import { LangProvider } from "./i18n";
 import { StoreProvider } from "./data/store";

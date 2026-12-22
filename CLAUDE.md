@@ -25,8 +25,8 @@ can pick up without the earlier conversation.
 - SQL in `supabase/`, run by hand in the Supabase SQL Editor, in order:
   `schema.sql` → `002_anonymous_rooms.sql` → `003_profile_themes.sql` →
   `004_scrapbook_default.sql` → `005_personal_profiles.sql` → `006_logins_and_teachers.sql` →
-  `007_class_and_syllabus.sql` → `008_contacts_teachers_files.sql`. 1–6 are confirmed run.
-  Check 7 and 8 before relying on them (the app copes without them: it just skips those parts).
+  `007_class_and_syllabus.sql` → `008_contacts_teachers_files.sql` → `009_teacher_tools.sql`.
+  1–8 are confirmed run. Check 9 before relying on it (the app copes without it: it just skips those parts).
 - Accounts = **email + password** (`src/data/auth.ts`, `live.ts`). Two portals: students sign up or
   log in on the main page; **teachers log in at `/teacher`**, which turns away non-teachers.
   New profiles are always students (**17+, enforced by the database too**). Only the owner makes
@@ -69,9 +69,21 @@ can pick up without the earlier conversation.
 - Teachers: make groups with students — **coaching / class / teachers-only** group types
   (`Chat.groupType`; students can only make friends/study groups) — and add their own students.
   The group maker, or any teacher in it, can add people later (chat info → Add people).
-- **Teachers' room** (`/teachers`, `src/screens/TeachersRoom.tsx`): teacher-only. Notes are written
-  in parts; each part is 🔒 teachers-only or 🌐 public. Students see only public parts, in Notes →
-  "From teachers" (the database hands students only those parts: `public_teacher_notes()`).
+- Teachers are often older and new to apps: **big text and buttons** (`html[data-role=teacher]`,
+  `src/teacher.css`), plain words, one action per screen. Teachers do **not** get flashcards/MCQs:
+  their tabs are Chats · Anonymous · Notes · **My work** · Class (`/practice` redirects to `/work`).
+- **My work** (`/work`, `src/screens/Work.tsx`, shared bits in `src/components/TeacherKit.tsx`):
+  - **Marks & results** (`/work/marks`): exam per batch with parts (e.g. সৃজনশীল 70 + বহুনির্বাচনি 30);
+    type marks, the app gives totals, BD grades/GPA (A+ 80+ … F under 33, or any part under 33%),
+    ranks (only complete marks). "Send results" → each student sees only their own (Study → My results & fees).
+  - **Fees** (`/work/fees`): a *record only* (no money moves): monthly fee per batch, tick paid by
+    cash/bKash/Nagad, undo, and "Remind" sends a polite private message from the teacher.
+  - **Notices** (`/work/notices`): pinned at the top of the batch chat (students can hide it) and also
+    posted in the chat as 📢.
+  - **Class routine** (`/work/routine`): weekly slots; the batch chat shows "Next class".
+  - **Share notes** (`/teachers`, `src/screens/TeachersRoom.tsx`): one text, "Only me" or "My students",
+    and "Share with students" posts it into chosen batches. Students read shared notes in Notes → From teachers.
+- Logic in `src/data/teacher.ts`; database in update 9 (students only ever get their own marks/fees).
 
 ## Contacts and My boxes
 - New chat sheet: search by name, **+ Add** to save a contact, "My contacts" first, then
@@ -110,6 +122,7 @@ low-data mode, Banglish→Bangla typing, festival themes, voice rooms, safety co
 - `npm run build` must pass (it type-checks).
 - Sticker words: only ever append to `WORDS` in `src/components/Ink.tsx` (messages store the index).
 - Live tests make check-…@tong.test accounts; `supabase/cleanup_test_accounts.sql` removes them.
+- Test teacher on the live site: teacher1@tong.test (made a teacher with make_teacher).
 - UI tests were Playwright scripts kept outside the repo (sample mode: chats, study, anonymous,
   rooms, themes, profile; live mode: two real users signing up and chatting on the live site).
   Worth re-creating under `tests/` if this continues.

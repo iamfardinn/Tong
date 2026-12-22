@@ -10,7 +10,9 @@ import { TodayStrip } from "../components/Today";
 
 export default function Practice() {
   const { t, lang, num } = useLang();
-  const { cards, days, goalMin, tasks, exams, focus, help, me } = useStore();
+  const { cards, days, goalMin, tasks, exams, focus, help, me, classExams, feePlans, myChats } = useStore();
+  const newResults = classExams.filter((e) => e.sentAt && me && e.marks[me.id]).length;
+  const hasFees = feePlans.some((p) => myChats.some((c) => c.id === p.chatId));
   const classLabel = useClassLabel();
   const level = me?.classLevel;
   const pool = quizPool(level);
@@ -45,6 +47,14 @@ export default function Practice() {
             <small>{bn ? "এনসিটিবি অধ্যায় · বহুনির্বাচনি · সৃজনশীল · সংক্ষিপ্ত · শূন্যস্থান · সত্য/মিথ্যা" : "NCTB chapters · MCQ · creative · short · fill in · true/false"}</small>
           </span>
         </Link>
+        {(newResults > 0 || hasFees) && (
+          <Link to="/practice/results" className="results-card">
+            <span aria-hidden="true">📝</span>
+            <span><strong>{bn ? "আমার ফলাফল ও বেতন" : "My results & fees"}</strong>
+              <small>{newResults ? (bn ? `${num(newResults)}টি পরীক্ষার ফল এসেছে` : `${newResults} exam result${newResults > 1 ? "s" : ""}`) : bn ? "বেতনের হিসাব" : "Your fee record"}</small></span>
+            <span aria-hidden="true">›</span>
+          </Link>
+        )}
         <section className="tree-card">
           <BloomTree progress={(days[today]?.min ?? 0) / goalMin} />
           <p>{bn ? `আজ ${num(days[today]?.min ?? 0)} মিনিট পড়েছ। ${num(goalMin)} মিনিটে গাছ ফুলে ভরে যাবে।` : `${days[today]?.min ?? 0} min of focus today. The tree is in full bloom at ${goalMin}.`}</p>

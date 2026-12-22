@@ -11,6 +11,8 @@ import { AiPic, ChatPic, UserPic } from "../components/Avatar";
 import { Bubble, useAuthor, usePreview } from "../components/Bubble";
 import { Composer } from "../components/Composer";
 import { groupTypeLabel } from "./Chats";
+import type { Notice, Routine } from "../data/types";
+import { clock, DAYS, nextClass } from "../data/teacher";
 import { ProfileCard } from "../components/ProfileCard";
 import { dayLabel } from "../components/ChatRows";
 import type { Message } from "../data/types";
@@ -21,7 +23,7 @@ export default function ChatView() {
   const { id } = useParams();
   const { t, num, lang } = useLang();
   const s = useStore();
-  const { me, userById, send, startStudy, endStudy, online, hidden, reportMessage, block, aiTyping, markRead, muted, toggleMute, react, deleteMessage, notes, people, addMembers } = s;
+  const { me, userById, send, startStudy, endStudy, online, hidden, reportMessage, block, aiTyping, markRead, muted, toggleMute, react, deleteMessage, notes, people, addMembers, notices, routines } = s;
   const [adding, setAdding] = useState<string[] | null>(null);
   const tx = useBi();
   const authorOf = useAuthor();
@@ -112,6 +114,7 @@ export default function ChatView() {
           <button onClick={() => endStudy(chat.id)}>{t("endSession")}</button>
         </div>
       )}
+      <Pinned chatId={chat.id} notices={notices} routine={routines.find((r) => r.chatId === chat.id)} />
       {!online && <p className="offline">{t("offlineBanner")}</p>}
 
       <div className="messages" ref={scroller} tabIndex={0} role="log" aria-label={chat.name}>
@@ -230,5 +233,28 @@ export default function ChatView() {
         </Sheet>
       )}
     </main>
+  );
+}
+
+/** A teacher's latest notice (pinned) and the batch's next class. */
+function Pinned({ chatId, notices, routine }: { chatId: string; notices: Notice[]; routine?: Routine }) {
+  const { lang, num } = useLang();
+  const [open, setOpen] = useState(false);
+  const [hidden, setHidden] = useState(() => localStorage.getItem(`pin-hidden-${chatId}`) ?? "");
+  const bn = lang === "bn";
+  const notice = notices.filter((n) => n.chatId === chatId && Date.now() - n.at < 30 * 24 * 3600_000).sort((a, b) => b.at - a.at)[0];
+  const next = nextClass(routine);
+  const showNotice = notice && hidden !== notice.id;
+  if (!showNotice && !next) return null;
+  return (
+    <div className="pinned" role="region" aria-label={bn ? "আটকানো নোটিশ" : "Pinned notice"}>
+      {showNotice && (
+        <div className="pin-notice">
+          <button className={open ? "pin-text open" : "pin-text"} onClick={() => setOpen(!open)} aria-expanded={open}><span aria-hidden="true">📌</span> {notice.text}</button>
+          <button className="pin-x" aria-label={bn ? "নোটিশ লুকাও" : "Hide notice"} onClick={() => { localStorage.setItem(`pin-hidden-${chatId}`, notice.id); setHidden(notice.id); }}>×</button>
+        </div>
+      )}
+      {next && <p className="pin-next">🗓️ {bn ? "পরের ক্লাস" : "Next class"}: <b>{DAYS[next.slot.day][lang]} {clock(next.slot.time, lang, num)}</b> · {next.slot.subject}{next.slot.place ? ` · ${next.slot.place}` : ""}</p>}
+    </div>
   );
 }
