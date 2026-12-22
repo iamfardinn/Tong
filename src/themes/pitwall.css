@@ -1,0 +1,23 @@
+@import "@fontsource/chakra-petch/latin-500.css";
+@import "@fontsource/chakra-petch/latin-700.css";
+/* Pit Wall: drafting paper, navy car, red and yellow stripes, technical type */
+[data-theme="pitwall"] {
+  --paper: #d3cec4; --paper-hi: #ece8df; --paper-lo: #c3bdb1; --ink: #151a33; --ink-soft: #4a4d5c;
+  --rust: #d4252f; --rust-text: #a81b24; --sun: #1c2140; --chrome: #151a33; --on-dark: #f2eee4;
+  --display: "Chakra Petch", "Atma", sans-serif; --r: 4px;
+  --mine: #1c2140; --mine-ink: #f2eee4; --mine-soft: #b9bdd4; --theirs: #f4f1ea;
+  --scene: url("../assets/themes/pitwall.webp");
+  color-scheme: light;
+}
+:root[data-theme="pitwall"] body::before {
+  background: #d3cec4 linear-gradient(rgba(21,26,51,.07) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(21,26,51,.07) 1px, transparent 1px) 0 0 / 28px 28px; filter: none;
+}
+:root[data-theme="pitwall"] .page-head::before { background: none; border: 2px solid var(--ink); box-shadow: inset 0 0 0 26px var(--paper), inset 0 0 0 28px var(--ink), inset 0 0 0 60px var(--paper), inset 0 0 0 62px var(--rust); }
+:root[data-theme="pitwall"] .page-head > .kanji { color: var(--ink); }
+:root[data-theme="pitwall"] .display { text-transform: uppercase; letter-spacing: .02em; font-weight: 700; }
+:root[data-theme="pitwall"] .btn { box-shadow: 0 4px 0 #f2c230; }
+:root[data-theme="pitwall"] .nav { border-right: 4px solid var(--rust); }
+[data-theme="pitwall"] .pc-name { font: 700 34px/1 "Chakra Petch", "Atma", sans-serif; text-transform: uppercase; letter-spacing: .04em; color: var(--ink); padding-bottom: 8px; background: linear-gradient(90deg, var(--rust) 0 60%, #f2c230 60% 80%, transparent 80%) bottom / 100% 5px no-repeat; }
+[data-theme="pitwall"] .pc-avatar { border-radius: 8px; background: var(--sun); color: #f2eee4; box-shadow: 0 0 0 4px var(--paper-hi), 0 0 0 7px var(--rust); font-family: "Chakra Petch"; }
+[data-theme="pitwall"] .pc-badge::before { content: "No. 07 · "; }

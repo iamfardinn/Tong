@@ -11,6 +11,7 @@ export interface User {
   schoolId: string | null; // null = independent student (no partner school)
   className?: string;
   birthYear?: number;
+  theme?: string; // profile theme id (themes.ts); "ink" when unset
 }
 
 export interface School {

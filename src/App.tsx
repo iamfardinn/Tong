@@ -1,5 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { useEffect } from "react";
+import { loadTheme, themeOf } from "./themes";
 import { useStore } from "./data/store";
 import { Nav } from "./components/Nav";
 import SignIn from "./screens/SignIn";
@@ -16,10 +18,14 @@ const Quiz = lazy(() => import("./screens/Quiz"));
 const Planner = lazy(() => import("./screens/Planner"));
 const ClassView = lazy(() => import("./screens/ClassView"));
 const Welcome = lazy(() => import("./screens/Welcome"));
+const Profile = lazy(() => import("./screens/Profile"));
 
 export default function App() {
   const { me, welcomed } = useStore();
   const { pathname } = useLocation();
+  // my theme dresses the whole app
+  const theme = themeOf(me?.theme).id;
+  useEffect(() => { document.documentElement.dataset.theme = theme; loadTheme(theme); }, [theme]);
   const inChat = pathname.startsWith("/chats/") || pathname.startsWith("/anon/");
   if (!me) return <SignIn />;
   if (!welcomed)
@@ -38,6 +44,7 @@ export default function App() {
             <Route path="/chats/:id" element={<ChatsSplit />} />
             <Route path="/anon" element={<ChatsSplit anon />} />
             <Route path="/anon/:id" element={<ChatsSplit anon />} />
+            <Route path="/profile" element={<Profile />} />
             <Route path="/notes" element={<Notes />} />
             <Route path="/notes/:id" element={<NoteView />} />
             <Route path="/help" element={<Help />} />

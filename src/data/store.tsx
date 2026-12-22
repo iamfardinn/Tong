@@ -484,6 +484,12 @@ function useStoreState() {
       const me = s.me;
       setS((p) => ({ ...p, notes: p.notes.map((n) => (n.id === id ? { ...n, verifiedBy: n.verifiedBy ? undefined : me.id } : n)) }));
     },
+    /** Pick a profile theme: re-skins the app here and shows on my profile card. */
+    setTheme(theme: string) {
+      if (!s.me) return;
+      setS((p) => (p.me ? { ...p, me: { ...p.me, theme } } : p));
+      if (IS_LIVE) void live().then((L) => L.setTheme(theme)).catch(() => {});
+    },
     finishWelcome() {
       setS((p) => ({ ...p, welcomed: true }));
     },

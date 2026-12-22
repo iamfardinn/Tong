@@ -28,11 +28,11 @@ export const classCodes: Record<string, { schoolId: string; className: string; r
 };
 
 export const users: User[] = [
-  { id: "rafi", name: "Rafi", role: "student", schoolId: "shapla", className: "Class 9" },
-  { id: "nadia", name: "Nadia", role: "student", schoolId: "shapla", className: "Class 9" },
-  { id: "tanvir", name: "Tanvir", role: "student", schoolId: "shapla", className: "Class 9" },
+  { id: "rafi", name: "Rafi", role: "student", schoolId: "shapla", className: "Class 9", theme: "street" },
+  { id: "nadia", name: "Nadia", role: "student", schoolId: "shapla", className: "Class 9", theme: "zine" },
+  { id: "tanvir", name: "Tanvir", role: "student", schoolId: "shapla", className: "Class 9", theme: "powerup" },
   { id: "mitu", name: "Mitu", role: "student", schoolId: "kadam", className: "Class 10" },
-  { id: "rahman", name: "Mr. Rahman", role: "teacher", schoolId: "shapla" },
+  { id: "rahman", name: "Mr. Rahman", role: "teacher", schoolId: "shapla", theme: "pitwall" },
   { id: "arif", name: "Arif", role: "student", schoolId: "kadam", className: "Class 10" },
   { id: "ai", name: "AI tutor", role: "student", schoolId: null }, // answers in groups when someone writes @AI
 ];

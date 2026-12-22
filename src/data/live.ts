@@ -20,9 +20,9 @@ type Row = {
   answers: Record<string, number>; deleted: boolean; created_at: string;
 };
 type Reaction = { message_id: string; user_id: string; emoji: string };
-type Profile = { id: string; name: string; role: Role; birth_year: number };
+type Profile = { id: string; name: string; role: Role; birth_year: number; theme?: string | null };
 
-const toUser = (p: Profile): User => ({ id: p.id, name: p.name, role: p.role, schoolId: LIVE, birthYear: p.birth_year });
+const toUser = (p: Profile): User => ({ id: p.id, name: p.name, role: p.role, schoolId: LIVE, birthYear: p.birth_year, ...(p.theme ? { theme: p.theme } : {}) });
 
 /** One message as the app shows it. Someone else's anonymous message gets a
  *  stand-in sender ("anon:" + tag) that can be blocked but names nobody. */
@@ -68,7 +68,7 @@ export interface Snapshot { people: User[]; chats: Chat[]; messages: Message[] }
 export async function load(me: string): Promise<Snapshot> {
   await db.rpc("join_open_chats");
   const [people, chats, members, rows, reacts, mine] = await Promise.all([
-    db.from("profiles").select("id,name,role,birth_year"),
+    db.from("profiles").select("*"), // "*": works before update 3 adds theme
     db.from("chats").select("*"), // "*": still works before update 2 adds anon_only
     db.from("chat_members").select("chat_id,user_id"),
     db.from("messages").select("*").order("created_at").limit(2000),
@@ -137,6 +137,12 @@ export const answerQuiz = (id: string, choice: number) => call("answer_quiz", { 
 export const openDirect = async (other: string) => (await call("open_direct", { other })) as string;
 export const createAnonRoom = async (name: string) => (await call("create_anon_room", { room_name: name })) as string;
 export const createGroup = async (name: string, people: string[]) => (await call("create_group", { group_name: name, people })) as string;
+/** Save my theme (needs database update 3; ignored before it). */
+export async function setTheme(theme: string) {
+  const { data } = await db.auth.getSession();
+  const me = data.session?.user.id;
+  if (me) await db.from("profiles").update({ theme }).eq("id", me);
+}
 export async function report(messageId: string) {
   // a second report of the same message is fine to ignore
   await db.from("reports").insert({ message_id: messageId });

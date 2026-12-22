@@ -1,0 +1,18 @@
+@import "@fontsource/dela-gothic-one/latin-400.css";
+@import "@fontsource/dela-gothic-one/japanese-400.css";
+/* Street Manga: colour manga, green and orange, heavy outlines, speed lines */
+[data-theme="street"] {
+  --paper: #ecebe3; --paper-hi: #fbfaf5; --paper-lo: #d7d5c9; --ink: #1b1d1c; --ink-soft: #4b4f4b;
+  --rust: #3c8f5a; --rust-text: #2a6e42; --sun: #f08a24; --chrome: #1b1d1c; --on-dark: #fbfaf5;
+  --display: "Dela Gothic One", "Atma", sans-serif; --r: 6px;
+  --mine: #3c8f5a; --mine-ink: #fff; --mine-soft: #cfe8d6; --theirs: #fbfaf5;
+  --scene: url("../assets/themes/street.webp");
+  color-scheme: light;
+}
+:root[data-theme="street"] body::before { background: #ecebe3 repeating-linear-gradient(100deg, transparent 0 22px, rgba(27,29,28,.05) 22px 23px); filter: none; }
+:root[data-theme="street"] .bub, :root[data-theme="street"] .row { border: 2px solid #1b1d1c; }
+:root[data-theme="street"] .display { color: var(--ink); text-shadow: 3px 3px 0 #f08a24; }
+:root[data-theme="street"] .page-head::after { content: "ゴゴゴ"; position: absolute; right: 30px; bottom: 6px; font: 26px "Dela Gothic One"; color: #f08a24; -webkit-text-stroke: 1.5px #1b1d1c; transform: rotate(10deg); }
+[data-theme="street"] .pc-name { font: 34px/1.1 "Dela Gothic One", "Atma", sans-serif; color: #1b1d1c; text-shadow: 3px 3px 0 #f08a24; }
+[data-theme="street"] .pc-name::after { content: " ゴゴゴ"; font-size: .55em; color: #f08a24; -webkit-text-stroke: 1px #1b1d1c; vertical-align: super; }
+[data-theme="street"] .pc-avatar { background: #3c8f5a; color: #fff; border: 3px solid #1b1d1c; box-shadow: 0 0 0 4px #f08a24; font-family: "Dela Gothic One"; }

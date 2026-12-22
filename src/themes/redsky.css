@@ -1,0 +1,19 @@
+@import "@fontsource/playfair-display/latin-900.css";
+/* Red Sky '85: dark teal night, burning red, outlined retro serif titles */
+[data-theme="redsky"] {
+  --paper: #111b1c; --paper-hi: #1b2829; --paper-lo: #263536; --ink: #f6e9dc; --ink-soft: #b9b0a6;
+  --rust: #e0382b; --rust-text: #ff7a63; --sun: #e0382b; --chrome: #0a1112; --on-dark: #f6e9dc;
+  --display: "Playfair Display", "Atma", serif; --r: 6px;
+  --mine: #b92520; --mine-ink: #fff4ea; --mine-soft: #f6c2b5; --theirs: #1f2e2f;
+  --scene: url("../assets/themes/redsky.webp");
+  color-scheme: dark;
+  --h0: #ff8d94; --h1: #86cdb8; --h2: #dfb670; --h3: #9dbbe8; --h4: #dca0cf;
+}
+:root[data-theme="redsky"] body::before { background: radial-gradient(120% 60% at 50% 110%, #c62c25 0%, #5a1a1a 35%, #111b1c 70%); filter: none; }
+:root[data-theme="redsky"] .display { font-weight: 900; color: transparent; -webkit-text-stroke: 1.5px var(--rust-text); text-shadow: 0 0 18px rgba(224,56,43,.6); letter-spacing: .03em; }
+:root[data-theme="redsky"] :lang(bn) .display, :root[data-theme="redsky"] .display:lang(bn) { color: var(--rust-text); -webkit-text-stroke: 0; }
+:root[data-theme="redsky"] .page-head::before { background: radial-gradient(circle, #f6a14a, #e0382b 55%, transparent 70%); }
+:root[data-theme="redsky"] .page-head > .kanji { color: #111b1c; }
+[data-theme="redsky"] .pc-name { font: 900 38px/1 "Playfair Display", "Atma", serif; text-transform: uppercase; color: transparent; -webkit-text-stroke: 1.5px #ff7a63; text-shadow: 0 0 22px rgba(224,56,43,.7); border-top: 2px solid #ff7a63; border-bottom: 2px solid #ff7a63; padding: 6px 0; }
+[data-theme="redsky"] .pc-name:lang(bn) { color: #ff7a63; -webkit-text-stroke: 0; }
+[data-theme="redsky"] .pc-avatar { background: #111b1c; color: #ff7a63; box-shadow: 0 0 0 3px #ff7a63, 0 0 24px rgba(224,56,43,.8); font-family: "Playfair Display"; font-weight: 900; }

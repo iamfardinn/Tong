@@ -1,0 +1,19 @@
+@import "@fontsource/dm-serif-display/latin-400.css";
+/* Ember Riso: maroon riso print, peach ink, grain, blade-thin rules */
+[data-theme="ember"] {
+  --paper: #2e0c16; --paper-hi: #3d1420; --paper-lo: #52202d; --ink: #f4b693; --ink-soft: #c98f78;
+  --rust: #e6505a; --rust-text: #ff9e8a; --sun: #f4b693; --chrome: #1e0710; --on-dark: #f4b693;
+  --display: "DM Serif Display", "Atma", serif; --r: 2px;
+  --mine: #f4b693; --mine-ink: #2e0c16; --mine-soft: #7a3a42; --theirs: #46172a;
+  --scene: url("../assets/themes/ember.webp");
+  color-scheme: dark;
+  --h0: #ff8d94; --h1: #86cdb8; --h2: #dfb670; --h3: #9dbbe8; --h4: #dca0cf;
+}
+:root[data-theme="ember"] body::before { background: #2e0c16 radial-gradient(rgba(244,182,147,.09) 1px, transparent 1.3px) 0 0 / 5px 5px; filter: none; }
+:root[data-theme="ember"] .page-head { border-bottom: 1px solid var(--ink); }
+:root[data-theme="ember"] .page-head::before { border-radius: 0; background: repeating-linear-gradient(-12deg, #f4b693 0 12px, transparent 12px 16px); opacity: .9; }
+:root[data-theme="ember"] .page-head > .kanji { color: #2e0c16; }
+:root[data-theme="ember"] .row { box-shadow: none; border-color: rgba(244,182,147,.3); }
+[data-theme="ember"] .pc-name { font: 40px/1.05 "DM Serif Display", "Atma", serif; color: #f4b693; letter-spacing: .01em; }
+[data-theme="ember"] .pc-name::after { content: "刃"; font-family: "Kanji", serif; margin-left: 10px; font-size: .8em; color: #e6505a; }
+[data-theme="ember"] .pc-avatar { background: #f4b693; color: #2e0c16; border-radius: 2px; box-shadow: 0 0 0 4px #2e0c16, 0 0 0 5px #f4b693; font-family: "DM Serif Display"; }

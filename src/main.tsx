@@ -15,6 +15,7 @@ import "@fontsource/hind-siliguri/latin-700.css";
 import "./styles.css";
 import "./ink.css";
 import "./chat.css";
+import "./profile.css";
 
 import { LangProvider } from "./i18n";
 import { StoreProvider } from "./data/store";

@@ -1,0 +1,20 @@
+@import "@fontsource/anton/latin-400.css";
+@import "@fontsource/caveat/latin-700.css";
+/* Punk Zine: photocopy white, red blocks, black halftone, cyan scribbles */
+[data-theme="zine"] {
+  --paper: #f1eeea; --paper-hi: #ffffff; --paper-lo: #e2ddd6; --ink: #151416; --ink-soft: #4a464b;
+  --rust: #e0233d; --rust-text: #b8142b; --sun: #e0233d; --chrome: #151416; --on-dark: #f1eeea;
+  --display: "Anton", "Atma", sans-serif; --r: 0px;
+  --mine: #151416; --mine-ink: #f1eeea; --mine-soft: #b9b4b8; --theirs: #ffffff;
+  --scene: url("../assets/themes/zine.webp");
+  color-scheme: light;
+}
+:root[data-theme="zine"] body::before { background: #f1eeea radial-gradient(rgba(0,0,0,.08) 1px, transparent 1.2px) 0 0 / 4px 4px; filter: none; }
+:root[data-theme="zine"] .display { text-transform: uppercase; color: var(--rust); letter-spacing: .01em; }
+:root[data-theme="zine"] .page-head::before { border-radius: 0; background: var(--rust); clip-path: polygon(3% 6%, 97% 0, 100% 92%, 6% 100%, 0 40%); }
+:root[data-theme="zine"] .page-head > .kanji { color: #fff; }
+:root[data-theme="zine"] .msg.mine .bub { box-shadow: 4px 4px 0 #1fa3d6; }
+:root[data-theme="zine"] .row { border: 2px solid #151416; box-shadow: none; }
+[data-theme="zine"] .pc-name { font: 46px/1 "Anton", "Atma", sans-serif; text-transform: uppercase; color: #fff; background: #e0233d; padding: 2px 12px 4px; display: inline-block; transform: rotate(-2deg); box-shadow: 6px 6px 0 #151416; }
+[data-theme="zine"] .pc-avatar { background: #151416; color: #f1eeea; border-radius: 0; box-shadow: 6px 6px 0 #1fa3d6; font-family: "Anton"; }
+[data-theme="zine"] .pc-badge { font-family: "Caveat", cursive; font-size: 20px; font-weight: 700; color: #e0233d; }

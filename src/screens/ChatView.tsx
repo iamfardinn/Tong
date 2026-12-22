@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useLang } from "../i18n";
-import { useStore } from "../data/store";
+import { sample, useStore } from "../data/store";
 import { dayKey } from "../data/practice";
 import { useNow } from "../components/useNow";
 import { Empty } from "../components/Empty";
@@ -10,6 +10,7 @@ import { Sheet } from "../components/Sheet";
 import { AiPic, ChatPic, UserPic } from "../components/Avatar";
 import { Bubble, useAuthor, usePreview } from "../components/Bubble";
 import { Composer } from "../components/Composer";
+import { ProfileCard } from "../components/ProfileCard";
 import { dayLabel } from "../components/ChatRows";
 import type { Message } from "../data/types";
 
@@ -163,6 +164,7 @@ export default function ChatView() {
 
       {info && (
         <Sheet title={chat.name} onClose={() => setInfo(false)}>
+          {chat.kind === "direct" && members[0] && <ProfileCard user={members[0]} school={sample.schools.find((x) => x.id === members[0]!.schoolId)?.name[lang]} />}
           <div className="actions">
             <button aria-pressed={quiet} onClick={() => toggleMute(chat.id)}>{quiet ? (bn ? "🔔 নোটিফিকেশন চালু করো" : "🔔 Unmute") : bn ? "🔕 নোটিফিকেশন বন্ধ করো" : "🔕 Mute"}</button>
           </div>

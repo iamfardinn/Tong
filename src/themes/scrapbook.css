@@ -1,0 +1,20 @@
+@import "@fontsource/special-elite/latin-400.css";
+@import "@fontsource/caveat/latin-700.css";
+@import "@fontsource/bangers/latin-400.css";
+/* Scrapbook: newsprint, tape, sticky notes, red and blue comic panels */
+[data-theme="scrapbook"] {
+  --paper: #e9e2d2; --paper-hi: #f6f1e4; --paper-lo: #d8cfba; --ink: #222; --ink-soft: #55504a;
+  --rust: #d6252f; --rust-text: #b01c25; --sun: #2457a8; --chrome: #2457a8; --on-dark: #fff;
+  --display: "Special Elite", "Atma", monospace; --r: 2px;
+  --mine: #2457a8; --mine-ink: #fff; --mine-soft: #c8d6f0; --theirs: #fbf5d0;
+  --scene: url("../assets/themes/scrapbook.webp");
+  color-scheme: light;
+}
+:root[data-theme="scrapbook"] body::before { background: #e9e2d2 repeating-linear-gradient(transparent 0 11px, rgba(60,50,40,.07) 11px 13px); filter: none; }
+:root[data-theme="scrapbook"] .msg:not(.mine) .bub { box-shadow: 2px 3px 6px rgba(0,0,0,.18); transform: rotate(-.4deg); }
+:root[data-theme="scrapbook"] .row { box-shadow: 2px 3px 6px rgba(0,0,0,.15); }
+:root[data-theme="scrapbook"] .page-head::before { border-radius: 0; background: #2457a8; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+:root[data-theme="scrapbook"] .page-head > .kanji { color: #fff; }
+[data-theme="scrapbook"] .pc-name { font: 30px/1.1 "Special Elite", "Atma", monospace; color: #222; }
+[data-theme="scrapbook"] .pc-avatar { background: #fff; color: #d6252f; border-radius: 4px; transform: rotate(4deg); box-shadow: 0 0 0 8px #fff, 2px 6px 14px rgba(0,0,0,.3); font-family: "Bangers"; }
+[data-theme="scrapbook"] .pc-tag { display: block; }

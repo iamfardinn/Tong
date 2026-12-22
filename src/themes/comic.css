@@ -1,0 +1,22 @@
+@import "@fontsource/bangers/latin-400.css";
+@import "@fontsource/permanent-marker/latin-400.css";
+/* Comic Chaos: black page, torn colour, halftone, marker headlines */
+[data-theme="comic"] {
+  --paper: #18171b; --paper-hi: #24232a; --paper-lo: #34323a; --ink: #f7f1e3; --ink-soft: #c2bcae;
+  --rust: #e6223d; --rust-text: #ff6b7f; --sun: #f2c14e; --chrome: #0e0d10; --on-dark: #f7f1e3;
+  --display: "Permanent Marker", "Atma", sans-serif; --r: 3px;
+  --mine: #e6223d; --mine-ink: #fff; --mine-soft: #ffd0d6; --theirs: #f7f1e3;
+  --scene: url("../assets/themes/comic.webp");
+  color-scheme: dark;
+  --h0: #ff8d94; --h1: #86cdb8; --h2: #dfb670; --h3: #9dbbe8; --h4: #dca0cf;
+}
+:root[data-theme="comic"] body::before { background: #18171b radial-gradient(rgba(242,193,78,.16) 1.5px, transparent 1.7px) 0 0 / 10px 10px; filter: none; }
+:root[data-theme="comic"] .msg:not(.mine) .bub { --ink: #141316; --ink-soft: #4d4a52; --rust-text: #c0172e; --paper: #ece5d4; --paper-hi: #fff; --paper-lo: #dcd3bf; --line: rgba(20,19,22,.3); --h0: #b01f29; --h1: #1d5c4d; --h2: #75500e; --h3: #2f4f80; --h4: #6f3264; color: #141316; border: 2.5px solid #141316; box-shadow: 4px 4px 0 #f2c14e; }
+:root[data-theme="comic"] .msg.mine .bub { box-shadow: 4px 4px 0 #2bb3c0; }
+:root[data-theme="comic"] .display { color: var(--sun); transform: rotate(-2deg); text-shadow: 3px 3px 0 #e6223d; }
+:root[data-theme="comic"] .page-head::before { border-radius: 0; background: #f2c14e; clip-path: polygon(50% 0, 60% 22%, 86% 8%, 80% 36%, 100% 48%, 78% 60%, 90% 90%, 60% 76%, 48% 100%, 38% 76%, 10% 92%, 20% 62%, 0 50%, 22% 36%, 12% 8%, 40% 22%); }
+:root[data-theme="comic"] .page-head > .kanji { color: #18171b; }
+[data-theme="comic"] .pc-name { font: 40px/1.05 "Permanent Marker", "Atma", sans-serif; color: #e6223d; -webkit-text-stroke: 1.5px #141316; text-shadow: 4px 4px 0 #f2c14e; transform: rotate(-4deg); }
+[data-theme="comic"] .pc-name:lang(bn) { -webkit-text-stroke: 0; }
+[data-theme="comic"] .pc-avatar { background: #f2c14e; color: #141316; border: 3px solid #141316; border-radius: 8px; transform: rotate(-6deg); box-shadow: 5px 5px 0 #e6223d; font-family: "Bangers"; }
+[data-theme="comic"] .pc-badge::after { content: " POW!"; font-family: "Bangers"; color: #e6223d; }

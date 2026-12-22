@@ -11,9 +11,18 @@
     "demo": "vite --mode demo"
   },
   "dependencies": {
+    "@fontsource/anton": "^5.3.1",
     "@fontsource/atma": "^5.3.1",
+    "@fontsource/bangers": "^5.3.1",
+    "@fontsource/caveat": "^5.3.1",
+    "@fontsource/chakra-petch": "^5.3.1",
+    "@fontsource/dela-gothic-one": "^5.3.1",
+    "@fontsource/dm-serif-display": "^5.3.1",
     "@fontsource/hind-siliguri": "^5.3.1",
+    "@fontsource/permanent-marker": "^5.3.1",
+    "@fontsource/playfair-display": "^5.3.1",
     "@fontsource/reggae-one": "^5.3.2",
+    "@fontsource/special-elite": "^5.3.1",
     "@supabase/supabase-js": "^2.121.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
