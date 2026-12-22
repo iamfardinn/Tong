@@ -80,7 +80,7 @@ function FileRow({ f, boxes }: { f: FileItem; boxes: Box[] }) {
       <span className="file-main">
         <b>{media.name}</b>
         <span className="file-tags"><i>{tx(f.box.label)}</i>{f.tags.map((x) => <i key={x.en}>{tx(x)}</i>)}</span>
-        <small>{f.chat.name} · {f.m.authorId === me?.id ? t("you") : userById(f.m.authorId)?.name} · {dayLabel(f.m.at, lang)} · {num(fileSize(media.size))}</small>
+        <small>{[...new Set([f.chat.name, f.m.authorId === me?.id ? t("you") : userById(f.m.authorId)?.name])].filter(Boolean).join(" · ")} · {dayLabel(f.m.at, lang)} · {num(fileSize(media.size))}</small>
         <span className="file-actions">
           {url ? <a className="btn btn-ghost" href={url} download={media.name}>{bn ? "খোলো" : "Open"}</a>
             : <span className="hint">{url === null ? (bn ? "এই ফোনে নেই" : "Not on this phone") : bn ? "আনছে…" : "Getting it…"}</span>}
