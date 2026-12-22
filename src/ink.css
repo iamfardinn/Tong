@@ -1,7 +1,6 @@
 /* The look: a samurai poster. Crumpled grey paper, black ink, one hard red,
    brushed characters and a wandering scholar. Loaded after styles.css. */
 @font-face { font-family: "Kanji"; src: url("./assets/kanji.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "Wordmark"; src: url("./assets/wordmark.woff2") format("woff2"); font-display: swap; }
 :root {
   --paper: #dedbd8; --paper-hi: #f4f2f0; --paper-lo: #cdc9c5;
   --ink: #161514; --ink-soft: #4c4743;
@@ -32,7 +31,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -2; background: 
 .section-title { font-size: 23px; line-height: 1.25; }
 :lang(bn) .section-title { font-weight: 700; font-size: 25px; }
 .section-title::before { flex: none; width: 22px; height: 9px; background: var(--rust); -webkit-mask: url("./assets/slash.webp") center / 100% 100%; mask: url("./assets/slash.webp") center / 100% 100%; }
-.brand { font-family: "Wordmark", var(--display); font-size: 21px; line-height: 1.5; }
+.brand { font-family: "Reggae One", var(--display); font-size: 24px; line-height: 1.2; letter-spacing: .01em; }
 .brand i { font-style: normal; color: var(--rust-text); }
 .brand-rule { width: 1px; }
 .kanji { font-family: "Kanji", serif; writing-mode: vertical-rl; letter-spacing: .06em; line-height: 1; user-select: none; white-space: nowrap; }

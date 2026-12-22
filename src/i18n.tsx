@@ -8,7 +8,10 @@ const dict = {
   tagline: { bn: "ক্লাস, শিক্ষক আর AI টিউটর, সব এক চ্যাটে।", en: "Your class, your teachers and an AI tutor, all in one chat." },
 
   // sign-in
-  signInTitle: { bn: "ক্লাসে যোগ দাও", en: "Join your class" },
+  signInTitle: { bn: "শুরু করো", en: "Get started" },
+  iAm: { bn: "আমি", en: "I am" },
+  iAmStudent: { bn: "আমি শিক্ষার্থী", en: "I'm a student" },
+  iAmTeacher: { bn: "আমি শিক্ষক", en: "I'm a teacher" },
   classCode: { bn: "ক্লাস কোড", en: "Class code" },
   classCodeHint: { bn: "শিক্ষক বা স্কুল যে কোড দিয়েছে", en: "The code from your teacher or school" },
   phone: { bn: "মোবাইল নম্বর", en: "Mobile number" },

@@ -13,7 +13,6 @@ npm run preview    # serve the production build (needed to test install and offl
 
 Needs Node.js 20.19+ or 22.12+.
 
-**Demo sign-in:** any name, class code `SHAPLA-9A` (or `KADAM-10B`), any 11-digit number starting `01`, and any 6 digits. `SHAPLA-T9` signs in as the teacher. "My school isn't here yet" signs in without a school: AI tutor, shared notes and study tools only.
 
 ## What's in it
 

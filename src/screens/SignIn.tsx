@@ -1,27 +1,25 @@
 import { useState, type FormEvent } from "react";
 import { useLang, toAsciiDigits } from "../i18n";
-import { useStore, sample } from "../data/store";
+import { useStore } from "../data/store";
 import { Ronin } from "../components/Ink";
 
-// Demo sign-in: a class code from sample data, any 11-digit 01… number and any
-// 6-digit code. The real version sends the SMS code through Supabase phone auth.
+// Demo sign-in: a name and any 11-digit 01… number, then any 6-digit code.
+// For now everyone joins the demo Class 9 at Shapla High School; class codes
+// come back later. The real version sends the SMS code through Supabase.
 export default function SignIn() {
   const { t, lang, setLang } = useLang();
   const { signIn } = useStore();
-  const [mode, setMode] = useState<"school" | "independent">("school");
+  const [role, setRole] = useState<"student" | "teacher">("student");
   const [step, setStep] = useState<"details" | "otp">("details");
   const [name, setName] = useState("");
-  const [code, setCode] = useState("");
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  const classInfo = sample.classCodes[code.trim().toUpperCase()];
 
   function next(e: FormEvent) {
     e.preventDefault();
     if (!name.trim()) return setError(t("errName"));
-    if (mode === "school" && !classInfo) return setError(t("errClassCode"));
     if (!/^01\d{9}$/.test(toAsciiDigits(phone).replace(/\D/g, ""))) return setError(t("errPhone"));
     setError(null);
     setStep("otp");
@@ -30,14 +28,8 @@ export default function SignIn() {
   function verify(e: FormEvent) {
     e.preventDefault();
     if (!/^\d{6}$/.test(otp)) return setError(t("errOtp"));
-    const teacher = mode === "school" && classInfo?.role === "teacher";
-    signIn({
-      id: teacher ? "rahman" : "me",
-      name: name.trim(),
-      role: teacher ? "teacher" : "student",
-      schoolId: mode === "school" ? classInfo!.schoolId : null,
-      className: mode === "school" ? classInfo!.className : undefined,
-    });
+    const teacher = role === "teacher";
+    signIn({ id: teacher ? "rahman" : "me", name: name.trim(), role, schoolId: "shapla", className: "Class 9" });
   }
 
   return (
@@ -60,7 +52,7 @@ export default function SignIn() {
       </section>
 
       <div className="signin-side">
-      <h2 className="section-title">{mode === "school" ? t("signInTitle") : t("joinWithoutSchool")}</h2>
+      <h2 className="section-title">{t("signInTitle")}</h2>
 
       {step === "details" ? (
         <form className="form" onSubmit={next} noValidate>
@@ -68,30 +60,16 @@ export default function SignIn() {
             {t("yourName")}
             <input className="field" value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" />
           </label>
-          {mode === "school" && (
-            <label>
-              {t("classCode")}
-              <span className="hint">{t("classCodeHint")}. Demo: SHAPLA-9A. {t("teacherDemoCode")}</span>
-              <input className="field" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="characters" />
-            </label>
-          )}
-          {mode === "independent" && <p className="hint" style={{ margin: 0 }}>{t("noSchoolNote")}</p>}
           <label>
             {t("phone")}
             <input className="field" value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" />
           </label>
+          <div className="seg" role="group" aria-label={t("iAm")}>
+            <button type="button" aria-pressed={role === "student"} onClick={() => setRole("student")}>{t("iAmStudent")}</button>
+            <button type="button" aria-pressed={role === "teacher"} onClick={() => setRole("teacher")}>{t("iAmTeacher")}</button>
+          </div>
           {error && <p className="error" role="alert">{error}</p>}
           <button className="btn btn-block" type="submit">{t("sendCode")}</button>
-          <button
-            type="button"
-            className="linkish"
-            onClick={() => {
-              setMode(mode === "school" ? "independent" : "school");
-              setError(null);
-            }}
-          >
-            {mode === "school" ? t("noSchool") : t("backToClassCode")}
-          </button>
         </form>
       ) : (
         <form className="form" onSubmit={verify} noValidate>
