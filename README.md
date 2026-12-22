@@ -1,6 +1,6 @@
 # টং (Tong) web app
 
-A messenger for school and college students in Bangladesh, with group study and an AI tutor built into the chat. It is an installable web app (PWA) in Bangla and English. It currently runs on **sample data in the browser**: there are no real accounts, no syncing between devices and no real AI yet.
+A Bangla and English chat app for students in Bangladesh: friends, class groups, anonymous rooms, profile themes, study tools and an AI tutor. It is an installable web app (PWA) backed by Supabase; `npm run demo` runs it on sample data. The AI tutor still gives sample answers. See `CLAUDE.md` for the full background.
 
 ## Run it
 
