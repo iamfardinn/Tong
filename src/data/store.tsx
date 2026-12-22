@@ -1,15 +1,21 @@
-// App state backed by sample data and saved in the browser (localStorage).
-// This stands in for the Supabase backend in the first milestone; screens only
-// use the actions exposed here, so swapping the backend won't change them.
+// App state, saved in the browser (localStorage). Chats come from Supabase when
+// VITE_SUPABASE_URL is set (live.ts), otherwise from sample data (the demo).
+// Screens only use the actions exposed here, so they don't care which.
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { clearMedia } from "./media";
 import { demoTutorReply, parseTutorReply } from "./tutorDemo";
 import type { Chat, HelpRequest, Message, Note, SubjectId, TutorTurn, User } from "./types";
 import * as sample from "./sample";
+
+/** Connected to the real backend? */
+export const IS_LIVE = !!import.meta.env.VITE_SUPABASE_URL;
+// loaded on demand, so the demo build carries no backend code
+const live = () => import("./live");
 import { GAPS, addDays, dayKey, starterCards, type Card } from "./practice";
 
 interface State {
   me: User | null;
+  people: User[];       // live: everyone signed up
   chats: Chat[];
   messages: Message[];
   notes: Note[];
@@ -61,8 +67,9 @@ const KEY = "porashona-demo-v2";
 function fresh(): State {
   return {
     me: null,
-    chats: sample.chats,
-    messages: sample.messages,
+    people: [],
+    chats: IS_LIVE ? [] : sample.chats,
+    messages: IS_LIVE ? [] : sample.messages,
     notes: sample.notes,
     help: sample.helpRequests,
     tutor: [],
@@ -143,9 +150,49 @@ function useStoreState() {
     }
   }, [s]);
 
+  // Live: load my chats, then follow changes as they happen.
+  const reload = useCallback(async () => {
+    if (!IS_LIVE || !s.me) return;
+    const L = await live();
+    const me = s.me.id;
+    try {
+      if ((await L.session()) !== me) { setS({ ...fresh(), welcomed: false }); return; } // signed out elsewhere
+      const snap = await L.load(me);
+      setS((p) => ({
+        ...p,
+        people: snap.people,
+        chats: snap.chats.map((c) => ({ ...c, study: p.chats.find((x) => x.id === c.id)?.study })),
+        // keep what only exists here: tutor answers and messages still on their way
+        messages: [...snap.messages, ...p.messages.filter((m) => m.id.startsWith("local-") || (m.status === "queued" && m.id.startsWith("out-")))].sort((a, b) => a.at - b.at),
+      }));
+    } catch { /* offline or not set up yet: keep what we have */ }
+  }, [s.me?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!IS_LIVE || !s.me) return;
+    void reload();
+    let ch: Awaited<ReturnType<Awaited<ReturnType<typeof live>>["watch"]>> | undefined, gone = false;
+    void live().then((L) => { if (!gone) ch = L.watch(() => void reload()); });
+    return () => { gone = true; if (ch) void live().then((L) => L.unwatch(ch!)); };
+  }, [reload, s.me?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** Live: send queued messages. Each one is replaced by the server's copy on the next load. */
+  async function flush(only?: Message[]) {
+    if (!IS_LIVE || !navigator.onLine) return;
+    const L = await live();
+    const out = only ?? s.messages.filter((m) => m.status === "queued" && m.id.startsWith("out-"));
+    for (const m of out) {
+      try {
+        await L.send(m.chatId, m.text, m);
+        setS((p) => ({ ...p, messages: p.messages.filter((x) => x.id !== m.id) }));
+      } catch { /* stays queued; tried again when back online */ }
+    }
+    void reload();
+  }
+
   // When the connection returns, send everything that was queued.
   useEffect(() => {
     if (!online) return;
+    if (IS_LIVE) { void flush(); return; }
     setS((p) =>
       p.messages.some((m) => m.status === "queued")
         ? { ...p, messages: p.messages.map((m) => (m.status === "queued" ? { ...m, status: "sent" } : m)) }
@@ -169,8 +216,8 @@ function useStoreState() {
   }, [s.focus]);
 
   const userById = useCallback(
-    (id: string): User | undefined => (s.me?.id === id ? s.me : sample.users.find((u) => u.id === id)),
-    [s.me],
+    (id: string): User | undefined => (s.me?.id === id ? s.me : (IS_LIVE ? s.people : sample.users).find((u) => u.id === id)),
+    [s.me, s.people],
   );
 
   return {
@@ -178,6 +225,8 @@ function useStoreState() {
     online,
     userById,
     hidden: (m: Message) => hides(s, m),
+    /** People I can start a chat with. */
+    people: (IS_LIVE ? s.people : sample.users).filter((u) => u.schoolId && u.schoolId === s.me?.schoolId && u.id !== s.me?.id),
     aiTyping,
     /** The chats this person may see: their own school only. */
     myChats: s.chats.filter((c) => {
@@ -194,20 +243,22 @@ function useStoreState() {
       }));
     },
     signOut() {
+      if (IS_LIVE) void live().then((L) => L.signOut());
       localStorage.removeItem(KEY);
       void clearMedia();
       setS({ ...initial(), me: null });
     },
     send(chatId: string, text: string, extra?: Pick<Message, "replyTo" | "media" | "noteId" | "sticker" | "quizId" | "anon">) {
       if (!s.me) return;
-      const m: Message = { ...extra, id: uid(), chatId, authorId: s.me.id, text, at: Date.now(), status: navigator.onLine ? "sent" : "queued" };
+      const m: Message = { ...extra, id: (IS_LIVE ? "out-" : "") + uid(), chatId, authorId: s.me.id, text, at: Date.now(), status: navigator.onLine && !IS_LIVE ? "sent" : "queued" };
       setS((p) => ({ ...p, messages: [...p.messages, m] }));
+      if (IS_LIVE) void flush([m]);
       if (!asksAi(text) || !navigator.onLine) return;
       // the AI only reads messages that call it by name
       const question = text.replace(/@ai\b/gi, "").trim();
       setAiTyping(chatId);
       setTimeout(() => {
-        const reply: Message = { id: uid(), chatId, authorId: "ai", text: parseTutorReply(demoTutorReply(question)).text, at: Date.now(), status: "sent", replyTo: m.id };
+        const reply: Message = { id: (IS_LIVE ? "local-" : "") + uid(), chatId, authorId: "ai", text: parseTutorReply(demoTutorReply(question)).text, at: Date.now(), status: "sent", replyTo: m.id };
         setAiTyping(null);
         setS((p) => (p.me ? { ...p, messages: [...p.messages, reply] } : p));
       }, 1300);
@@ -227,12 +278,14 @@ function useStoreState() {
             if (rest.length) next[e] = rest;
           }
           if (!had) next[emoji] = [...(next[emoji] ?? []), me];
+          if (IS_LIVE) void live().then((L) => L.react(id, me, had ? null : emoji)).catch(() => void reload());
           return { ...m, reactions: next };
         }),
       }));
     },
     /** Only the author can delete; the others see that something was removed. */
     deleteMessage(id: string) {
+      if (IS_LIVE) void live().then((L) => L.removeMessage(id)).catch(() => void reload());
       setS((p) => ({
         ...p,
         messages: p.messages.map((m) =>
@@ -243,6 +296,7 @@ function useStoreState() {
       setS((p) => {
         const me = p.me?.id, msg = p.messages.find((m) => m.id === id);
         if (!me || !msg || msg.answers?.[me] !== undefined) return p;
+        if (IS_LIVE) void live().then((L) => L.answerQuiz(id, option)).catch(() => void reload());
         return { ...p, days: logDay(p, { quiz: 1 }), messages: p.messages.map((m) => (m.id === id ? { ...m, answers: { ...m.answers, [me]: option } } : m)) };
       });
     },
@@ -253,7 +307,8 @@ function useStoreState() {
       setS((p) => ({ ...p, muted: p.muted.includes(chatId) ? p.muted.filter((x) => x !== chatId) : [...p.muted, chatId] }));
     },
     /** Opens the private chat with someone at the same school, creating it if needed. */
-    openDirect(userId: string): string | undefined {
+    openDirect(userId: string): string | Promise<string | undefined> | undefined {
+      if (IS_LIVE) return live().then((L) => L.openDirect(userId)).then(async (id) => { await reload(); return id; }, () => undefined);
       const other = sample.users.find((u) => u.id === userId);
       if (!s.me?.schoolId || !other || other.schoolId !== s.me.schoolId) return;
       const have = s.chats.find((c) => c.kind === "direct" && c.memberIds.includes(userId));
@@ -262,7 +317,8 @@ function useStoreState() {
       setS((p) => ({ ...p, chats: [...p.chats, c] }));
       return c.id;
     },
-    createGroup(name: string, userIds: string[]): string | undefined {
+    createGroup(name: string, userIds: string[]): string | Promise<string | undefined> | undefined {
+      if (IS_LIVE) return live().then((L) => L.createGroup(name, userIds)).then(async (id) => { await reload(); return id; }, () => undefined);
       const me = s.me;
       if (!me?.schoolId) return;
       const ok = userIds.filter((id) => sample.users.find((u) => u.id === id)?.schoolId === me.schoolId);
@@ -314,6 +370,7 @@ function useStoreState() {
       setS((p) => ({ ...p, help: p.help.map((h) => (h.id === id ? { ...h, status: "solved" } : h)) }));
     },
     reportMessage(id: string) {
+      if (IS_LIVE) void live().then((L) => L.report(id)).catch(() => {});
       setS((p) => ({ ...p, hiddenIds: [...p.hiddenIds, id] }));
     },
     /** Hide everything this sender writes from now on. Blocking an anonymous sender

@@ -13,7 +13,9 @@ npm run preview    # serve the production build (needed to test install and offl
 
 Needs Node.js 20.19+ or 22.12+.
 
-**Demo sign-in:** any name, any 11-digit number starting `01`, a birth year that makes you 17 or older, and any 6 digits. Choose "I'm a teacher" to see the teacher view. Class codes are switched off for now, so everyone joins the demo Class 9.
+**Backend:** with `.env` filled in, `npm run dev` uses Supabase (real accounts and chats between devices). Set it up once with [`supabase/README.md`](supabase/README.md). `npm run demo` runs on sample data instead.
+
+**Demo sign-in (`npm run demo`):** any name, any 11-digit number starting `01`, a birth year that makes you 17 or older, and any 6 digits. Choose "I'm a teacher" to see the teacher view. Class codes are switched off for now, so everyone joins the demo Class 9.
 
 ## What's in it
 

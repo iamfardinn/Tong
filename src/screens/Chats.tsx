@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLang } from "../i18n";
-import { sample, useStore } from "../data/store";
+import { useStore } from "../data/store";
 import { OfflineBanner, TopBar } from "../components/TopBar";
 import { ChatRows, type Filter } from "../components/ChatRows";
 import { UserPic } from "../components/Avatar";
@@ -43,20 +43,18 @@ export default function Chats() {
 
 function NewChat({ onClose }: { onClose: () => void }) {
   const { t, lang } = useLang();
-  const { me, openDirect, createGroup } = useStore();
+  const { people, openDirect, createGroup } = useStore();
   const navigate = useNavigate();
   const bn = lang === "bn";
   const [group, setGroup] = useState(false);
   const [name, setName] = useState("");
   const [ids, setIds] = useState<string[]>([]);
-  // only people from the same school can be messaged
-  const people = sample.users.filter((u) => u.schoolId && u.schoolId === me?.schoolId && u.id !== me.id);
-  const go = (id?: string) => { onClose(); if (id) navigate(`/chats/${id}`); };
+  const go = async (made?: string | Promise<string | undefined>) => { const id = await made; onClose(); if (id) navigate(`/chats/${id}`); };
 
   return (
     <Sheet title={group ? (bn ? "নতুন গ্রুপ" : "New group") : bn ? "নতুন চ্যাট" : "New chat"} onClose={onClose}>
       {group ? (
-        <form className="form" onSubmit={(e) => { e.preventDefault(); if (name.trim() && ids.length) go(createGroup(name.trim(), ids)); }}>
+        <form className="form" onSubmit={(e) => { e.preventDefault(); if (name.trim() && ids.length) void go(createGroup(name.trim(), ids)); }}>
           <label>{bn ? "গ্রুপের নাম" : "Group name"}<input className="field" autoFocus maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder={bn ? "যেমন: পদার্থ পরীক্ষার প্রস্তুতি" : "e.g. Physics exam prep"} /></label>
         </form>
       ) : (
@@ -65,7 +63,7 @@ function NewChat({ onClose }: { onClose: () => void }) {
       <ul className="people">
         {people.map((u) => (
           <li key={u.id}>
-            <button className="person" aria-pressed={group ? ids.includes(u.id) : undefined} onClick={() => (group ? setIds(ids.includes(u.id) ? ids.filter((x) => x !== u.id) : [...ids, u.id]) : go(openDirect(u.id)))}>
+            <button className="person" aria-pressed={group ? ids.includes(u.id) : undefined} onClick={() => (group ? setIds(ids.includes(u.id) ? ids.filter((x) => x !== u.id) : [...ids, u.id]) : void go(openDirect(u.id)))}>
               <UserPic user={u} />
               <span><b>{u.name}</b><small>{u.role === "teacher" ? t("teacherBadge") : bn ? "সহপাঠী" : "Classmate"}</small></span>
               {group && <i aria-hidden="true">{ids.includes(u.id) ? "✓" : ""}</i>}
@@ -73,7 +71,7 @@ function NewChat({ onClose }: { onClose: () => void }) {
           </li>
         ))}
       </ul>
-      {group && <div className="form"><button className="btn btn-block" disabled={!name.trim() || !ids.length} onClick={() => go(createGroup(name.trim(), ids))}>{bn ? "গ্রুপ বানাও" : "Create group"}</button></div>}
+      {group && <div className="form"><button className="btn btn-block" disabled={!name.trim() || !ids.length} onClick={() => void go(createGroup(name.trim(), ids))}>{bn ? "গ্রুপ বানাও" : "Create group"}</button></div>}
     </Sheet>
   );
 }

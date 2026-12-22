@@ -1,0 +1,135 @@
+// The real backend: Supabase. Loaded only when VITE_SUPABASE_URL is set, so the
+// sample-data demo (and its tests) never touch the network.
+//
+// Sign-up for now is a guest account on this device (Supabase anonymous sign-in)
+// plus a profile with name, birth year and role. Phone codes come later, when
+// an SMS provider is paid for.
+import { createClient, type RealtimeChannel } from "@supabase/supabase-js";
+import type { Chat, Message, Role, User } from "./types";
+
+const url = import.meta.env.VITE_SUPABASE_URL as string;
+const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
+export const db = createClient(url, key);
+
+/** Every live chat and user belongs to this one "school" so the app's school checks pass. */
+export const LIVE = "live";
+
+type Row = {
+  id: string; chat_id: string; author_id: string | null; anon: boolean; anon_tag: string | null; text: string;
+  reply_to: string | null; sticker: string | null; note_id: string | null; quiz_id: string | null;
+  answers: Record<string, number>; deleted: boolean; created_at: string;
+};
+type Reaction = { message_id: string; user_id: string; emoji: string };
+type Profile = { id: string; name: string; role: Role; birth_year: number };
+
+const toUser = (p: Profile): User => ({ id: p.id, name: p.name, role: p.role, schoolId: LIVE, birthYear: p.birth_year });
+
+/** One message as the app shows it. Someone else's anonymous message gets a
+ *  stand-in sender ("anon:" + tag) that can be blocked but names nobody. */
+export function toMessage(r: Row, me: string, mine: Set<string>, reactions: Reaction[]): Message {
+  const by: Record<string, string[]> = {};
+  for (const x of reactions) if (x.message_id === r.id) (by[x.emoji] ??= []).push(x.user_id);
+  const m: Message = {
+    id: r.id, chatId: r.chat_id, text: r.text, at: Date.parse(r.created_at), status: "sent",
+    authorId: r.anon ? (mine.has(r.id) ? me : `anon:${r.anon_tag}`) : (r.author_id ?? "gone"),
+  };
+  if (r.anon) m.anon = true;
+  if (r.reply_to) m.replyTo = r.reply_to;
+  if (r.sticker) m.sticker = r.sticker;
+  if (r.note_id) m.noteId = r.note_id;
+  if (r.quiz_id) { m.quizId = r.quiz_id; m.answers = r.answers; }
+  if (r.deleted) m.deleted = true;
+  if (Object.keys(by).length) m.reactions = by;
+  return m;
+}
+
+export async function signUp(name: string, birthYear: number, role: Role): Promise<User> {
+  const { data, error } = await db.auth.signInAnonymously();
+  if (error || !data.user) throw error ?? new Error("no account");
+  const p = { id: data.user.id, name, birth_year: birthYear, role };
+  const { error: e2 } = await db.from("profiles").upsert(p);
+  if (e2) throw e2;
+  return toUser(p);
+}
+
+/** Still signed in on this device? */
+export async function session(): Promise<string | null> {
+  const { data } = await db.auth.getSession();
+  return data.session?.user.id ?? null;
+}
+
+export async function signOut() {
+  await db.auth.signOut();
+}
+
+export interface Snapshot { people: User[]; chats: Chat[]; messages: Message[] }
+
+/** Everything this person can see, shaped like the sample data. */
+export async function load(me: string): Promise<Snapshot> {
+  await db.rpc("join_open_chats");
+  const [people, chats, members, rows, reacts, mine] = await Promise.all([
+    db.from("profiles").select("id,name,role,birth_year"),
+    db.from("chats").select("id,name,kind,open"),
+    db.from("chat_members").select("chat_id,user_id"),
+    db.from("messages").select("*").order("created_at").limit(2000),
+    db.from("reactions").select("message_id,user_id,emoji"),
+    db.rpc("my_anonymous_messages"),
+  ]);
+  const err = people.error ?? chats.error ?? members.error ?? rows.error ?? reacts.error ?? mine.error;
+  if (err) throw err;
+  const users = (people.data as Profile[]).map(toUser);
+  const name = (id: string) => users.find((u) => u.id === id)?.name ?? "?";
+  const mineSet = new Set((mine.data as string[] | null) ?? []);
+  const list: Chat[] = (chats.data as { id: string; name: string; kind: Chat["kind"] }[])
+    .map((c) => {
+      const ids = (members.data as { chat_id: string; user_id: string }[]).filter((x) => x.chat_id === c.id).map((x) => x.user_id);
+      if (!ids.includes(me)) return null;
+      // the app keeps a private chat's members as "the other person" only
+      if (c.kind === "direct") { const other = ids.find((x) => x !== me) ?? me; return { id: c.id, name: name(other), kind: c.kind, memberIds: [other], schoolId: LIVE }; }
+      return { id: c.id, name: c.name, kind: c.kind, memberIds: ids, schoolId: LIVE };
+    })
+    .filter((c): c is Chat => !!c);
+  const messages = (rows.data as Row[]).map((r) => toMessage(r, me, mineSet, reacts.data as Reaction[]));
+  return { people: users, chats: list, messages };
+}
+
+/** Calls back on anything new in my chats; the caller reloads. */
+export function watch(onChange: () => void): RealtimeChannel {
+  let t = 0;
+  const soon = () => { clearTimeout(t); t = window.setTimeout(onChange, 150); };
+  return db.channel("porashona")
+    .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, soon)
+    .on("postgres_changes", { event: "*", schema: "public", table: "reactions" }, soon)
+    .on("postgres_changes", { event: "*", schema: "public", table: "chat_members" }, soon)
+    .subscribe();
+}
+export const unwatch = (c: RealtimeChannel) => void db.removeChannel(c);
+
+export async function send(chatId: string, text: string, x: Pick<Message, "replyTo" | "sticker" | "noteId" | "quizId" | "anon">) {
+  const { error } = await db.from("messages").insert({
+    chat_id: chatId, text, anon: !!x.anon, reply_to: x.replyTo ?? null, sticker: x.sticker ?? null, note_id: x.noteId ?? null, quiz_id: x.quizId ?? null,
+  });
+  if (error) throw error;
+}
+
+export async function react(messageId: string, me: string, emoji: string | null) {
+  const q = emoji
+    ? db.from("reactions").upsert({ message_id: messageId, user_id: me, emoji })
+    : db.from("reactions").delete().match({ message_id: messageId, user_id: me });
+  const { error } = await q;
+  if (error) throw error;
+}
+
+const call = async (fn: string, args?: Record<string, unknown>) => {
+  const { data, error } = await db.rpc(fn, args);
+  if (error) throw error;
+  return data as unknown;
+};
+export const removeMessage = (id: string) => call("delete_message", { mid: id });
+export const answerQuiz = (id: string, choice: number) => call("answer_quiz", { mid: id, choice });
+export const openDirect = async (other: string) => (await call("open_direct", { other })) as string;
+export const createGroup = async (name: string, people: string[]) => (await call("create_group", { group_name: name, people })) as string;
+export async function report(messageId: string) {
+  // a second report of the same message is fine to ignore
+  await db.from("reports").insert({ message_id: messageId });
+}
