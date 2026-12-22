@@ -13,6 +13,7 @@ npm run preview    # serve the production build (needed to test install and offl
 
 Needs Node.js 20.19+ or 22.12+.
 
+**Demo sign-in:** any name, any 11-digit number starting `01`, and any 6 digits. Choose "I'm a teacher" to see the teacher view. Class codes are switched off for now, so everyone joins the demo Class 9.
 
 ## What's in it
 
