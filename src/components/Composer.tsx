@@ -118,7 +118,7 @@ export function Composer({ onSend, onExtra, initial = "", placeholder, aiHint, b
     <div className="composer-wrap">
       {error && <p className="composer-error" role="alert">{error}</p>}
       {anon && (
-        <p className="anon-note" role="status"><Mask />{bn ? "বেনামে পাঠাচ্ছ। সহপাঠীরা নাম দেখবে না, শিক্ষকরা দেখবেন।" : "Sending anonymously. Classmates won't see your name; teachers can."}</p>
+        <p className="anon-note" role="status"><Mask />{bn ? "বেনামে পাঠাচ্ছ। কেউ তোমার নাম দেখবে না, শিক্ষকরাও না।" : "Sending anonymously. Nobody will see your name, not even teachers."}</p>
       )}
       {aiHint && /(^|\s)@$/.test(text) && (
         <button className="ai-suggest" onClick={() => { setText(text + "AI "); box.current?.focus(); }}>

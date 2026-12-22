@@ -20,17 +20,15 @@ export const Mask = () => (
 );
 
 /** The name to show for a message's author. Anonymous messages show "Anonymous" to
- *  classmates; teachers also see who sent it, so bullying can't hide behind the mask. */
+ *  everyone, teachers included. Only the sender sees that it was theirs. */
 export function useAuthor() {
   const { t, lang } = useLang();
   const { me, userById } = useStore();
   return (m: Message, you = true): string => {
     if (you && m.authorId === me?.id) return t("you");
     if (m.authorId === "ai") return t("tutorTitle");
-    const name = userById(m.authorId)?.name ?? "";
-    if (!m.anon) return name;
-    const anon = lang === "bn" ? "বেনামে" : "Anonymous";
-    return me?.role === "teacher" ? `${anon} (${name})` : anon;
+    if (m.anon) return lang === "bn" ? "বেনামে" : "Anonymous";
+    return userById(m.authorId)?.name ?? "";
   };
 }
 
