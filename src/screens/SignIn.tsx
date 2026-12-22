@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { useLang } from "../i18n";
 import { DEMO_ACCOUNTS, authMessage, logIn, signUpStudent } from "../data/auth";
 import { IS_LIVE, useStore } from "../data/store";
@@ -101,9 +102,9 @@ export default function SignIn({ portal = "student" }: { portal?: "student" | "t
           </p>
         )}
         {teacher && <p className="hint">{bn ? "শিক্ষকের অ্যাকাউন্ট টং-এর অ্যাডমিন বানিয়ে দেন। অ্যাকাউন্ট না থাকলে অ্যাডমিনকে জানাও।" : "Teacher accounts are made by Tong's admin. Ask them if you don't have one."}</p>}
-        <a className="linkish portal-switch" href={teacher ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}teacher`}>
+        <Link className="linkish portal-switch" to={teacher ? "/" : "/teacher"} onClick={() => { setError(null); setNote(null); }}>
           {teacher ? (bn ? "← শিক্ষার্থী? এখানে লগইন করো" : "← Student? Log in here") : bn ? "শিক্ষক? শিক্ষক পোর্টালে যাও →" : "Teacher? Go to the teacher portal →"}
-        </a>
+        </Link>
       </form>
       </div>
     </main>
