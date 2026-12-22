@@ -6,13 +6,18 @@ import { Ronin } from "../components/Ink";
 // Demo sign-in: a name and any 11-digit 01… number, then any 6-digit code.
 // For now everyone joins the demo Class 9 at Shapla High School; class codes
 // come back later. The real version sends the SMS code through Supabase.
+/** Who can join. Checked again on the server once accounts are real. */
+const MIN_AGE = 17;
+const THIS_YEAR = new Date().getFullYear();
+
 export default function SignIn() {
-  const { t, lang, setLang } = useLang();
+  const { t, lang, setLang, num } = useLang();
   const { signIn } = useStore();
   const [role, setRole] = useState<"student" | "teacher">("student");
   const [step, setStep] = useState<"details" | "otp">("details");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [born, setBorn] = useState("");
   const [otp, setOtp] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -21,6 +26,8 @@ export default function SignIn() {
     e.preventDefault();
     if (!name.trim()) return setError(t("errName"));
     if (!/^01\d{9}$/.test(toAsciiDigits(phone).replace(/\D/g, ""))) return setError(t("errPhone"));
+    if (!born) return setError(lang === "bn" ? "জন্মের সাল বেছে নাও।" : "Choose the year you were born.");
+    if (THIS_YEAR - Number(born) < MIN_AGE) return setError(lang === "bn" ? `PoraShona ${MIN_AGE} বছর বা তার বেশি বয়সীদের জন্য।` : `PoraShona is for people aged ${MIN_AGE} and over.`);
     setError(null);
     setStep("otp");
   }
@@ -29,7 +36,7 @@ export default function SignIn() {
     e.preventDefault();
     if (!/^\d{6}$/.test(otp)) return setError(t("errOtp"));
     const teacher = role === "teacher";
-    signIn({ id: teacher ? "rahman" : "me", name: name.trim(), role, schoolId: "shapla", className: "Class 9" });
+    signIn({ id: teacher ? "rahman" : "me", name: name.trim(), role, schoolId: "shapla", className: "Class 9", birthYear: Number(born) });
   }
 
   return (
@@ -63,6 +70,13 @@ export default function SignIn() {
           <label>
             {t("phone")}
             <input className="field" value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" />
+          </label>
+          <label>
+            {lang === "bn" ? "জন্মের সাল" : "Year you were born"}
+            <select className="field" value={born} onChange={(e) => setBorn(e.target.value)}>
+              <option value="">{lang === "bn" ? "বেছে নাও" : "Choose"}</option>
+              {Array.from({ length: 70 }, (_, i) => THIS_YEAR - 10 - i).map((y) => <option key={y} value={y}>{num(y)}</option>)}
+            </select>
           </label>
           <div className="seg" role="group" aria-label={t("iAm")}>
             <button type="button" aria-pressed={role === "student"} onClick={() => setRole("student")}>{t("iAmStudent")}</button>

@@ -62,7 +62,7 @@ const dict = {
   gotIt: { bn: "বুঝেছি, সমাধান হয়েছে", en: "Got it, mark solved" },
   report: { bn: "রিপোর্ট", en: "Report" },
   reportAsk: { bn: "রিপোর্ট করে লুকাবে?", en: "Report and hide?" },
-  reportDone: { bn: "মেসেজটা লুকানো হয়েছে। ডেমোতে রিপোর্ট এখনো শিক্ষকের কাছে যায় না, তাই জরুরি হলে সরাসরি জানাও।", en: "Message hidden. The demo doesn't send reports to a teacher yet, so tell one directly if it's serious." },
+  reportDone: { bn: "মেসেজটা লুকানো হয়েছে। আসল অ্যাপে রিপোর্ট PoraShona-র মডারেটরদের কাছে যাবে; ডেমোতে এটা এই ফোনেই থাকে।", en: "Message hidden. In the real app reports go to PoraShona's moderators; in this demo they stay on this device." },
   signOutSure: { bn: "সাইন আউট করলে এই ফোনের কার্ড, পরিকল্পনা আর হিসাব মুছে যাবে। আবার চাপো।", en: "This erases your cards, planner and streak on this device. Tap again to sign out." },
   tutorThinking: { bn: "ভাবছি…", en: "Thinking…" },
   pokeMascot: { bn: "হাই বলো", en: "Say hi" },

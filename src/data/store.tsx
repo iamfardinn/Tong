@@ -27,6 +27,7 @@ interface State {
   tasks: Task[];
   exams: Exam[];
   hiddenIds: string[];       // messages this student reported and no longer sees
+  blocked: { named: string[]; anon: string[] }; // people whose messages I hide; anonymous blocks stay anonymous
   lastRead: Record<string, number>; // chat id → when it was last open
   muted: string[];                  // chat ids
 }
@@ -34,6 +35,12 @@ interface State {
 export interface Day { min: number; cards: number; quiz: number }
 export interface Task { id: string; text: string; subject: SubjectId; due: string; done: boolean }
 export interface Exam { id: string; name: string; date: string }
+
+/** Messages this person reported, or sent by someone they blocked. */
+export function hides(p: Pick<State, "hiddenIds" | "blocked">, m: Message): boolean {
+  const b = p.blocked ?? { named: [], anon: [] };
+  return p.hiddenIds.includes(m.id) || (m.anon ? b.anon : b.named).includes(m.authorId);
+}
 
 /** Adds to today's totals. */
 function logDay(p: State, add: Partial<Day>): Record<string, Day> {
@@ -70,6 +77,7 @@ function fresh(): State {
     tasks: [],
     exams: [],
     hiddenIds: [],
+    blocked: { named: [], anon: [] },
     lastRead: {},
     muted: [],
   };
@@ -169,6 +177,7 @@ function useStoreState() {
     ...s,
     online,
     userById,
+    hidden: (m: Message) => hides(s, m),
     aiTyping,
     /** The chats this person may see: their own school only. */
     myChats: s.chats.filter((c) => {
@@ -176,7 +185,7 @@ function useStoreState() {
       return c.kind === "direct" ? !c.memberIds.includes(s.me.id) : c.memberIds.includes(s.me.id);
     }),
     unread: (chatId: string) =>
-      s.messages.filter((m) => m.chatId === chatId && m.authorId !== s.me?.id && !m.deleted && !s.hiddenIds.includes(m.id) && m.at > (s.lastRead[chatId] ?? 0)).length,
+      s.messages.filter((m) => m.chatId === chatId && m.authorId !== s.me?.id && !m.deleted && !hides(s, m) && m.at > (s.lastRead[chatId] ?? 0)).length,
     signIn(me: User) {
       setS((p) => ({
         ...p,
@@ -306,6 +315,14 @@ function useStoreState() {
     },
     reportMessage(id: string) {
       setS((p) => ({ ...p, hiddenIds: [...p.hiddenIds, id] }));
+    },
+    /** Hide everything this sender writes from now on. Blocking an anonymous sender
+     *  hides only their anonymous messages, so it never shows which named person it was. */
+    block(m: Message) {
+      setS((p) => {
+        const b = p.blocked ?? { named: [], anon: [] }, k = m.anon ? "anon" : "named";
+        return { ...p, blocked: { ...b, [k]: [...b[k], m.authorId] } };
+      });
     },
     startFocus(minutes: number, subject: SubjectId) {
       const startedAt = Date.now();

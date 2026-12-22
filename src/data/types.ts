@@ -10,6 +10,7 @@ export interface User {
   role: Role;
   schoolId: string | null; // null = independent student (no partner school)
   className?: string;
+  birthYear?: number;
 }
 
 export interface School {

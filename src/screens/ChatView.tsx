@@ -19,14 +19,14 @@ export default function ChatView() {
   const { id } = useParams();
   const { t, num, lang } = useLang();
   const s = useStore();
-  const { me, userById, send, startStudy, endStudy, online, hiddenIds, reportMessage, aiTyping, markRead, muted, toggleMute, react, deleteMessage, notes } = s;
+  const { me, userById, send, startStudy, endStudy, online, hidden, reportMessage, block, aiTyping, markRead, muted, toggleMute, react, deleteMessage, notes } = s;
   const authorOf = useAuthor();
   const navigate = useNavigate();
   const { state } = useLocation() as { state?: { jump?: string } };
   const preview = usePreview();
   const bn = lang === "bn";
   const chat = s.myChats.find((c) => c.id === id);
-  const list = s.messages.filter((m) => m.chatId === id && !hiddenIds.includes(m.id));
+  const list = s.messages.filter((m) => m.chatId === id && !hidden(m));
   const [menu, setMenu] = useState<Message | null>(null);
   const [asking, setAsking] = useState(false); // report was tapped once
   const [reply, setReply] = useState<Message | null>(null);
@@ -153,7 +153,10 @@ export default function ChatView() {
             {menu.text && <button onClick={() => { navigator.clipboard?.writeText(menu.text).then(() => setToast(bn ? "কপি হয়েছে।" : "Copied."), () => setToast(bn ? "কপি করা যায়নি।" : "Couldn't copy.")); close(); }}>{bn ? "কপি করো" : "Copy text"}</button>}
             {menu.authorId === me?.id
               ? <button className="danger" onClick={() => { deleteMessage(menu.id); close(); }}>{bn ? "মুছে ফেলো" : "Delete"}</button>
-              : <button className="danger report" onClick={() => { if (!asking) return setAsking(true); reportMessage(menu.id); close(); setToast(t("reportDone")); }}>{t(asking ? "reportAsk" : "report")}</button>}
+              : <>
+                <button className="danger report" onClick={() => { if (!asking) return setAsking(true); reportMessage(menu.id); close(); setToast(t("reportDone")); }}>{t(asking ? "reportAsk" : "report")}</button>
+                {menu.authorId !== "ai" && <button className="danger block" onClick={() => { block(menu); close(); setToast(menu.anon ? (bn ? "এই বেনামে পাঠানো মানুষের মেসেজ আর দেখবে না।" : "You won't see this anonymous sender's messages again.") : (bn ? "ব্লক করা হয়েছে। এর মেসেজ আর দেখবে না।" : "Blocked. You won't see their messages again.")); }}>{menu.anon ? (bn ? "এই বেনামে পাঠানোকে ব্লক করো" : "Block this anonymous sender") : (bn ? "ব্লক করো" : "Block")}</button>}
+              </>}
           </div>
         </Sheet>
       )}

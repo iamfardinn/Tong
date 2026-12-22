@@ -26,20 +26,20 @@ export type Filter = "all" | "unread" | "groups";
 
 export function ChatRows({ query = "", filter = "all" }: { query?: string; filter?: Filter }) {
   const { t, lang, num } = useLang();
-  const { myChats, messages, me, unread, muted, hiddenIds, tutor, aiTyping } = useStore();
+  const { myChats, messages, me, unread, muted, hidden, tutor, aiTyping } = useStore();
   const authorOf = useAuthor();
   const preview = usePreview();
   const bn = lang === "bn";
   const q = query.trim().toLowerCase();
 
   const rows = myChats
-    .map((c) => ({ c, last: messages.filter((m) => m.chatId === c.id && !hiddenIds.includes(m.id)).at(-1), n: unread(c.id) }))
+    .map((c) => ({ c, last: messages.filter((m) => m.chatId === c.id && !hidden(m)).at(-1), n: unread(c.id) }))
     .filter(({ c, n }) => (filter === "unread" ? n > 0 : filter === "groups" ? c.kind === "group" : true))
     .filter(({ c }) => !q || c.name.toLowerCase().includes(q))
     .sort((a, b) => (b.last?.at ?? Infinity) - (a.last?.at ?? Infinity));
   // searching also looks inside messages
   const hits = q.length > 1
-    ? messages.filter((m) => m.text.toLowerCase().includes(q) && !hiddenIds.includes(m.id) && myChats.some((c) => c.id === m.chatId)).slice(-20).reverse()
+    ? messages.filter((m) => m.text.toLowerCase().includes(q) && !hidden(m) && myChats.some((c) => c.id === m.chatId)).slice(-20).reverse()
     : [];
   const ai = filter === "all" && (!q || "ai tutor এআই টিউটর".includes(q));
   const cls = ({ isActive }: { isActive: boolean }) => (isActive ? "chat-row active" : "chat-row");
