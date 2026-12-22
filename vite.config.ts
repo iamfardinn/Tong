@@ -3,6 +3,8 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
+  // GitHub Pages serves the app from /porashona-webapp/; locally it is "/"
+  base: process.env.BASE_PATH ?? "/",
   plugins: [
     react(),
     VitePWA({
@@ -13,7 +15,8 @@ export default defineConfig({
         short_name: "PoraShona",
         description: "Chat with your class and teachers, study in groups, and ask an AI tutor.",
         lang: "bn",
-        start_url: "/",
+        start_url: ".",
+        scope: ".",
         display: "standalone",
         background_color: "#DEDBD8",
         theme_color: "#121111",
