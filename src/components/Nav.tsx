@@ -8,12 +8,14 @@ import { Kanji } from "./PageHead";
 const icons: Record<string, ReactElement> = {
   chats: <path d="M4 5h16v11H10l-5 4v-4H4z" />,
   notes: <path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7" />,
+  anon: <path d="M3 6c3 1.500 6 1.500 9 0 3 1.500 6 1.500 9 0 .300 6-2.700 12-9 13C5.700 18 2.700 12 3 6zM7.500 10.500h3M13.500 10.500h3M9.500 14.500c1.600 1 3.400 1 5 0" />,
   practice: <path d="M9 7h11v14H9zM5 17V3h11M12.5 14l2 2 3.5-4" />,
   class: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
 };
 
 const items: { to: string; icon: string; label: TKey }[] = [
   { to: "/", icon: "chats", label: "navChats" },
+  { to: "/anon", icon: "anon", label: "navAnon" },
   { to: "/notes", icon: "notes", label: "navNotes" },
   { to: "/practice", icon: "practice", label: "navPractice" },
 ];
@@ -24,7 +26,8 @@ export function Nav() {
   const { pathname } = useLocation();
   // a chat and the help board belong to the tab they are opened from
   const tab = pathname.startsWith("/chats") ? "/" : pathname.startsWith("/help") ? "/practice" : `/${pathname.split("/")[1]}`;
-  const waiting = myChats.filter((c) => !muted.includes(c.id) && unread(c.id) > 0).length;
+  const waitingIn = (anon: boolean) => myChats.filter((c) => !!c.anonOnly === anon && !muted.includes(c.id) && unread(c.id) > 0).length;
+  const waiting = waitingIn(false), waitingAnon = waitingIn(true);
   const shown = me?.role === "teacher" ? [...items, { to: "/class", icon: "class", label: "navClass" as TKey }] : items;
   return (
     <nav className="nav" aria-label="Main">
@@ -38,6 +41,7 @@ export function Nav() {
               </svg>
               {t(i.label)}
               {i.to === "/" && waiting > 0 && <span className="badge">{num(waiting)}</span>}
+              {i.to === "/anon" && waitingAnon > 0 && <span className="badge">{num(waitingAnon)}</span>}
             </Link>
           </li>
         ))}

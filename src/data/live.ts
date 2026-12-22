@@ -69,7 +69,7 @@ export async function load(me: string): Promise<Snapshot> {
   await db.rpc("join_open_chats");
   const [people, chats, members, rows, reacts, mine] = await Promise.all([
     db.from("profiles").select("id,name,role,birth_year"),
-    db.from("chats").select("id,name,kind,open"),
+    db.from("chats").select("*"), // "*": still works before update 2 adds anon_only
     db.from("chat_members").select("chat_id,user_id"),
     db.from("messages").select("*").order("created_at").limit(2000),
     db.from("reactions").select("message_id,user_id,emoji"),
@@ -80,13 +80,13 @@ export async function load(me: string): Promise<Snapshot> {
   const users = (people.data as Profile[]).map(toUser);
   const name = (id: string) => users.find((u) => u.id === id)?.name ?? "?";
   const mineSet = new Set((mine.data as string[] | null) ?? []);
-  const list: Chat[] = (chats.data as { id: string; name: string; kind: Chat["kind"] }[])
+  const list: Chat[] = (chats.data as { id: string; name: string; kind: Chat["kind"]; anon_only: boolean }[])
     .map((c) => {
       const ids = (members.data as { chat_id: string; user_id: string }[]).filter((x) => x.chat_id === c.id).map((x) => x.user_id);
       if (!ids.includes(me)) return null;
       // the app keeps a private chat's members as "the other person" only
       if (c.kind === "direct") { const other = ids.find((x) => x !== me) ?? me; return { id: c.id, name: name(other), kind: c.kind, memberIds: [other], schoolId: LIVE }; }
-      return { id: c.id, name: c.name, kind: c.kind, memberIds: ids, schoolId: LIVE };
+      return { id: c.id, name: c.name, kind: c.kind, memberIds: ids, schoolId: LIVE, ...(c.anon_only ? { anonOnly: true } : {}) };
     })
     .filter((c): c is Chat => !!c);
   const messages = (rows.data as Row[]).map((r) => toMessage(r, me, mineSet, reacts.data as Reaction[]));
@@ -101,6 +101,7 @@ export function watch(onChange: () => void): RealtimeChannel {
     .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, soon)
     .on("postgres_changes", { event: "*", schema: "public", table: "reactions" }, soon)
     .on("postgres_changes", { event: "*", schema: "public", table: "chat_members" }, soon)
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "chats" }, soon)
     .subscribe();
 }
 export const unwatch = (c: RealtimeChannel) => void db.removeChannel(c);
@@ -128,6 +129,7 @@ const call = async (fn: string, args?: Record<string, unknown>) => {
 export const removeMessage = (id: string) => call("delete_message", { mid: id });
 export const answerQuiz = (id: string, choice: number) => call("answer_quiz", { mid: id, choice });
 export const openDirect = async (other: string) => (await call("open_direct", { other })) as string;
+export const createAnonRoom = async (name: string) => (await call("create_anon_room", { room_name: name })) as string;
 export const createGroup = async (name: string, people: string[]) => (await call("create_group", { group_name: name, people })) as string;
 export async function report(messageId: string) {
   // a second report of the same message is fine to ignore

@@ -90,12 +90,12 @@ export default function ChatView() {
   return (
     <main className="chat">
       <header className="chat-bar">
-        <Link to="/" className="back" aria-label={t("backToChats")}>‹</Link>
+        <Link to={chat.anonOnly ? "/anon" : "/"} className="back" aria-label={t("backToChats")}>‹</Link>
         <button className="chat-who" onClick={() => setInfo(true)}>
           <ChatPic chat={chat} />
           <span>
             <h1>{chat.name}</h1>
-            <small>{chat.kind === "group" ? members.map((u) => (u.id === me?.id ? t("you") : u.name)).join(", ") : isTeacher ? t("teacherBadge") : bn ? "সহপাঠী" : "Classmate"}</small>
+            <small>{chat.anonOnly ? (bn ? `${num(chat.memberIds.length)} জন · সবাই বেনামে` : `${chat.memberIds.length} people · everyone is anonymous`) : chat.kind === "group" ? members.map((u) => (u.id === me?.id ? t("you") : u.name)).join(", ") : isTeacher ? t("teacherBadge") : bn ? "সহপাঠী" : "Classmate"}</small>
           </span>
         </button>
         {!on && chat.kind === "group" && <button className="btn study-btn" onClick={() => setStudy(true)}>{bn ? "পড়া শুরু" : "Study"}</button>}
@@ -135,7 +135,7 @@ export default function ChatView() {
           <button onClick={() => setReply(null)} aria-label={t("cancel")}>×</button>
         </div>
       )}
-      <Composer onSend={(x, anon) => say(x, anon ? { anon } : undefined)} onExtra={(x) => say("", x)} canAnon={chat.kind === "group" && me?.role === "student"} aiHint placeholder={chat.kind === "group" ? (bn ? "মেসেজ, বা @AI প্রশ্ন" : "Message, or ask @AI") : t("typeMessage")} />
+      <Composer onSend={(x, anon) => say(x, anon ? { anon } : undefined)} onExtra={(x) => say("", x)} canAnon={chat.kind === "group" && me?.role === "student" && !chat.anonOnly} forceAnon={chat.anonOnly} aiHint placeholder={chat.kind === "group" ? (bn ? "মেসেজ, বা @AI প্রশ্ন" : "Message, or ask @AI") : t("typeMessage")} />
 
       {toast && <div className="toast toast-long" role="status">{toast}</div>}
       {burst && (

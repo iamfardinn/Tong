@@ -263,6 +263,7 @@ function useStoreState() {
     },
     send(chatId: string, text: string, extra?: Pick<Message, "replyTo" | "media" | "noteId" | "sticker" | "quizId" | "anon">) {
       if (!s.me) return;
+      if (s.chats.find((c) => c.id === chatId)?.anonOnly) extra = { ...extra, anon: true };
       const m: Message = { ...extra, id: (IS_LIVE ? "out-" : "") + uid(), chatId, authorId: s.me.id, text, at: Date.now(), status: navigator.onLine && !IS_LIVE ? "sent" : "queued" };
       setS((p) => ({ ...p, messages: [...p.messages, m] }));
       if (IS_LIVE) void flush([m]);
@@ -327,6 +328,15 @@ function useStoreState() {
       const have = s.chats.find((c) => c.kind === "direct" && c.memberIds.includes(userId));
       if (have) return have.id;
       const c: Chat = { id: uid(), name: other.name, kind: "direct", memberIds: [userId], schoolId: s.me.schoolId };
+      setS((p) => ({ ...p, chats: [...p.chats, c] }));
+      return c.id;
+    },
+    /** A new room in the Anonymous tab, open to everyone. */
+    createAnonRoom(name: string): string | Promise<string | undefined> | undefined {
+      if (IS_LIVE) return live().then((L) => L.createAnonRoom(name)).then(async (id) => { await reload(); return id; }, () => undefined);
+      const me = s.me;
+      if (!me?.schoolId) return;
+      const c: Chat = { id: uid(), name, kind: "group", memberIds: [me.id], schoolId: me.schoolId, anonOnly: true };
       setS((p) => ({ ...p, chats: [...p.chats, c] }));
       return c.id;
     },

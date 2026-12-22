@@ -18,10 +18,12 @@ const Icon = ({ d }: { d: string }) => (
 );
 
 /** The message box. With onExtra it also sends photos, files, voice, notes, questions and stickers. */
-export function Composer({ onSend, onExtra, initial = "", placeholder, aiHint, busy, canAnon }: {
+export function Composer({ onSend, onExtra, initial = "", placeholder, aiHint, busy, canAnon, forceAnon }: {
   onSend: (text: string, anon?: boolean) => void; onExtra?: (x: Extra) => void; initial?: string; placeholder: string; aiHint?: boolean; busy?: boolean;
   /** groups only: a mask switch that hides your name from classmates (teachers still see it) */
   canAnon?: boolean;
+  /** anonymous rooms: always anonymous, no switch */
+  forceAnon?: boolean;
 }) {
   const { t, lang, num } = useLang();
   const tx = useBi();
@@ -29,7 +31,7 @@ export function Composer({ onSend, onExtra, initial = "", placeholder, aiHint, b
   const bn = lang === "bn";
   const [text, setText] = useState(initial);
   const [masked, setMasked] = useState(false);
-  const anon = !!canAnon && masked;
+  const anon = !!forceAnon || (!!canAnon && masked);
   // everything sent while the mask is on goes out anonymously
   const extra = (x: Extra) => onExtra?.(anon ? { ...x, anon } : x);
   const [tray, setTray] = useState<"" | "attach" | "stickers">("");
@@ -118,7 +120,7 @@ export function Composer({ onSend, onExtra, initial = "", placeholder, aiHint, b
     <div className="composer-wrap">
       {error && <p className="composer-error" role="alert">{error}</p>}
       {anon && (
-        <p className="anon-note" role="status"><Mask />{bn ? "বেনামে পাঠাচ্ছ। কেউ তোমার নাম দেখবে না, শিক্ষকরাও না।" : "Sending anonymously. Nobody will see your name, not even teachers."}</p>
+        <p className="anon-note" role="status"><Mask />{forceAnon ? (bn ? "এখানে সবাই বেনামে। কেউ তোমার নাম দেখবে না।" : "Everyone here is anonymous. Nobody sees your name.") : bn ? "বেনামে পাঠাচ্ছ। কেউ তোমার নাম দেখবে না, শিক্ষকরাও না।" : "Sending anonymously. Nobody will see your name, not even teachers."}</p>
       )}
       {aiHint && /(^|\s)@$/.test(text) && (
         <button className="ai-suggest" onClick={() => { setText(text + "AI "); box.current?.focus(); }}>

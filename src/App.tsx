@@ -20,7 +20,7 @@ const Welcome = lazy(() => import("./screens/Welcome"));
 export default function App() {
   const { me, welcomed } = useStore();
   const { pathname } = useLocation();
-  const inChat = pathname.startsWith("/chats/");
+  const inChat = pathname.startsWith("/chats/") || pathname.startsWith("/anon/");
   if (!me) return <SignIn />;
   if (!welcomed)
     return (
@@ -29,13 +29,15 @@ export default function App() {
       </Suspense>
     );
   return (
-    <div className={`app shell${inChat ? " in-chat" : ""}${inChat || pathname === "/" ? " on-chats" : ""}`}>
+    <div className={`app shell${inChat ? " in-chat" : ""}${inChat || pathname === "/" || pathname === "/anon" ? " on-chats" : ""}`}>
       <div className="content">
         <Suspense fallback={null}>
           <Routes>
             <Route path="/" element={<ChatsSplit />} />
             <Route path="/chats" element={<Navigate to="/" replace />} />
             <Route path="/chats/:id" element={<ChatsSplit />} />
+            <Route path="/anon" element={<ChatsSplit anon />} />
+            <Route path="/anon/:id" element={<ChatsSplit anon />} />
             <Route path="/notes" element={<Notes />} />
             <Route path="/notes/:id" element={<NoteView />} />
             <Route path="/help" element={<Help />} />

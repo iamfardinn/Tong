@@ -10,22 +10,22 @@ const ChatView = lazy(() => import("./ChatView"));
 const Tutor = lazy(() => import("./Tutor"));
 
 // Phones: the list or one chat. Laptops: the list beside the open chat.
-export default function ChatsSplit() {
+export default function ChatsSplit({ anon = false }: { anon?: boolean }) {
   const { id } = useParams();
   const wide = useMedia(WIDE);
   const { lang } = useLang();
-  const open = id && <Suspense fallback={null}>{id === "ai" ? <Tutor /> : <ChatView key={id} />}</Suspense>;
+  const open = id && <Suspense fallback={null}>{id === "ai" && !anon ? <Tutor /> : <ChatView key={id} />}</Suspense>;
 
-  if (!wide) return open || <Chats />;
+  if (!wide) return open || <Chats anon={anon} />;
   return (
     <div className="split">
-      <div className="split-list"><Chats /></div>
+      <div className="split-list"><Chats anon={anon} /></div>
       <div className="split-pane">
         {open || (
           <section className="idle">
             <Kanji>共に学ぶ</Kanji>
             <Ronin />
-            <p><b className="display">{lang === "bn" ? "চ্যাটেই পড়া" : "Chat. Study."}</b>{lang === "bn" ? "বাম দিক থেকে একটা চ্যাট বেছে নাও।" : "Pick a chat on the left."}</p>
+            <p><b className="display">{anon ? (lang === "bn" ? "নাম ছাড়া কথা" : "No names.") : lang === "bn" ? "চ্যাটেই পড়া" : "Chat. Study."}</b>{anon ? (lang === "bn" ? "বাম দিক থেকে একটা রুম বেছে নাও।" : "Pick a room on the left.") : lang === "bn" ? "বাম দিক থেকে একটা চ্যাট বেছে নাও।" : "Pick a chat on the left."}</p>
           </section>
         )}
       </div>

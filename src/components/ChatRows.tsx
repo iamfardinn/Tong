@@ -24,7 +24,7 @@ export function dayLabel(at: number, lang: "bn" | "en") {
 
 export type Filter = "all" | "unread" | "groups";
 
-export function ChatRows({ query = "", filter = "all" }: { query?: string; filter?: Filter }) {
+export function ChatRows({ query = "", filter = "all", anon = false }: { query?: string; filter?: Filter; anon?: boolean }) {
   const { t, lang, num } = useLang();
   const { myChats, messages, me, unread, muted, hidden, tutor, aiTyping } = useStore();
   const authorOf = useAuthor();
@@ -32,16 +32,18 @@ export function ChatRows({ query = "", filter = "all" }: { query?: string; filte
   const bn = lang === "bn";
   const q = query.trim().toLowerCase();
 
+  const base = anon ? "/anon" : "/chats";
   const rows = myChats
+    .filter((c) => !!c.anonOnly === anon)
     .map((c) => ({ c, last: messages.filter((m) => m.chatId === c.id && !hidden(m)).at(-1), n: unread(c.id) }))
     .filter(({ c, n }) => (filter === "unread" ? n > 0 : filter === "groups" ? c.kind === "group" : true))
     .filter(({ c }) => !q || c.name.toLowerCase().includes(q))
     .sort((a, b) => (b.last?.at ?? Infinity) - (a.last?.at ?? Infinity));
   // searching also looks inside messages
   const hits = q.length > 1
-    ? messages.filter((m) => m.text.toLowerCase().includes(q) && !hidden(m) && myChats.some((c) => c.id === m.chatId)).slice(-20).reverse()
+    ? messages.filter((m) => m.text.toLowerCase().includes(q) && !hidden(m) && myChats.some((c) => c.id === m.chatId && !!c.anonOnly === anon)).slice(-20).reverse()
     : [];
-  const ai = filter === "all" && (!q || "ai tutor এআই টিউটর".includes(q));
+  const ai = !anon && filter === "all" && (!q || "ai tutor এআই টিউটর".includes(q));
   const cls = ({ isActive }: { isActive: boolean }) => (isActive ? "chat-row active" : "chat-row");
 
   return (
@@ -64,7 +66,7 @@ export function ChatRows({ query = "", filter = "all" }: { query?: string; filte
           const quiet = muted.includes(c.id);
           return (
             <li key={c.id}>
-              <NavLink to={`/chats/${c.id}`} className={cls}>
+              <NavLink to={`${base}/${c.id}`} className={cls}>
                 <span className={studying ? "pic-wrap live" : "pic-wrap"}><ChatPic chat={c} /></span>
                 <span className="main">
                   <span className="line"><b>{c.name}</b>{last && <small className={n && !quiet ? "new" : undefined}>{dayKey(new Date(last.at)) === dayKey() ? clockTime(last.at, lang) : dayLabel(last.at, lang)}</small>}</span>
@@ -89,7 +91,7 @@ export function ChatRows({ query = "", filter = "all" }: { query?: string; filte
           <ul className="chat-rows">
             {hits.map((m) => (
               <li key={m.id}>
-                <NavLink to={`/chats/${m.chatId}`} state={{ jump: m.id }} className="chat-row">
+                <NavLink to={`${base}/${m.chatId}`} state={{ jump: m.id }} className="chat-row">
                   <span className="main">
                     <span className="line"><b>{myChats.find((c) => c.id === m.chatId)?.name}</b><small>{dayLabel(m.at, lang)}</small></span>
                     <span className="line"><span className="sub">{authorOf(m)}: {m.text}</span></span>

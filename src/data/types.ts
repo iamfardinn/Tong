@@ -60,6 +60,7 @@ export interface Chat {
   schoolId: string; // chats never cross schools
   pic?: string;     // group picture: a scene name
   study?: StudySession;
+  anonOnly?: boolean; // a room in the Anonymous tab: open to all, every message anonymous
 }
 
 export type SubjectId = "physics" | "chemistry" | "math" | "biology" | "bangla" | "english" | "ict";

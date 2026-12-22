@@ -6,8 +6,9 @@ import { OfflineBanner, TopBar } from "../components/TopBar";
 import { ChatRows, type Filter } from "../components/ChatRows";
 import { UserPic } from "../components/Avatar";
 import { Sheet } from "../components/Sheet";
+import { Mask } from "../components/Bubble";
 
-export default function Chats() {
+export default function Chats({ anon = false }: { anon?: boolean }) {
   const { t, lang } = useLang();
   const { me } = useStore();
   const bn = lang === "bn";
@@ -20,23 +21,29 @@ export default function Chats() {
     <main className="chats">
       <TopBar />
       <OfflineBanner />
-      <h1 className="sr-only">{t("navChats")}</h1>
+      <h1 className="sr-only">{t(anon ? "navAnon" : "navChats")}</h1>
+      {anon && (
+        <div className="anon-intro">
+          <Mask />
+          <p><b>{bn ? "এখানে কেউ তোমার নাম দেখবে না।" : "Nobody sees your name here."}</b>{bn ? "যেকোনো রুমে ঢুকে মন খুলে বলো। কেউ খারাপ ব্যবহার করলে রিপোর্ট বা ব্লক করো।" : "Join any room and say what's on your mind. Report or block anyone who's unkind."}</p>
+        </div>
+      )}
       <div className="chats-find">
         <input className="field" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={bn ? "চ্যাট বা মেসেজ খোঁজো" : "Search chats and messages"} aria-label={bn ? "চ্যাট খোঁজো" : "Search chats"} />
-        {me?.schoolId && (
+        {me?.schoolId && !anon && (
           <div className="chats-filter" role="group" aria-label={bn ? "বাছাই" : "Filter"}>
             {filters.map(([k, label]) => <button key={k} aria-pressed={filter === k} onClick={() => setFilter(k)}>{label}</button>)}
           </div>
         )}
       </div>
-      <ChatRows query={query} filter={filter} />
+      <ChatRows query={query} filter={anon ? "all" : filter} anon={anon} />
       {!me?.schoolId && <p className="rows-none">{t("noSchoolNote")}</p>}
       {me?.schoolId && (
-        <button className="fab" onClick={() => setAdding(true)} aria-label={bn ? "নতুন চ্যাট" : "New chat"}>
+        <button className="fab" onClick={() => setAdding(true)} aria-label={anon ? (bn ? "নতুন বেনামি রুম" : "New anonymous room") : bn ? "নতুন চ্যাট" : "New chat"}>
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4zM12 8v5M9.500 10.500h5" /></svg>
         </button>
       )}
-      {adding && <NewChat onClose={() => setAdding(false)} />}
+      {adding && (anon ? <NewRoom onClose={() => setAdding(false)} /> : <NewChat onClose={() => setAdding(false)} />)}
     </main>
   );
 }
@@ -72,6 +79,29 @@ function NewChat({ onClose }: { onClose: () => void }) {
         ))}
       </ul>
       {group && <div className="form"><button className="btn btn-block" disabled={!name.trim() || !ids.length} onClick={() => void go(createGroup(name.trim(), ids))}>{bn ? "গ্রুপ বানাও" : "Create group"}</button></div>}
+    </Sheet>
+  );
+}
+
+function NewRoom({ onClose }: { onClose: () => void }) {
+  const { lang } = useLang();
+  const { createAnonRoom } = useStore();
+  const navigate = useNavigate();
+  const bn = lang === "bn";
+  const [name, setName] = useState("");
+  const make = async () => {
+    if (!name.trim()) return;
+    const id = await createAnonRoom(name.trim());
+    onClose();
+    if (id) navigate(`/anon/${id}`);
+  };
+  return (
+    <Sheet title={bn ? "নতুন বেনামি রুম" : "New anonymous room"} onClose={onClose}>
+      <form className="form" onSubmit={(e) => { e.preventDefault(); void make(); }}>
+        <label>{bn ? "রুমের নাম" : "Room name"}<input className="field" autoFocus maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder={bn ? "যেমন: রাত জাগা পাখি" : "e.g. Late night thoughts"} /></label>
+        <p className="hint" style={{ margin: 0 }}>{bn ? "সবাই এই রুমে ঢুকতে পারবে। কারো নাম দেখা যাবে না, তোমারও না।" : "Everyone can join this room. Nobody's name is shown, yours included."}</p>
+        <button className="btn btn-block" disabled={!name.trim()}>{bn ? "রুম খোলো" : "Open room"}</button>
+      </form>
     </Sheet>
   );
 }

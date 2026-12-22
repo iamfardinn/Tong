@@ -5,7 +5,8 @@
 2. Supabase → **Authentication** → **Sign In / Providers** (or **Providers**) →
    turn on **Allow anonymous sign-ins** → **Save**.
    Sign-up is a guest account on each device until phone codes are paid for.
-3. The app reads the project address and publishable key from `.env`.
+3. Then run `002_anonymous_rooms.sql` the same way (the Anonymous tab).
+4. The app reads the project address and publishable key from `.env`.
 
 Run the app with the sample data instead (no backend): `npm run demo`.
 
