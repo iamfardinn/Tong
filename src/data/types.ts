@@ -53,6 +53,7 @@ export interface Media {
   name: string;
   size: number;
   secs?: number;  // voice
+  path?: string;  // where it is stored online (Supabase Storage), once uploaded
   w?: number; h?: number; // photo
 }
 
@@ -71,6 +72,22 @@ export interface Chat {
   pic?: string;     // group picture: a scene name
   study?: StudySession;
   anonOnly?: boolean; // a room in the Anonymous tab: open to all, every message anonymous
+  groupType?: GroupType;
+  createdBy?: string;
+}
+
+/** What a group is for. Teachers make coaching, class and teachers-only groups. */
+export type GroupType = "friends" | "study" | "coaching" | "class" | "teachers";
+
+/** A teacher's note. Teachers see all of it; students see only the parts marked public. */
+export interface TeacherNote {
+  id: string;
+  authorId: string;
+  title: string;
+  classLevel?: string;
+  subject?: string; // syllabus subject id
+  parts: { text: string; public: boolean }[];
+  at: number;
 }
 
 export type SubjectId = "physics" | "chemistry" | "math" | "biology" | "bangla" | "english" | "ict";

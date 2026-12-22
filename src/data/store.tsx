@@ -5,7 +5,8 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { clearMedia } from "./media";
 import { demoTutorReply, forClass, parseTutorReply } from "./tutorDemo";
 import { CLASSES } from "./syllabus";
-import type { Chat, HelpRequest, Message, Note, SubjectId, TutorTurn, User } from "./types";
+import type { Chat, GroupType, HelpRequest, Message, Note, SubjectId, TeacherNote, TutorTurn, User } from "./types";
+import type { Box } from "./boxes";
 import * as sample from "./sample";
 
 /** Connected to the real backend? */
@@ -37,6 +38,9 @@ interface State {
   blocked: { named: string[]; anon: string[] }; // people whose messages I hide; anonymous blocks stay anonymous
   lastRead: Record<string, number>; // chat id → when it was last open
   muted: string[];                  // chat ids
+  contacts: string[];               // people I saved, by user id
+  teacherNotes: TeacherNote[];      // teachers: all; students: only the public parts
+  fileBoxes: Record<string, Box>;   // media id → box I moved it to
 }
 
 export interface Day { min: number; cards: number; quiz: number }
@@ -88,6 +92,9 @@ function fresh(): State {
     blocked: { named: [], anon: [] },
     lastRead: {},
     muted: [],
+    contacts: [],
+    teacherNotes: IS_LIVE ? [] : sample.teacherNotes,
+    fileBoxes: {},
   };
 }
 
@@ -162,6 +169,8 @@ function useStoreState() {
       setS((p) => ({
         ...p,
         people: snap.people,
+        contacts: snap.contacts ?? p.contacts,
+        teacherNotes: snap.teacherNotes ?? p.teacherNotes,
         chats: snap.chats.map((c) => ({ ...c, study: p.chats.find((x) => x.id === c.id)?.study })),
         // keep what only exists here: tutor answers and messages still on their way
         messages: [...snap.messages, ...p.messages.filter((m) => m.id.startsWith("local-") || (m.status === "queued" && m.id.startsWith("out-")))].sort((a, b) => a.at - b.at),
@@ -332,6 +341,36 @@ function useStoreState() {
       setS((p) => ({ ...p, chats: [...p.chats, c] }));
       return c.id;
     },
+    /** Add people to a group I made. */
+    addMembers(chatId: string, userIds: string[]) {
+      if (IS_LIVE) { void live().then((L) => L.addMembers(chatId, userIds)).then(() => reload(), () => {}); return; }
+      setS((p) => ({ ...p, chats: p.chats.map((c) => (c.id === chatId ? { ...c, memberIds: [...new Set([...c.memberIds, ...userIds])] } : c)) }));
+    },
+    addContact(userId: string) {
+      setS((p) => (p.contacts.includes(userId) ? p : { ...p, contacts: [...p.contacts, userId] }));
+      if (IS_LIVE) void live().then((L) => L.addContact(userId)).catch(() => {});
+    },
+    removeContact(userId: string) {
+      setS((p) => ({ ...p, contacts: p.contacts.filter((x) => x !== userId) }));
+      if (IS_LIVE) void live().then((L) => L.removeContact(userId)).catch(() => {});
+    },
+    /** Teachers: write or change a note, and choose which parts students see. */
+    saveTeacherNote(n: Omit<TeacherNote, "authorId" | "at" | "id"> & { id?: string }) {
+      if (s.me?.role !== "teacher") return;
+      const me = s.me;
+      const note: TeacherNote = { ...n, id: n.id ?? uid(), authorId: me.id, at: Date.now() };
+      setS((p) => ({ ...p, teacherNotes: [note, ...p.teacherNotes.filter((x) => x.id !== note.id)] }));
+      if (IS_LIVE) void live().then((L) => L.saveTeacherNote(note, !n.id)).then(() => reload(), () => {});
+      return note.id;
+    },
+    deleteTeacherNote(id: string) {
+      setS((p) => ({ ...p, teacherNotes: p.teacherNotes.filter((x) => x.id !== id) }));
+      if (IS_LIVE) void live().then((L) => L.deleteTeacherNote(id)).catch(() => {});
+    },
+    /** Move a file into another box (only for me). */
+    setFileBox(mediaId: string, box: Box) {
+      setS((p) => ({ ...p, fileBoxes: { ...p.fileBoxes, [mediaId]: box } }));
+    },
     /** A new room in the Anonymous tab, open to everyone. */
     createAnonRoom(name: string): string | Promise<string | undefined> | undefined {
       if (IS_LIVE) return live().then((L) => L.createAnonRoom(name)).then(async (id) => { await reload(); return id; }, () => undefined);
@@ -341,12 +380,12 @@ function useStoreState() {
       setS((p) => ({ ...p, chats: [...p.chats, c] }));
       return c.id;
     },
-    createGroup(name: string, userIds: string[]): string | Promise<string | undefined> | undefined {
-      if (IS_LIVE) return live().then((L) => L.createGroup(name, userIds)).then(async (id) => { await reload(); return id; }, () => undefined);
+    createGroup(name: string, userIds: string[], groupType: GroupType = "friends"): string | Promise<string | undefined> | undefined {
+      if (IS_LIVE) return live().then((L) => L.createGroup(name, userIds, groupType)).then(async (id) => { await reload(); return id; }, () => undefined);
       const me = s.me;
       if (!me?.schoolId) return;
       const ok = userIds.filter((id) => sample.users.find((u) => u.id === id)?.schoolId === me.schoolId);
-      const c: Chat = { id: uid(), name, kind: "group", memberIds: [...ok, me.id], schoolId: me.schoolId, pic: "garden" };
+      const c: Chat = { id: uid(), name, kind: "group", memberIds: [...ok, me.id], schoolId: me.schoolId, groupType, createdBy: me.id };
       setS((p) => ({ ...p, chats: [...p.chats, c] }));
       return c.id;
     },

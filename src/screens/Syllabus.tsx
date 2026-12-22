@@ -26,7 +26,6 @@ export default function Syllabus() {
   const subject = subjectOf(subjectId);
   const chapter = chapterOf(subjectId, chapterId);
 
-  const notChecked = <span className="badge-check" title={bn ? "এই অধ্যায়ের নাম শিক্ষকের যাচাই বাকি" : "A teacher still has to check this chapter name"}>{bn ? "যাচাই বাকি" : "To check"}</span>;
   const count = (f: Parameters<typeof bankFor>[0]) => bankFor(f).length;
 
   // ---------- one chapter (or a whole subject): its questions ----------
@@ -38,7 +37,6 @@ export default function Syllabus() {
         <TopBar />
         <PageHead kanji="帳面" title={chapter ? `${num(chapter.n)}. ${tx(chapter.name)}` : tx(subject.name)}>
           <Link to={`/practice/syllabus/${subject.id}`} className="crumb">‹ {tx(subject.name)}</Link>
-          {chapter && !chapter.verified && notChecked}
         </PageHead>
         <div className="chips-row format-tabs" role="tablist">
           <button role="tab" aria-selected={format === "all"} onClick={() => setFormat("all")}>{bn ? "সব" : "All"} · {num(list.length)}</button>
@@ -77,7 +75,7 @@ export default function Syllabus() {
                 <li key={c.id}>
                   <Link className="row chapter-row" to={`/practice/syllabus/${subject.id}/${c.id}`}>
                     <span className="ch-n">{num(c.n)}</span>
-                    <span className="ch-name">{tx(c.name)}{!c.verified && notChecked}</span>
+                    <span className="ch-name">{tx(c.name)}</span>
                     <span className="q-count">{n ? (bn ? `${num(n)}টি প্রশ্ন` : `${n} q`) : "—"}</span>
                   </Link>
                 </li>
@@ -85,7 +83,7 @@ export default function Syllabus() {
             })}
           </ul>
         ) : (
-          <p className="rows-none">{bn ? "এই বিষয়ের অধ্যায়গুলো এখনো যোগ হয়নি। শিক্ষক চলতি বই দেখে যোগ করবেন।" : "This subject's chapters haven't been added yet. A teacher will add them from the current book."}</p>
+          <p className="rows-none">{bn ? "এই বিষয়ের অধ্যায়গুলো এখনো যোগ হয়নি। টং টিম শীঘ্রই যোগ করবে।" : "This subject's chapters haven't been added yet. The টং team will add them soon."}</p>
         )}
       </main>
     );

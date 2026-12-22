@@ -4,7 +4,8 @@
 // Accounts are email + password (auth.ts). Students sign up themselves; teacher
 // accounts are made by the owner (supabase/006). Phone codes need a paid SMS provider.
 import { createClient, type RealtimeChannel } from "@supabase/supabase-js";
-import type { Chat, Message, Role, User } from "./types";
+import type { Chat, GroupType, Media, Message, Role, TeacherNote, User } from "./types";
+import { loadBlob } from "./media";
 
 const url = import.meta.env.VITE_SUPABASE_URL as string;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
@@ -16,7 +17,7 @@ export const LIVE = "live";
 type Row = {
   id: string; chat_id: string; author_id: string | null; anon: boolean; anon_tag: string | null; text: string;
   reply_to: string | null; sticker: string | null; note_id: string | null; quiz_id: string | null;
-  answers: Record<string, number>; deleted: boolean; created_at: string;
+  answers: Record<string, number>; deleted: boolean; created_at: string; media?: Media | null;
 };
 type Reaction = { message_id: string; user_id: string; emoji: string };
 type Profile = { id: string; name: string; role: Role; birth_year: number; theme?: string | null; avatar?: string; status?: string; bio?: string; interests?: string[]; city?: string; batch?: string; class_level?: string | null; study_group?: string | null };
@@ -46,6 +47,7 @@ export function toMessage(r: Row, me: string, mine: Set<string>, reactions: Reac
   if (r.note_id) m.noteId = r.note_id;
   if (r.quiz_id) { m.quizId = r.quiz_id; m.answers = r.answers; }
   if (r.deleted) m.deleted = true;
+  if (r.media && !r.deleted) m.media = r.media;
   if (Object.keys(by).length) m.reactions = by;
   return m;
 }
@@ -92,7 +94,7 @@ export async function signOut() {
   await db.auth.signOut();
 }
 
-export interface Snapshot { people: User[]; chats: Chat[]; messages: Message[] }
+export interface Snapshot { people: User[]; chats: Chat[]; messages: Message[]; contacts?: string[]; teacherNotes?: TeacherNote[] }
 
 /** Everything this person can see, shaped like the sample data. */
 export async function load(me: string): Promise<Snapshot> {
@@ -110,17 +112,27 @@ export async function load(me: string): Promise<Snapshot> {
   const users = (people.data as Profile[]).map(toUser);
   const name = (id: string) => users.find((u) => u.id === id)?.name ?? "?";
   const mineSet = new Set((mine.data as string[] | null) ?? []);
-  const list: Chat[] = (chats.data as { id: string; name: string; kind: Chat["kind"]; anon_only: boolean }[])
+  const list: Chat[] = (chats.data as { id: string; name: string; kind: Chat["kind"]; anon_only: boolean; group_type?: GroupType | null; created_by?: string | null }[])
     .map((c) => {
       const ids = (members.data as { chat_id: string; user_id: string }[]).filter((x) => x.chat_id === c.id).map((x) => x.user_id);
       if (!ids.includes(me)) return null;
       // the app keeps a private chat's members as "the other person" only
       if (c.kind === "direct") { const other = ids.find((x) => x !== me) ?? me; return { id: c.id, name: name(other), kind: c.kind, memberIds: [other], schoolId: LIVE }; }
-      return { id: c.id, name: c.name, kind: c.kind, memberIds: ids, schoolId: LIVE, ...(c.anon_only ? { anonOnly: true } : {}) };
+      return { id: c.id, name: c.name, kind: c.kind, memberIds: ids, schoolId: LIVE, ...(c.anon_only ? { anonOnly: true } : {}), ...(c.group_type ? { groupType: c.group_type } : {}), ...(c.created_by ? { createdBy: c.created_by } : {}) };
     })
     .filter((c): c is Chat => !!c);
   const messages = (rows.data as Row[]).map((r) => toMessage(r, me, mineSet, reacts.data as Reaction[]));
-  return { people: users, chats: list, messages };
+  // contacts and teachers' notes need update 8; before it, leave them out rather than fail
+  const teacher = users.find((u) => u.id === me)?.role === "teacher";
+  const [cons, notes] = await Promise.all([
+    db.from("contacts").select("contact_id"),
+    teacher ? db.from("teacher_notes").select("*").order("updated_at", { ascending: false }) : db.rpc("public_teacher_notes"),
+  ]);
+  return {
+    people: users, chats: list, messages,
+    contacts: cons.error ? undefined : (cons.data as { contact_id: string }[]).map((x) => x.contact_id),
+    teacherNotes: notes.error ? undefined : (notes.data as NoteRow[]).map(toNote),
+  };
 }
 
 /** Calls back on anything new in my chats; the caller reloads.
@@ -142,11 +154,31 @@ export function watch(onChange: () => void): RealtimeChannel[] {
 }
 export const unwatch = (cs: RealtimeChannel[]) => cs.forEach((c) => void db.removeChannel(c));
 
-export async function send(chatId: string, text: string, x: Pick<Message, "replyTo" | "sticker" | "noteId" | "quizId" | "anon">) {
-  const { error } = await db.from("messages").insert({
+export async function send(chatId: string, text: string, x: Pick<Message, "replyTo" | "sticker" | "noteId" | "quizId" | "anon" | "media">) {
+  const row: Record<string, unknown> = {
     chat_id: chatId, text, anon: !!x.anon, reply_to: x.replyTo ?? null, sticker: x.sticker ?? null, note_id: x.noteId ?? null, quiz_id: x.quizId ?? null,
-  });
+  };
+  if (x.media) row.media = await upload(chatId, x.media);
+  const { error } = await db.from("messages").insert(row);
   if (error) throw error;
+}
+
+const BUCKET = "chat-files";
+/** Puts a photo, voice message or file online (once), under the chat it was sent in. */
+async function upload(chatId: string, m: Media): Promise<Media> {
+  if (m.path) return m;
+  const blob = await loadBlob(m.id);
+  if (!blob) throw new Error("file gone");
+  const safe = m.name.replace(/[^\w.\-]+/g, "_").slice(-80) || m.kind;
+  const path = `${chatId}/${crypto.randomUUID()}-${safe}`;
+  const { error } = await db.storage.from(BUCKET).upload(path, blob, { contentType: blob.type || undefined });
+  if (error) throw error;
+  return { ...m, path };
+}
+/** Fetches a shared file from online storage. The caller keeps a copy on the device. */
+export async function download(path: string): Promise<Blob | undefined> {
+  const { data, error } = await db.storage.from(BUCKET).download(path);
+  return error ? undefined : data;
 }
 
 export async function react(messageId: string, me: string, emoji: string | null) {
@@ -166,7 +198,20 @@ export const removeMessage = (id: string) => call("delete_message", { mid: id })
 export const answerQuiz = (id: string, choice: number) => call("answer_quiz", { mid: id, choice });
 export const openDirect = async (other: string) => (await call("open_direct", { other })) as string;
 export const createAnonRoom = async (name: string) => (await call("create_anon_room", { room_name: name })) as string;
-export const createGroup = async (name: string, people: string[]) => (await call("create_group", { group_name: name, people })) as string;
+export const createGroup = async (name: string, people: string[], groupType: GroupType = "friends") =>
+  (await call("create_group_typed", { group_name: name, people, group_type: groupType }).catch(() => call("create_group", { group_name: name, people }))) as string;
+export const addMembers = (chatId: string, people: string[]) => call("add_members", { chat: chatId, people });
+export async function addContact(id: string) { await db.from("contacts").upsert({ contact_id: id }); }
+export async function removeContact(id: string) { await db.from("contacts").delete().eq("contact_id", id); }
+
+type NoteRow = { id: string; author_id: string; title: string; class_level: string | null; subject: string | null; parts: TeacherNote["parts"]; updated_at: string };
+const toNote = (r: NoteRow): TeacherNote => ({ id: r.id, authorId: r.author_id, title: r.title, classLevel: r.class_level ?? undefined, subject: r.subject ?? undefined, parts: r.parts, at: Date.parse(r.updated_at) });
+export async function saveTeacherNote(n: TeacherNote, isNew: boolean) {
+  const row = { title: n.title, class_level: n.classLevel ?? null, subject: n.subject ?? null, parts: n.parts, updated_at: new Date().toISOString() };
+  const { error } = isNew ? await db.from("teacher_notes").insert(row) : await db.from("teacher_notes").update(row).eq("id", n.id);
+  if (error) throw error;
+}
+export async function deleteTeacherNote(id: string) { await db.from("teacher_notes").delete().eq("id", id); }
 /** Save my theme (needs database update 3; ignored before it). */
 export async function setTheme(theme: string) {
   const { data } = await db.auth.getSession();

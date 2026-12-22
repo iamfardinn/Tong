@@ -1,5 +1,6 @@
-// Photos, voice notes and files sent in chats. Kept in IndexedDB on this device,
-// since localStorage is too small for them. Supabase Storage replaces this later.
+// Photos, voice notes and files sent in chats. Kept in IndexedDB on this device
+// (localStorage is too small). On the live site they are also stored online, and a
+// file someone sends you is cached here the first time you open it.
 import { useEffect, useState } from "react";
 import type { Media } from "./types";
 
@@ -30,6 +31,9 @@ async function save(blob: Blob): Promise<string> {
   await run("readwrite", (s) => s.put(blob, id)).catch(() => undefined);
   return id;
 }
+export async function loadBlob(id: string): Promise<Blob | undefined> {
+  return load(id);
+}
 async function load(id: string): Promise<Blob | undefined> {
   return memory.get(id) ?? (await run<Blob | undefined>("readonly", (s) => s.get(id)).catch(() => undefined));
 }
@@ -53,17 +57,28 @@ export async function savePhoto(file: File): Promise<Media> {
 export const saveFile = async (file: File): Promise<Media> => ({ id: await save(file), kind: "file", name: file.name, size: file.size });
 export const saveVoice = async (blob: Blob, secs: number): Promise<Media> => ({ id: await save(blob), kind: "voice", name: "voice", size: blob.size, secs });
 
-/** undefined while loading, null when the file is not on this device. */
-export function useMediaUrl(id: string) {
+/** Kept under the sender's id, so it is found on this device from then on. */
+async function cache(id: string, blob: Blob) {
+  memory.set(id, blob);
+  await run("readwrite", (s) => s.put(blob, id)).catch(() => undefined);
+}
+
+/** undefined while loading, null when the file is not on this device (or online). */
+export function useMediaUrl(id: string, path?: string) {
   const [url, setUrl] = useState<string | null>();
   useEffect(() => {
     let made: string | undefined, gone = false;
-    void load(id).then((b) => {
+    void load(id).then(async (b) => {
+      if (!b && path) {
+        const L = await import("./live");
+        b = await L.download(path);
+        if (b) await cache(id, b);
+      }
       if (gone) return;
       made = b && URL.createObjectURL(b);
       setUrl(made ?? null);
     });
     return () => { gone = true; if (made) URL.revokeObjectURL(made); };
-  }, [id]);
+  }, [id, path]);
   return url;
 }

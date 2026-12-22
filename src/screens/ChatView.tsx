@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { useLang } from "../i18n";
+import { useBi, useLang } from "../i18n";
 import { sample, useStore } from "../data/store";
 import { dayKey } from "../data/practice";
 import { useNow } from "../components/useNow";
@@ -10,6 +10,7 @@ import { Sheet } from "../components/Sheet";
 import { AiPic, ChatPic, UserPic } from "../components/Avatar";
 import { Bubble, useAuthor, usePreview } from "../components/Bubble";
 import { Composer } from "../components/Composer";
+import { groupTypeLabel } from "./Chats";
 import { ProfileCard } from "../components/ProfileCard";
 import { dayLabel } from "../components/ChatRows";
 import type { Message } from "../data/types";
@@ -20,7 +21,9 @@ export default function ChatView() {
   const { id } = useParams();
   const { t, num, lang } = useLang();
   const s = useStore();
-  const { me, userById, send, startStudy, endStudy, online, hidden, reportMessage, block, aiTyping, markRead, muted, toggleMute, react, deleteMessage, notes } = s;
+  const { me, userById, send, startStudy, endStudy, online, hidden, reportMessage, block, aiTyping, markRead, muted, toggleMute, react, deleteMessage, notes, people, addMembers } = s;
+  const [adding, setAdding] = useState<string[] | null>(null);
+  const tx = useBi();
   const authorOf = useAuthor();
   const navigate = useNavigate();
   const { state } = useLocation() as { state?: { jump?: string } };
@@ -95,7 +98,7 @@ export default function ChatView() {
         <button className="chat-who" onClick={() => setInfo(true)}>
           <ChatPic chat={chat} />
           <span>
-            <h1>{chat.name}</h1>
+            <h1>{chat.name}{chat.groupType && chat.groupType !== "friends" && <span className="group-tag">{tx(groupTypeLabel(chat.groupType)!)}</span>}</h1>
             <small>{chat.anonOnly ? (bn ? `${num(chat.memberIds.length)} জন · সবাই বেনামে` : `${chat.memberIds.length} people · everyone is anonymous`) : chat.kind === "group" ? members.map((u) => (u.id === me?.id ? t("you") : u.name)).join(", ") : isTeacher ? t("teacherBadge") : bn ? "সহপাঠী" : "Classmate"}</small>
           </span>
         </button>
@@ -177,6 +180,19 @@ export default function ChatView() {
             </ul>
           ) : <p className="rows-none">{bn ? "ছবি, ফাইল আর নোট পাঠালে এখানে জমা থাকবে।" : "Photos, files and notes sent here are collected in this list."}</p>}
           <h3 className="rows-title">{chat.kind === "group" ? `${num(members.length)} ${t("members")}` : bn ? "যার সাথে চ্যাট" : "In this chat"}</h3>
+          {chat.kind === "group" && !chat.anonOnly && (chat.createdBy === me?.id || me?.role === "teacher") && (
+            adding ? (
+              <div className="form add-people">
+                <p className="hint" style={{ margin: 0 }}>{bn ? "কাকে যোগ করবে?" : "Who should join?"}</p>
+                <ul className="people">
+                  {people.filter((u) => !chat.memberIds.includes(u.id) && (chat.groupType !== "teachers" || u.role === "teacher")).map((u) => (
+                    <li key={u.id}><button className="person" aria-pressed={adding.includes(u.id)} onClick={() => setAdding(adding.includes(u.id) ? adding.filter((x) => x !== u.id) : [...adding, u.id])}><UserPic user={u} /><span><b>{u.name}</b><small>{u.role === "teacher" ? t("teacherBadge") : bn ? "শিক্ষার্থী" : "Student"}</small></span><i aria-hidden="true">{adding.includes(u.id) ? "✓" : ""}</i></button></li>
+                  ))}
+                </ul>
+                <button className="btn btn-block" disabled={!adding.length} onClick={() => { addMembers(chat.id, adding); setAdding(null); }}>{bn ? "যোগ করো" : "Add to group"}</button>
+              </div>
+            ) : <button className="btn btn-ghost btn-block add-people-btn" onClick={() => setAdding([])}>+ {bn ? "মানুষ যোগ করো" : "Add people"}</button>
+          )}
           <ul className="people">
             {members.map((u) => <li key={u.id} className="person"><UserPic user={u} /><span><b>{u.id === me?.id ? t("you") : u.name}</b><small>{u.role === "teacher" ? t("teacherBadge") : bn ? "শিক্ষার্থী" : "Student"}</small></span></li>)}
             {chat.kind === "group" && <li className="person"><AiPic /><span><b>{t("tutorTitle")}</b><small>{bn ? "শুধু @AI লেখা মেসেজ পড়ে" : "Only reads messages that say @AI"}</small></span></li>}

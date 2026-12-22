@@ -10,5 +10,6 @@ export function Sensei({ size = 120, mood = "still", className }: { size?: numbe
 }
 
 /** Ink stickers: a word slashed across a brush stroke. */
-export const WORDS = ["পারবি!", "প্যারা নাই", "জোশ!", "পড়তে বস", "ঘুম পাচ্ছে", "কাল পরীক্ষা"];
+export const WORDS = ["পারবি!", "প্যারা নাই", "জোশ!", "পড়তে বস", "ঘুম পাচ্ছে", "কাল পরীক্ষা",
+  "চা খাবি?", "লেজেন্ড", "হাহাহা", "চিল কর", "সত্যি?!", "থ্যাংকস ভাই", "সাজেশন দে", "ফাটায় দিছি!", "ভাই প্লিজ", "আসতেছি", "রেজাল্ট কবে?", "জিপিএ ৫ 🔥"];
 export const WordSticker = ({ n }: { n: number }) => <span className={`word-sticker w-${n % 3}`} lang="bn">{WORDS[n] ?? "!"}</span>;

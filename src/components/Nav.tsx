@@ -11,6 +11,7 @@ const icons: Record<string, ReactElement> = {
   anon: <path d="M3 6c3 1.500 6 1.500 9 0 3 1.500 6 1.500 9 0 .300 6-2.700 12-9 13C5.700 18 2.700 12 3 6zM7.500 10.500h3M13.500 10.500h3M9.500 14.500c1.600 1 3.400 1 5 0" />,
   practice: <path d="M9 7h11v14H9zM5 17V3h11M12.5 14l2 2 3.5-4" />,
   class: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
+  teachers: <path d="M3 9l9-5 9 5-9 5zM7 11.200V16c0 1.700 2.200 3 5 3s5-1.300 5-3v-4.800M21 9v6" />,
 };
 
 const items: { to: string; icon: string; label: TKey }[] = [
@@ -28,7 +29,7 @@ export function Nav() {
   const tab = pathname.startsWith("/chats") ? "/" : pathname.startsWith("/help") ? "/practice" : `/${pathname.split("/")[1]}`;
   const waitingIn = (anon: boolean) => myChats.filter((c) => !!c.anonOnly === anon && !muted.includes(c.id) && unread(c.id) > 0).length;
   const waiting = waitingIn(false), waitingAnon = waitingIn(true);
-  const shown = me?.role === "teacher" ? [...items, { to: "/class", icon: "class", label: "navClass" as TKey }] : items;
+  const shown = me?.role === "teacher" ? [...items, { to: "/class", icon: "class", label: "navClass" as TKey }, { to: "/teachers", icon: "teachers", label: "navTeachers" as TKey }] : items;
   return (
     <nav className="nav" aria-label="Main">
       <span className="rail-top" aria-hidden="true"><i lang="bn">ট</i>টং</span>

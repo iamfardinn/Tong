@@ -11,7 +11,7 @@ import { hue } from "./Avatar";
 
 const isBn = (s: string) => /[\u0980-\u09FF]/.test(s);
 export const clip = (secs: number) => `${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, "0")}`;
-const fileSize = (n: number) => (n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1000))} KB`);
+export const fileSize = (n: number) => (n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1000))} KB`);
 
 /** One line describing a message, for the chat list and quotes. */
 /** A small theatre mask: the sign for anonymous. */
@@ -54,9 +54,12 @@ function Rich({ text }: { text: string }) {
 
 function MediaView({ m }: { m: Media }) {
   const { lang, num } = useLang();
-  const url = useMediaUrl(m.id);
+  const url = useMediaUrl(m.id, m.path);
   const bn = lang === "bn";
-  if (url === null) return <em className="gone">{bn ? "ফাইলটা এই ডিভাইসে নেই" : "This file isn't on this device"}</em>;
+  if (url === null)
+    return m.kind === "file"
+      ? <span className="card-in gone-file"><i aria-hidden="true">📄</i><span><b>{m.name}</b><small>{num(fileSize(m.size))} · {bn ? "এই ফোনে নেই" : "not on this phone"}</small></span></span>
+      : <em className="gone">{bn ? "ফাইলটা এই ডিভাইসে নেই" : "This file isn't on this device"}</em>;
   if (m.kind === "photo")
     return <a href={url} target="_blank" rel="noopener noreferrer" className="photo" style={{ aspectRatio: `${m.w} / ${m.h}` }}>{url && <img src={url} alt={bn ? "পাঠানো ছবি" : "Shared photo"} />}</a>;
   if (m.kind === "voice") return <span className="voice"><audio controls src={url} preload="metadata" /><small>{num(clip(m.secs ?? 0))}</small></span>;

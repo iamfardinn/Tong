@@ -37,8 +37,12 @@ export default function Notes() {
       <OfflineBanner />
       <PageHead kanji="帳面" title={t("notesTitle")}>
         <p>{t("notesSub")}</p>
-        {me?.schoolId && <button className="btn" onClick={() => setAdding(true)}>{t("uploadNote")}</button>}
+        <div className="head-actions">
+          {me?.schoolId && <button className="btn" onClick={() => setAdding(true)}>{t("uploadNote")}</button>}
+          <Link className="btn btn-ghost" to="/boxes">📦 {lang === "bn" ? "আমার বাক্স" : "My boxes"}</Link>
+        </div>
       </PageHead>
+      <FromTeachers />
 
       <div className="search"><input className="field" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("searchNotes")} aria-label={t("searchNotes")} /></div>
       <div className="chips-row" role="group" aria-label={t("subject")}>
@@ -149,5 +153,39 @@ function AddNote({ onClose, onSave }: { onClose: () => void; onSave: (n: Omit<No
         </form>
       </div>
     </div>
+  );
+}
+
+/** Teachers' notes, showing students only the parts teachers made public. */
+function FromTeachers() {
+  const { lang } = useLang();
+  const { teacherNotes, userById, me } = useStore();
+  const [open, setOpen] = useState<string | null>(null);
+  const bn = lang === "bn";
+  const shared = teacherNotes.filter((n) => n.parts.some((p) => p.public) && (!me?.classLevel || !n.classLevel || n.classLevel === me.classLevel || me.role === "teacher"));
+  if (!shared.length) return null;
+  return (
+    <section className="from-teachers">
+      <h2 className="section-title">{bn ? "শিক্ষকদের নোট" : "From teachers"}</h2>
+      <ul className="list">
+        {shared.map((n) => {
+          const hiddenParts = n.parts.filter((p) => !p.public).length;
+          return (
+            <li key={n.id} className="row tr-note">
+              <button className="tr-note-head" onClick={() => setOpen(open === n.id ? null : n.id)} aria-expanded={open === n.id}>
+                <b>{n.title}</b>
+                <small>{userById(n.authorId)?.name ?? (bn ? "শিক্ষক" : "Teacher")}</small>
+              </button>
+              {open === n.id && (
+                <div className="tr-note-body">
+                  {n.parts.filter((p) => p.public).map((p, i) => <p key={i} className="part public">{p.text}</p>)}
+                  {hiddenParts > 0 && <p className="hint" style={{ margin: 0 }}>🔒 {bn ? "বাকি অংশ শুধু শিক্ষকদের জন্য।" : "The rest is for teachers only."}</p>}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

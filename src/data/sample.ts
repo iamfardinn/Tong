@@ -1,6 +1,6 @@
 // Sample data so the app can be tried before the backend exists.
 // All people and schools are fictional.
-import type { Chat, HelpRequest, Message, Note, School, SubjectId, User, Bi } from "./types";
+import type { TeacherNote, Chat, HelpRequest, Message, Note, School, SubjectId, User, Bi } from "./types";
 
 const min = 60_000;
 const now = Date.now();
@@ -58,6 +58,10 @@ export const chats: Chat[] = [
 ];
 
 export const messages: Message[] = [
+  { id: "f1", chatId: "c9a", authorId: "rahman", text: "আগামী সপ্তাহের ক্লাস টেস্টের জন্য", media: { id: "sample-f1", kind: "file", name: "Physics 1st paper MCQ.pdf", size: 412_000 }, at: now - 30 * 60 * min, status: "sent" },
+  { id: "f2", chatId: "dm-nadia", authorId: "nadia", text: "", media: { id: "sample-f2", kind: "file", name: "রসায়ন সৃজনশীল সাজেশন.pdf", size: 268_000 }, at: now - 3 * 24 * 60 * min, status: "sent" },
+  { id: "f3", chatId: "c9a-math", authorId: "rafi", text: "এই অঙ্কগুলো বোর্ডে আসছিল", media: { id: "sample-f3", kind: "file", name: "Higher Math 2nd paper board questions.pdf", size: 530_000 }, at: now - 9 * 24 * 60 * min, status: "sent" },
+  { id: "f4", chatId: "c9a", authorId: "tanvir", text: "English grammar sheet", media: { id: "sample-f4", kind: "file", name: "English 2nd paper grammar notes.docx", size: 88_000 }, at: now - 14 * 24 * 60 * min, status: "sent" },
   { id: "m1", chatId: "c9a", authorId: "nadia", text: "স্টাডি মোড চালু করলাম। বল অধ্যায়টা আজ শেষ করি?", at: now - 14 * min, status: "sent" },
   { id: "m2", chatId: "c9a", authorId: "tanvir", text: "ok ami ashchi. newton er 3rd law ta ekhono confusing", at: now - 12 * min, status: "sent" },
   { id: "m12", chatId: "c9a", authorId: "rafi", anon: true, text: "একটা বোকা প্রশ্ন: ভর আর ওজন কি একই জিনিস?", at: now - 11 * min, status: "sent" },
@@ -119,4 +123,16 @@ export const weekQuestions: { subject: SubjectId; chapter: string; help: number;
   { subject: "chemistry", chapter: "৫", help: 2, ai: 8 },
   { subject: "biology", chapter: "৩", help: 1, ai: 5 },
   { subject: "bangla", chapter: "২", help: 0, ai: 3 },
+];
+
+/** Teachers' room: teachers see whole notes; students see only the parts marked public. */
+export const teacherNotes: TeacherNote[] = [
+  { id: "tn1", authorId: "rahman", title: "Newton's third law — class 9 plan", classLevel: "9-10", subject: "ssc-physics", at: now - 2 * 24 * 60 * min, parts: [
+    { text: "ক্রিয়া ও প্রতিক্রিয়া সমান ও বিপরীত, কিন্তু দুটি আলাদা বস্তুর উপর কাজ করে। তাই একে অপরকে বাতিল করে না।", public: true },
+    { text: "উদাহরণ: নৌকা থেকে লাফ দিলে তুমি নৌকাকে পেছনে ঠেলো, নৌকা তোমাকে সামনে ঠেলে।", public: true },
+    { text: "Teaching tip: start with the boat demo, then ask why the forces don't cancel. Most students say they do.", public: false },
+  ] },
+  { id: "tn2", authorId: "rahman", title: "Class test 3 — answer key", classLevel: "9-10", subject: "ssc-physics", at: now - 5 * 24 * 60 * min, parts: [
+    { text: "1 (a), 2 (c), 3 (b), 4 (d), 5 (a)", public: false },
+  ] },
 ];

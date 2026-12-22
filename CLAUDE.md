@@ -25,7 +25,8 @@ can pick up without the earlier conversation.
 - SQL in `supabase/`, run by hand in the Supabase SQL Editor, in order:
   `schema.sql` → `002_anonymous_rooms.sql` → `003_profile_themes.sql` →
   `004_scrapbook_default.sql` → `005_personal_profiles.sql` → `006_logins_and_teachers.sql` →
-  `007_class_and_syllabus.sql`. 1–6 are confirmed run. Check 7 before relying on it.
+  `007_class_and_syllabus.sql` → `008_contacts_teachers_files.sql`. 1–6 are confirmed run.
+  Check 7 and 8 before relying on them (the app copes without them: it just skips those parts).
 - Accounts = **email + password** (`src/data/auth.ts`, `live.ts`). Two portals: students sign up or
   log in on the main page; **teachers log in at `/teacher`**, which turns away non-teachers.
   New profiles are always students (**17+, enforced by the database too**). Only the owner makes
@@ -40,8 +41,11 @@ can pick up without the earlier conversation.
   anonymous rooms. Writes to chats/members go through SQL functions, not direct inserts.
 - Client code: `src/data/live.ts` (loaded only when `VITE_SUPABASE_URL` is set). The store
   (`src/data/store.tsx`) keeps the same shape for sample and live data, so screens don't care.
-- Not stored online yet: photos/voice/files (hidden in live mode), Study Mode timers, notes,
-  AI tutor answers. No push notifications.
+- Photos, voice and files: stored online in the private `chat-files` bucket (update 8), under
+  `<chat id>/…`; only members of that chat can upload or open them. Each phone also keeps a copy
+  (IndexedDB, `src/data/media.ts`) the first time a file is opened.
+- Not stored online yet: Study Mode timers, student notes, AI tutor answers, moving files between boxes (kept per phone).
+  No push notifications.
 
 ## Product decisions already made (don't undo without asking)
 - Log-in: email + password, separate student and teacher portals (see Backend). **No class codes**
@@ -60,14 +64,31 @@ can pick up without the earlier conversation.
   up to 6 interests, division, batch. Themes button = red palette icon in the top bar.
 - No payments (owner asked to skip the business model for now).
 
+## Teachers' role (owner's decision)
+- Lessons (syllabus, chapters, questions) come from **the টং team**, never from teachers in the app.
+- Teachers: make groups with students — **coaching / class / teachers-only** group types
+  (`Chat.groupType`; students can only make friends/study groups) — and add their own students.
+  The group maker, or any teacher in it, can add people later (chat info → Add people).
+- **Teachers' room** (`/teachers`, `src/screens/TeachersRoom.tsx`): teacher-only. Notes are written
+  in parts; each part is 🔒 teachers-only or 🌐 public. Students see only public parts, in Notes →
+  "From teachers" (the database hands students only those parts: `public_teacher_notes()`).
+
+## Contacts and My boxes
+- New chat sheet: search by name, **+ Add** to save a contact, "My contacts" first, then
+  classmates (teachers: "Students in my class"). Table `contacts` (update 8).
+- **My boxes** (`/boxes`, from Notes; `src/data/boxes.ts`): every file/photo shared in your chats is
+  sorted into topic boxes from its name and chat ("Physics 1st paper MCQ" → Physics 1st paper, tag
+  MCQ). Search by any word; "Show in chat" jumps to the message; files can be moved between boxes.
+  The chat search also finds files by name/box/tag.
+
 ## Class & syllabus (built)
 - Students pick class (6, 7, 8, 9–10 SSC, 11–12 HSC) and, from Class 9, group (science / business /
   humanities): at sign-up, on the Profile screen ("My class"), changeable any time.
   `User.classLevel`, `User.group`; DB columns `class_level`, `study_group` (update 7).
 - `src/data/syllabus.ts`: NCTB subjects per class/group with chapters. Chapter lists follow the
-  2012-curriculum SSC/HSC books; `verified: false` ones (higher maths) are listed for teachers in
-  the Class tab. Classes 6–8 and most non-science subjects have no chapters yet — a teacher must add
-  them from the current books. NEVER invent chapters, boards or years.
+  2012-curriculum SSC/HSC books; `verified: false` ones (higher maths) must be checked by the টং team.
+  Classes 6–8 and most non-science subjects have no chapters yet — the টং team adds them from the
+  current books. NEVER invent chapters, boards or years.
 - `src/data/bank.ts`: practice questions in six formats (MCQ, i/ii/iii, সৃজনশীল, short, fill, true/false)
   for SSC Physics, SSC Maths, HSC Physics 1st paper. No board/year tags (none are real board questions).
 - Study tab → "My class & syllabus" (`/practice/syllabus/:subject/:chapter`). The MCQ test, flashcards,
@@ -87,6 +108,7 @@ low-data mode, Banglish→Bangla typing, festival themes, voice rooms, safety co
 
 ## Testing
 - `npm run build` must pass (it type-checks).
+- Sticker words: only ever append to `WORDS` in `src/components/Ink.tsx` (messages store the index).
 - UI tests were Playwright scripts kept outside the repo (sample mode: chats, study, anonymous,
   rooms, themes, profile; live mode: two real users signing up and chatting on the live site).
   Worth re-creating under `tests/` if this continues.

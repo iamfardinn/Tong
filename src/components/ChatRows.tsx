@@ -4,6 +4,7 @@ import { useStore } from "../data/store";
 import { dayKey, addDays } from "../data/practice";
 import { AiPic, ChatPic } from "./Avatar";
 import { useAuthor, usePreview } from "./Bubble";
+import { classify, matches } from "../data/boxes";
 
 export function timeAgo(at: number, lang: "bn" | "en", num: (n: number | string) => string) {
   const m = Math.max(1, Math.round((Date.now() - at) / 60_000));
@@ -41,7 +42,7 @@ export function ChatRows({ query = "", filter = "all", anon = false }: { query?:
     .sort((a, b) => (b.last?.at ?? Infinity) - (a.last?.at ?? Infinity));
   // searching also looks inside messages
   const hits = q.length > 1
-    ? messages.filter((m) => m.text.toLowerCase().includes(q) && !hidden(m) && myChats.some((c) => c.id === m.chatId && !!c.anonOnly === anon)).slice(-20).reverse()
+    ? messages.filter((m) => (m.text.toLowerCase().includes(q) || (!!m.media && m.media.kind !== "voice" && matches({ m, chat: myChats.find((c) => c.id === m.chatId)!, ...classify(m.media.name, myChats.find((c) => c.id === m.chatId)?.name) }, q))) && !hidden(m) && myChats.some((c) => c.id === m.chatId && !!c.anonOnly === anon)).slice(-20).reverse()
     : [];
   const ai = !anon && filter === "all" && (!q || "ai tutor এআই টিউটর".includes(q));
   const cls = ({ isActive }: { isActive: boolean }) => (isActive ? "chat-row active" : "chat-row");
@@ -94,7 +95,7 @@ export function ChatRows({ query = "", filter = "all", anon = false }: { query?:
                 <NavLink to={`${base}/${m.chatId}`} state={{ jump: m.id }} className="chat-row">
                   <span className="main">
                     <span className="line"><b>{myChats.find((c) => c.id === m.chatId)?.name}</b><small>{dayLabel(m.at, lang)}</small></span>
-                    <span className="line"><span className="sub">{authorOf(m)}: {m.text}</span></span>
+                    <span className="line"><span className="sub">{authorOf(m)}: {m.media && m.media.kind !== "voice" ? <><b>📄 {m.media.name}</b> <i className="file-box-tag">{classify(m.media.name, myChats.find((c) => c.id === m.chatId)?.name).box.label[lang]}</i> </> : null}{m.text}</span></span>
                   </span>
                 </NavLink>
               </li>

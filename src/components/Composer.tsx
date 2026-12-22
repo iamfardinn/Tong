@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useBi, useLang } from "../i18n";
-import { IS_LIVE, sample, useStore } from "../data/store";
+import { sample, useStore } from "../data/store";
 import { allQuestions, quizPool } from "../data/practice";
 import { MAX_FILE, saveFile, savePhoto, saveVoice } from "../data/media";
 import type { Message } from "../data/types";
@@ -129,13 +129,10 @@ export function Composer({ onSend, onExtra, initial = "", placeholder, aiHint, b
       )}
       {tray === "attach" && (
         <div className="tray">
-          {/* photos, voice and files stay on this device until file storage is set up */}
-          {!IS_LIVE && <>
           <label className="tile"><i>🖼️</i>{bn ? "ছবি" : "Photo"}<input type="file" accept="image/*" multiple onChange={(e) => void attach(e.target.files, true)} /></label>
           <label className="tile"><i>📷</i>{bn ? "ক্যামেরা" : "Camera"}<input type="file" accept="image/*" capture="environment" onChange={(e) => void attach(e.target.files, true)} /></label>
           <label className="tile"><i>📄</i>{bn ? "ফাইল" : "File"}<input type="file" multiple onChange={(e) => void attach(e.target.files, false)} /></label>
-          </>}
-                    <button className="tile" onClick={() => { setTray(""); setPick("note"); }}><i>📒</i>{bn ? "নোট" : "Note"}</button>
+          <button className="tile" onClick={() => { setTray(""); setPick("note"); }}><i>📒</i>{bn ? "নোট" : "Note"}</button>
           <button className="tile" onClick={() => { setTray(""); setPick("quiz"); }}><i>❓</i>{bn ? "এমসিকিউ" : "Question"}</button>
         </div>
       )}
@@ -162,7 +159,7 @@ export function Composer({ onSend, onExtra, initial = "", placeholder, aiHint, b
             <textarea ref={box} rows={1} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={key} placeholder={anon ? (bn ? "বেনামে প্রশ্ন করো…" : "Ask anonymously…") : placeholder} aria-label={placeholder} />
             {onExtra && <button type="button" className="ico" aria-expanded={tray === "stickers"} aria-label={bn ? "স্টিকার" : "Stickers"} onClick={() => setTray(tray === "stickers" ? "" : "stickers")}><Icon d="M12 21a9 9 0 1 1 9-9c0 1-4 1-6 3s-2 6-3 6zM9 10v.5M15 10v.5M8.500 14c1 1.300 2.500 1.800 4 1.500" /></button>}
           </div>
-          {onExtra && !text.trim() && !IS_LIVE
+          {onExtra && !text.trim()
             ? <button type="button" className="send" onClick={() => void record()} aria-label={bn ? "ভয়েস মেসেজ" : "Voice message"}><Icon d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3" /></button>
             : <button type="submit" className="send" disabled={!text.trim() || busy} aria-label={t("send")}><Icon d="M4 12h15M13 5l7 7-7 7" /></button>}
         </form>

@@ -1,12 +1,12 @@
 // NCTB syllabus by class and group: subject (paper) → chapters, in Bangla and English.
 //
-// Accuracy rules (see CLAUDE.md):
+// Lessons are added by the টং team, never by teachers in the app. Accuracy rules (CLAUDE.md):
 // - Chapter lists follow the NCTB books of the 2012 curriculum (SSC 9–10, HSC 11–12).
-//   `verified: true` = the chapter list was entered with confidence it matches that book.
-//   `verified: false` = probably right but must be checked by a subject teacher.
+//   `verified: true` = entered with confidence it matches that book.
+//   `verified: false` = probably right; the team must check it against the book.
 // - Classes 6–8 moved to new books (2023 curriculum, later revised), so their chapter
-//   lists are left empty until a teacher adds them from the current books.
-// - A teacher should confirm which book edition schools use this year before launch.
+//   lists stay empty until the team adds them from the current books.
+// - The team should confirm which book edition schools use this year before launch.
 import type { Bi, SubjectId } from "./types";
 
 export type ClassLevel = "6" | "7" | "8" | "9-10" | "11-12";
@@ -162,5 +162,5 @@ export const subjectsFor = (classLevel?: string, group?: string) =>
   SUBJECTS.filter((s) => s.classLevel === classLevel && (!s.groups.length || !group || s.groups.includes(group as StudyGroup)));
 export const subjectOf = (id?: string) => SUBJECTS.find((s) => s.id === id);
 export const chapterOf = (subjectId?: string, chapterId?: string) => subjectOf(subjectId)?.chapters.find((c) => c.id === chapterId);
-/** Chapters a teacher still has to check. */
+/** Chapters the টং team still has to check against the book. */
 export const unverified = () => SUBJECTS.flatMap((s) => s.chapters.filter((c) => !c.verified).map((c) => ({ subject: s, chapter: c })));
