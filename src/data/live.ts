@@ -93,18 +93,24 @@ export async function load(me: string): Promise<Snapshot> {
   return { people: users, chats: list, messages };
 }
 
-/** Calls back on anything new in my chats; the caller reloads. */
-export function watch(onChange: () => void): RealtimeChannel {
+/** Calls back on anything new in my chats; the caller reloads.
+ *  New rooms have their own channel: if the database lacks update 2, that one
+ *  fails alone instead of taking messages down with it. */
+export function watch(onChange: () => void): RealtimeChannel[] {
   let t = 0;
   const soon = () => { clearTimeout(t); t = window.setTimeout(onChange, 150); };
-  return db.channel("porashona")
-    .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, soon)
-    .on("postgres_changes", { event: "*", schema: "public", table: "reactions" }, soon)
-    .on("postgres_changes", { event: "*", schema: "public", table: "chat_members" }, soon)
-    .on("postgres_changes", { event: "INSERT", schema: "public", table: "chats" }, soon)
-    .subscribe();
+  return [
+    db.channel("porashona")
+      .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, soon)
+      .on("postgres_changes", { event: "*", schema: "public", table: "reactions" }, soon)
+      .on("postgres_changes", { event: "*", schema: "public", table: "chat_members" }, soon)
+      .subscribe(),
+    db.channel("porashona-rooms")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "chats" }, soon)
+      .subscribe(),
+  ];
 }
-export const unwatch = (c: RealtimeChannel) => void db.removeChannel(c);
+export const unwatch = (cs: RealtimeChannel[]) => cs.forEach((c) => void db.removeChannel(c));
 
 export async function send(chatId: string, text: string, x: Pick<Message, "replyTo" | "sticker" | "noteId" | "quizId" | "anon">) {
   const { error } = await db.from("messages").insert({
