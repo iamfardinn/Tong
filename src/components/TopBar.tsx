@@ -49,6 +49,7 @@ export function TopBar() {
               <Link to="/profile" className="btn btn-block" onClick={() => setMenu(false)}>{lang === "bn" ? "আমার প্রোফাইল ও থিম" : "My profile & themes"}</Link>
               {sure && <p className="error" role="alert" style={{ margin: 0 }}>{t("signOutSure")}</p>}
               <button className="btn btn-ghost btn-block" onClick={() => (sure ? signOut() : setSure(true))}>{t("signOut")}</button>
+              <small className="build-stamp">{lang === "bn" ? "ভার্সন" : "Version"} {__BUILD__}</small>
             </div>
           </div>
         </div>

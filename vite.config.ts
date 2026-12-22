@@ -5,6 +5,8 @@ import { VitePWA } from "vite-plugin-pwa";
 export default defineConfig({
   // GitHub Pages serves the app from /porashona-webapp/; locally it is "/"
   base: process.env.BASE_PATH ?? "/",
+  // shown in the profile menu, so anyone can tell which version they have
+  define: { __BUILD__: JSON.stringify(`${new Date().toISOString().slice(0, 16).replace("T", " ")} · ${(process.env.GITHUB_SHA ?? "local").slice(0, 7)}`) },
   plugins: [
     react(),
     VitePWA({

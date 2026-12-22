@@ -21,7 +21,18 @@ import { LangProvider } from "./i18n";
 import { StoreProvider } from "./data/store";
 import App from "./App";
 
-registerSW({ immediate: true });
+// Look for a new version whenever the app is opened or brought back, so nobody is stuck
+// on an old saved copy; autoUpdate then reloads the page into the new one.
+registerSW({
+  immediate: true,
+  onRegisteredSW(_url, reg) {
+    if (!reg) return;
+    const check = () => { if (navigator.onLine) void reg.update().catch(() => {}); };
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(); });
+    window.addEventListener("focus", check);
+    setInterval(check, 30 * 60 * 1000);
+  },
+});
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

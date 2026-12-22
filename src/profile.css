@@ -235,3 +235,4 @@
 @media (min-width: 960px) { .box-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 12px; } .back-boxes { margin-left: 28px; } }
 .gone-file { opacity: .75; }
 .person-row { padding-right: 4px; }
+.build-stamp { display: block; text-align: center; color: var(--ink-soft); font-size: 11px; opacity: .8; }
