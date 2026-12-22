@@ -40,3 +40,8 @@
 :root[data-theme]:not([data-theme="ink"]) .idle .ronin, :root[data-theme]:not([data-theme="ink"]) .idle .kanji { display: none; }
 :root[data-theme]:not([data-theme="ink"]) .idle p { padding: 14px 18px; background: var(--paper-hi); color: var(--ink); border-radius: var(--r); box-shadow: var(--lift); }
 :root[data-theme]:not([data-theme="ink"]) .ronin { filter: none; }
+
+/* the Themes button in the top bar */
+.theme-btn { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border-radius: 99px; background: var(--rust); color: #fff; font-weight: 700; font-size: 14px; text-decoration: none; flex: none; }
+.theme-btn:hover { filter: brightness(1.1); }
+@media (max-width: 420px) { .theme-btn span { display: none; } .theme-btn { width: 40px; padding: 0; justify-content: center; } }

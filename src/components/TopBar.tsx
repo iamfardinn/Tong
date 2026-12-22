@@ -18,6 +18,11 @@ export function TopBar() {
       <span className="brand-rule" aria-hidden="true" />
       <span className="brand-sub">{school ? school.name[lang] : me?.name}</span>
       <span className="spacer" />
+      {/* themes are easy to miss in the menu, so they get their own button */}
+      <Link to="/profile" className="theme-btn" aria-label={lang === "bn" ? "থিম ও প্রোফাইল" : "Themes & profile"} title={lang === "bn" ? "থিম ও প্রোফাইল" : "Themes & profile"}>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.400 0 2-1 2-2 0-1.500-1.500-1.800-1.500-3.200 0-1.200 1-1.800 2.200-1.800H17a4 4 0 0 0 4-4c0-3.900-4-7-9-7z" /><circle cx="7.500" cy="11" r="1.200" fill="currentColor" /><circle cx="10" cy="7" r="1.200" fill="currentColor" /><circle cx="15" cy="7.500" r="1.200" fill="currentColor" /></svg>
+        <span>{lang === "bn" ? "থিম" : "Themes"}</span>
+      </Link>
       <button className="lang-toggle" onClick={() => setLang(lang === "bn" ? "en" : "bn")} aria-label={t("language")}>
         {lang === "bn" ? "EN" : "বাং"}
       </button>
