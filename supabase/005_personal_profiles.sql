@@ -1,4 +1,4 @@
--- ঠেক database, update 5: personal profiles and the new name.
+-- টং database, update 5: personal profiles and the new name.
 -- Run once, after 004: SQL Editor → New query → paste all of this → Run.
 alter table public.profiles
   add column avatar text not null default '' check (char_length(avatar) <= 16),

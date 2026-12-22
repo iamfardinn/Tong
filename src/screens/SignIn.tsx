@@ -30,7 +30,7 @@ export default function SignIn() {
     // live sign-up has no SMS step yet, so it doesn't ask for a number
     if (!IS_LIVE && !/^01\d{9}$/.test(toAsciiDigits(phone).replace(/\D/g, ""))) return setError(t("errPhone"));
     if (!born) return setError(lang === "bn" ? "জন্মের সাল বেছে নাও।" : "Choose the year you were born.");
-    if (THIS_YEAR - Number(born) < MIN_AGE) return setError(lang === "bn" ? `ঠেক ${MIN_AGE} বছর বা তার বেশি বয়সীদের জন্য।` : `Thek is for people aged ${MIN_AGE} and over.`);
+    if (THIS_YEAR - Number(born) < MIN_AGE) return setError(lang === "bn" ? `টং ${MIN_AGE} বছর বা তার বেশি বয়সীদের জন্য।` : `Tong is for people aged ${MIN_AGE} and over.`);
     setError(null);
     if (!IS_LIVE) return setStep("otp");
     setBusy(true);
@@ -58,7 +58,7 @@ export default function SignIn() {
             {lang === "bn" ? "EN" : "বাং"}
           </button>
         </div>
-        <h1 className="display">{lang === "bn" ? "সবাই, এক ঠেকে" : "Your crew. One thek."}</h1>
+        <h1 className="display">{lang === "bn" ? "চলো, টং-এ।" : "Meet at the tong."}</h1>
         <p>{t("tagline")}</p>
         <ul className="hero-features">
           <li>{t("welcome1Title")}</li>

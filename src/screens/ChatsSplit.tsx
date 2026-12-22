@@ -25,7 +25,7 @@ export default function ChatsSplit({ anon = false }: { anon?: boolean }) {
           <section className="idle">
             <Kanji>共に学ぶ</Kanji>
             <Ronin />
-            <p><b className="display">{anon ? (lang === "bn" ? "নাম ছাড়া কথা" : "No names.") : lang === "bn" ? "সবাই, এক ঠেকে" : "One thek."}</b>{anon ? (lang === "bn" ? "বাম দিক থেকে একটা রুম বেছে নাও।" : "Pick a room on the left.") : lang === "bn" ? "বাম দিক থেকে একটা চ্যাট বেছে নাও।" : "Pick a chat on the left."}</p>
+            <p><b className="display">{anon ? (lang === "bn" ? "নাম ছাড়া কথা" : "No names.") : lang === "bn" ? "চলো, টং-এ।" : "Meet at the tong."}</b>{anon ? (lang === "bn" ? "বাম দিক থেকে একটা রুম বেছে নাও।" : "Pick a room on the left.") : lang === "bn" ? "বাম দিক থেকে একটা চ্যাট বেছে নাও।" : "Pick a chat on the left."}</p>
           </section>
         )}
       </div>

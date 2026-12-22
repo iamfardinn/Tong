@@ -186,7 +186,7 @@ function useStoreState() {
         await L.send(m.chatId, m.text, m);
         setS((p) => ({ ...p, messages: p.messages.filter((x) => x.id !== m.id) }));
       } catch (e) {
-        console.warn("Thek: message not sent yet, will retry", e); // stays queued
+        console.warn("Tong: message not sent yet, will retry", e); // stays queued
       } finally {
         sending.current.delete(m.id);
       }

@@ -70,7 +70,7 @@
 /* Study Mode "GO!": no figure */
 :root:not([data-theme="ink"]) .burst .ronin { display: none; }
 
-/* the name: ঠেক in bold Bangla, "thek" small beside it */
+/* the name: টং in bold Bangla, "tong" small beside it */
 .brand { display: inline-flex; align-items: baseline; gap: 6px; font-family: inherit; line-height: 1; text-decoration: none; color: var(--ink); }
 .brand b { font: 700 30px/1 "Atma", sans-serif; letter-spacing: 0; }
 .brand i { font: 400 15px/1 "Bangers", var(--display); letter-spacing: .08em; color: var(--rust-text); font-style: normal; text-transform: uppercase; }

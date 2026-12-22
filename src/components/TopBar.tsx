@@ -15,7 +15,7 @@ export function TopBar() {
 
   return (
     <header className="topbar">
-      <Link to="/" className="brand-link" aria-label="ঠেক"><Brand /></Link>
+      <Link to="/" className="brand-link" aria-label="টং"><Brand /></Link>
       <span className="spacer" />
       {/* themes are easy to miss in the menu, so they get their own button */}
       <Link to="/profile" className="theme-btn" aria-label={lang === "bn" ? "থিম ও প্রোফাইল" : "Themes & profile"} title={lang === "bn" ? "থিম ও প্রোফাইল" : "Themes & profile"}>

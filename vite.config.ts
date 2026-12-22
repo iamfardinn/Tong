@@ -11,8 +11,8 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["icon-192.png", "apple-touch-icon.png"],
       manifest: {
-        name: "ঠেক · Thek",
-        short_name: "ঠেক",
+        name: "টং · Tong",
+        short_name: "টং",
         description: "Chat with your class and teachers, study in groups, and ask an AI tutor.",
         lang: "bn",
         start_url: ".",
