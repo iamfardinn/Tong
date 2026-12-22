@@ -113,13 +113,14 @@ function initial(): State {
       // older saves have no school on their chats and miss sample chats added since
       const chats = p.chats.map((c) => ({ ...c, schoolId: c.schoolId ?? "shapla" }));
       const added = sample.chats.filter((c) => !chats.some((x) => x.id === c.id));
-      const ids = new Set(added.map((c) => c.id));
       const list = [...chats, ...added];
+      // sample messages added since (like the sample files), in time order
       const have = new Set(p.messages.map((m) => m.id));
+      const missing = IS_LIVE ? [] : sample.messages.filter((m) => !have.has(m.id));
       return {
         ...p,
         chats: p.me ? joinSchool(list, p.me) : list,
-        messages: [...p.messages, ...sample.messages.filter((m) => ids.has(m.chatId) && !have.has(m.id))],
+        messages: missing.length ? [...p.messages, ...missing].sort((a, b) => a.at - b.at) : p.messages,
       };
     }
   } catch {

@@ -235,7 +235,9 @@
 /* anonymous: a mask instead of a name */
 .who.masked { display: flex; align-items: center; gap: 5px; color: var(--ink-soft); font-style: italic; }
 .mask-ico { flex: none; vertical-align: -3px; }
-.anon-tag { display: inline-flex; align-items: center; gap: 3px; }
+.anon-tag { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.anon-tag::after { content: "·"; margin: 0 4px 0 2px; }
+.msg .bub .meta { white-space: nowrap; }
 .msg.anon:not(.mine) .bub { background-image: repeating-linear-gradient(135deg, transparent 0 9px, color-mix(in srgb, var(--ink) 5%, transparent) 9px 10px); }
 .composer .ico.mask { width: 40px; height: 40px; margin-left: -4px; color: var(--ink-soft); }
 .composer .ico.mask.on { color: #fff; background: var(--rust); border-radius: 50%; }

@@ -148,7 +148,7 @@ export function Bubble({ m, first, group, onMenu, onQuote }: { m: Message; first
         {m.sticker && <button className="stick" aria-label={preview(m)} onClick={() => setBig(!big)}>{who === "word" ? <WordSticker key={String(big)} n={Number(mood)} /> : <Mascot key={String(big)} who={who as Who} mood={mood as Mood} size={132} className={big ? "hop" : undefined} />}</button>}
         {m.text && <span className="body" lang={isBn(m.text) ? "bn" : undefined}><Rich text={m.text} /></span>}
         <span className={`meta${m.status === "queued" ? " queued" : ""}`}>
-          {mine && m.anon && <span className="anon-tag"><Mask />{lang === "bn" ? "বেনামে" : "Anonymous"} · </span>}
+          {mine && m.anon && <span className="anon-tag"><Mask />{lang === "bn" ? "বেনামে" : "Anonymous"}</span>}
           {m.status === "queued" ? t("queued") : clockTime(m.at, lang)}
           {mine && m.status === "sent" && !m.deleted && <span aria-label={t("sent")}> ✓</span>}
         </span>

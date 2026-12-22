@@ -109,6 +109,7 @@ low-data mode, Banglish→Bangla typing, festival themes, voice rooms, safety co
 ## Testing
 - `npm run build` must pass (it type-checks).
 - Sticker words: only ever append to `WORDS` in `src/components/Ink.tsx` (messages store the index).
+- Live tests make check-…@tong.test accounts; `supabase/cleanup_test_accounts.sql` removes them.
 - UI tests were Playwright scripts kept outside the repo (sample mode: chats, study, anonymous,
   rooms, themes, profile; live mode: two real users signing up and chatting on the live site).
   Worth re-creating under `tests/` if this continues.

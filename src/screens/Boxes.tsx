@@ -7,7 +7,7 @@ import { useMediaUrl } from "../data/media";
 import { TopBar } from "../components/TopBar";
 import { PageHead } from "../components/PageHead";
 import { dayLabel } from "../components/ChatRows";
-import { fileSize } from "../components/Bubble";
+import { fileSize, useAuthor } from "../components/Bubble";
 
 /**
  * My boxes: every file and photo shared in my chats, sorted into topic boxes by
@@ -17,13 +17,14 @@ import { fileSize } from "../components/Bubble";
 export default function Boxes() {
   const { lang, num } = useLang();
   const tx = useBi();
-  const { messages, myChats, hidden, fileBoxes, userById } = useStore();
+  const { messages, myChats, hidden, fileBoxes } = useStore();
+  const author = useAuthor();
   const bn = lang === "bn";
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<string | null>(null);
   const files = useMemo(() => indexFiles(messages, myChats, hidden, fileBoxes), [messages, myChats, hidden, fileBoxes]);
   const boxes = groupBoxes(files);
-  const found = query.trim() ? files.filter((f) => matches(f, query, userById(f.m.authorId)?.name)) : null;
+  const found = query.trim() ? files.filter((f) => matches(f, query, f.m.anon ? "" : author(f.m, false))) : null;
   const inBox = open ? boxes.find((b) => b.box.key === open) : null;
 
   return (
@@ -66,9 +67,10 @@ export default function Boxes() {
 }
 
 function FileRow({ f, boxes }: { f: FileItem; boxes: Box[] }) {
-  const { lang, num, t } = useLang();
+  const { lang, num } = useLang();
   const tx = useBi();
-  const { me, userById, setFileBox } = useStore();
+  const { setFileBox } = useStore();
+  const author = useAuthor();
   const navigate = useNavigate();
   const bn = lang === "bn";
   const [move, setMove] = useState(false);
@@ -80,11 +82,11 @@ function FileRow({ f, boxes }: { f: FileItem; boxes: Box[] }) {
       <span className="file-main">
         <b>{media.name}</b>
         <span className="file-tags"><i>{tx(f.box.label)}</i>{f.tags.map((x) => <i key={x.en}>{tx(x)}</i>)}</span>
-        <small>{[...new Set([f.chat.name, f.m.authorId === me?.id ? t("you") : userById(f.m.authorId)?.name])].filter(Boolean).join(" · ")} · {dayLabel(f.m.at, lang)} · {num(fileSize(media.size))}</small>
+        <small>{[...new Set([f.chat.name, author(f.m)])].filter(Boolean).join(" · ")} · {dayLabel(f.m.at, lang)} · {num(fileSize(media.size))}</small>
         <span className="file-actions">
           {url ? <a className="btn btn-ghost" href={url} download={media.name}>{bn ? "খোলো" : "Open"}</a>
             : <span className="hint">{url === null ? (bn ? "এই ফোনে নেই" : "Not on this phone") : bn ? "আনছে…" : "Getting it…"}</span>}
-          <button className="btn btn-ghost" onClick={() => navigate(`/chats/${f.chat.id}`, { state: { jump: f.m.id } })}>{bn ? "চ্যাটে দেখো" : "Show in chat"}</button>
+          <button className="btn btn-ghost" onClick={() => navigate(`${f.chat.anonOnly ? "/anon" : "/chats"}/${f.chat.id}`, { state: { jump: f.m.id } })}>{bn ? "চ্যাটে দেখো" : "Show in chat"}</button>
           <button className="linkish" onClick={() => setMove(!move)}>{bn ? "বাক্স বদলাও" : "Move"}</button>
         </span>
         {move && (

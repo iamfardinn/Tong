@@ -62,6 +62,7 @@ export const messages: Message[] = [
   { id: "f2", chatId: "dm-nadia", authorId: "nadia", text: "", media: { id: "sample-f2", kind: "file", name: "রসায়ন সৃজনশীল সাজেশন.pdf", size: 268_000 }, at: now - 3 * 24 * 60 * min, status: "sent" },
   { id: "f3", chatId: "c9a-math", authorId: "rafi", text: "এই অঙ্কগুলো বোর্ডে আসছিল", media: { id: "sample-f3", kind: "file", name: "Higher Math 2nd paper board questions.pdf", size: 530_000 }, at: now - 9 * 24 * 60 * min, status: "sent" },
   { id: "f4", chatId: "c9a", authorId: "tanvir", text: "English grammar sheet", media: { id: "sample-f4", kind: "file", name: "English 2nd paper grammar notes.docx", size: 88_000 }, at: now - 14 * 24 * 60 * min, status: "sent" },
+  { id: "f5", chatId: "c9a", authorId: "rafi", anon: true, text: "", media: { id: "sample-f5", kind: "file", name: "Biology suggestion.pdf", size: 120_000 }, at: now - 6 * 24 * 60 * min, status: "sent" },
   { id: "m1", chatId: "c9a", authorId: "nadia", text: "স্টাডি মোড চালু করলাম। বল অধ্যায়টা আজ শেষ করি?", at: now - 14 * min, status: "sent" },
   { id: "m2", chatId: "c9a", authorId: "tanvir", text: "ok ami ashchi. newton er 3rd law ta ekhono confusing", at: now - 12 * min, status: "sent" },
   { id: "m12", chatId: "c9a", authorId: "rafi", anon: true, text: "একটা বোকা প্রশ্ন: ভর আর ওজন কি একই জিনিস?", at: now - 11 * min, status: "sent" },

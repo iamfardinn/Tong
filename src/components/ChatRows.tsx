@@ -42,7 +42,13 @@ export function ChatRows({ query = "", filter = "all", anon = false }: { query?:
     .sort((a, b) => (b.last?.at ?? Infinity) - (a.last?.at ?? Infinity));
   // searching also looks inside messages
   const hits = q.length > 1
-    ? messages.filter((m) => (m.text.toLowerCase().includes(q) || (!!m.media && m.media.kind !== "voice" && matches({ m, chat: myChats.find((c) => c.id === m.chatId)!, ...classify(m.media.name, myChats.find((c) => c.id === m.chatId)?.name) }, q))) && !hidden(m) && myChats.some((c) => c.id === m.chatId && !!c.anonOnly === anon)).slice(-20).reverse()
+    ? messages.filter((m) => {
+        const chat = myChats.find((c) => c.id === m.chatId);
+        if (!chat || !!chat.anonOnly !== anon || m.deleted || hidden(m)) return false;
+        if (m.text.toLowerCase().includes(q)) return true;
+        // files are found by their name, box and tags too ("physics mcq")
+        return !!m.media && m.media.kind !== "voice" && matches({ m, chat, ...classify(m.media.name, chat.name) }, q);
+      }).slice(-20).reverse()
     : [];
   const ai = !anon && filter === "all" && (!q || "ai tutor এআই টিউটর".includes(q));
   const cls = ({ isActive }: { isActive: boolean }) => (isActive ? "chat-row active" : "chat-row");
