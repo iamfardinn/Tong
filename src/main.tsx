@@ -14,6 +14,7 @@ import "@fontsource/hind-siliguri/latin-600.css";
 import "@fontsource/hind-siliguri/latin-700.css";
 import "./styles.css";
 import "./japan.css";
+import "./chat.css";
 
 import { LangProvider } from "./i18n";
 import { StoreProvider } from "./data/store";

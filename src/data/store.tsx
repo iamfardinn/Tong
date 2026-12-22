@@ -2,6 +2,8 @@
 // This stands in for the Supabase backend in the first milestone; screens only
 // use the actions exposed here, so swapping the backend won't change them.
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { clearMedia } from "./media";
+import { demoTutorReply, parseTutorReply } from "./tutorDemo";
 import type { Chat, HelpRequest, Message, Note, SubjectId, TutorTurn, User } from "./types";
 import * as sample from "./sample";
 import { GAPS, addDays, dayKey, starterCards, type Card } from "./practice";
@@ -25,6 +27,8 @@ interface State {
   tasks: Task[];
   exams: Exam[];
   hiddenIds: string[];       // messages this student reported and no longer sees
+  lastRead: Record<string, number>; // chat id → when it was last open
+  muted: string[];                  // chat ids
 }
 
 export interface Day { min: number; cards: number; quiz: number }
@@ -66,14 +70,35 @@ function fresh(): State {
     tasks: [],
     exams: [],
     hiddenIds: [],
+    lastRead: {},
+    muted: [],
   };
 }
+
+/** In the demo a student belongs to every sample group of their own school, and to no other. */
+const joinSchool = (chats: Chat[], me: User) =>
+  chats.map((c) => (c.kind === "group" && c.schoolId === me.schoolId && !c.memberIds.includes(me.id) ? { ...c, memberIds: [...c.memberIds, me.id] } : c));
+
+export const asksAi = (text: string) => /(^|\s)@ai\b/i.test(text);
 
 function initial(): State {
   try {
     const saved = localStorage.getItem(KEY);
     // spread over the defaults, so data saved by an older version still loads
-    if (saved) return { ...fresh(), ...(JSON.parse(saved) as State) };
+    if (saved) {
+      const p = { ...fresh(), ...(JSON.parse(saved) as State) };
+      // older saves have no school on their chats and miss sample chats added since
+      const chats = p.chats.map((c) => ({ ...c, schoolId: c.schoolId ?? "shapla" }));
+      const added = sample.chats.filter((c) => !chats.some((x) => x.id === c.id));
+      const ids = new Set(added.map((c) => c.id));
+      const list = [...chats, ...added];
+      const have = new Set(p.messages.map((m) => m.id));
+      return {
+        ...p,
+        chats: p.me ? joinSchool(list, p.me) : list,
+        messages: [...p.messages, ...sample.messages.filter((m) => ids.has(m.chatId) && !have.has(m.id))],
+      };
+    }
   } catch {
     /* corrupt or blocked storage: start fresh */
   }
@@ -100,9 +125,14 @@ export function useOnline() {
 function useStoreState() {
   const [s, setS] = useState<State>(initial);
   const online = useOnline();
+  const [aiTyping, setAiTyping] = useState<string | null>(null); // chat where the AI is writing
 
   useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify(s));
+    try {
+      localStorage.setItem(KEY, JSON.stringify(s));
+    } catch {
+      /* storage full or blocked: keep working from memory */
+    }
   }, [s]);
 
   // When the connection returns, send everything that was queued.
@@ -139,22 +169,97 @@ function useStoreState() {
     ...s,
     online,
     userById,
+    aiTyping,
+    /** The chats this person may see: their own school only. */
+    myChats: s.chats.filter((c) => {
+      if (!s.me?.schoolId || c.schoolId !== s.me.schoolId) return false;
+      return c.kind === "direct" ? !c.memberIds.includes(s.me.id) : c.memberIds.includes(s.me.id);
+    }),
+    unread: (chatId: string) =>
+      s.messages.filter((m) => m.chatId === chatId && m.authorId !== s.me?.id && !m.deleted && !s.hiddenIds.includes(m.id) && m.at > (s.lastRead[chatId] ?? 0)).length,
     signIn(me: User) {
       setS((p) => ({
         ...p,
         me,
-        // a school-linked student joins their class chats in the demo
-        chats: me.schoolId ? p.chats.map((c) => (c.kind === "group" ? { ...c, memberIds: [...new Set([...c.memberIds, me.id])] } : c)) : [],
+        chats: joinSchool(p.chats, me),
       }));
     },
     signOut() {
       localStorage.removeItem(KEY);
+      void clearMedia();
       setS({ ...initial(), me: null });
     },
-    send(chatId: string, text: string) {
+    send(chatId: string, text: string, extra?: Pick<Message, "replyTo" | "media" | "noteId" | "sticker" | "quizId">) {
       if (!s.me) return;
-      const m: Message = { id: uid(), chatId, authorId: s.me.id, text, at: Date.now(), status: navigator.onLine ? "sent" : "queued" };
+      const m: Message = { ...extra, id: uid(), chatId, authorId: s.me.id, text, at: Date.now(), status: navigator.onLine ? "sent" : "queued" };
       setS((p) => ({ ...p, messages: [...p.messages, m] }));
+      if (!asksAi(text) || !navigator.onLine) return;
+      // the AI only reads messages that call it by name
+      const question = text.replace(/@ai\b/gi, "").trim();
+      setAiTyping(chatId);
+      setTimeout(() => {
+        const reply: Message = { id: uid(), chatId, authorId: "ai", text: parseTutorReply(demoTutorReply(question)).text, at: Date.now(), status: "sent", replyTo: m.id };
+        setAiTyping(null);
+        setS((p) => (p.me ? { ...p, messages: [...p.messages, reply] } : p));
+      }, 1300);
+    },
+    react(id: string, emoji: string) {
+      if (!s.me) return;
+      const me = s.me.id;
+      setS((p) => ({
+        ...p,
+        messages: p.messages.map((m) => {
+          if (m.id !== id) return m;
+          const had = m.reactions?.[emoji]?.includes(me);
+          // one reaction each: a new one replaces the old one
+          const next: Record<string, string[]> = {};
+          for (const [e, who] of Object.entries(m.reactions ?? {})) {
+            const rest = who.filter((w) => w !== me);
+            if (rest.length) next[e] = rest;
+          }
+          if (!had) next[emoji] = [...(next[emoji] ?? []), me];
+          return { ...m, reactions: next };
+        }),
+      }));
+    },
+    /** Only the author can delete; the others see that something was removed. */
+    deleteMessage(id: string) {
+      setS((p) => ({
+        ...p,
+        messages: p.messages.map((m) =>
+          m.id === id && m.authorId === p.me?.id ? { id: m.id, chatId: m.chatId, authorId: m.authorId, at: m.at, status: m.status, text: "", deleted: true } : m),
+      }));
+    },
+    answerQuiz(id: string, option: number) {
+      setS((p) => {
+        const me = p.me?.id, msg = p.messages.find((m) => m.id === id);
+        if (!me || !msg || msg.answers?.[me] !== undefined) return p;
+        return { ...p, days: logDay(p, { quiz: 1 }), messages: p.messages.map((m) => (m.id === id ? { ...m, answers: { ...m.answers, [me]: option } } : m)) };
+      });
+    },
+    markRead(chatId: string) {
+      setS((p) => ({ ...p, lastRead: { ...p.lastRead, [chatId]: Date.now() } }));
+    },
+    toggleMute(chatId: string) {
+      setS((p) => ({ ...p, muted: p.muted.includes(chatId) ? p.muted.filter((x) => x !== chatId) : [...p.muted, chatId] }));
+    },
+    /** Opens the private chat with someone at the same school, creating it if needed. */
+    openDirect(userId: string): string | undefined {
+      const other = sample.users.find((u) => u.id === userId);
+      if (!s.me?.schoolId || !other || other.schoolId !== s.me.schoolId) return;
+      const have = s.chats.find((c) => c.kind === "direct" && c.memberIds.includes(userId));
+      if (have) return have.id;
+      const c: Chat = { id: uid(), name: other.name, kind: "direct", memberIds: [userId], schoolId: s.me.schoolId };
+      setS((p) => ({ ...p, chats: [...p.chats, c] }));
+      return c.id;
+    },
+    createGroup(name: string, userIds: string[]): string | undefined {
+      const me = s.me;
+      if (!me?.schoolId) return;
+      const ok = userIds.filter((id) => sample.users.find((u) => u.id === id)?.schoolId === me.schoolId);
+      const c: Chat = { id: uid(), name, kind: "group", memberIds: [...ok, me.id], schoolId: me.schoolId, pic: "garden" };
+      setS((p) => ({ ...p, chats: [...p.chats, c] }));
+      return c.id;
     },
     startStudy(chatId: string, topic: string, minutes: number) {
       if (!s.me) return;

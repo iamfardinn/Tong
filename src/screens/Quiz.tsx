@@ -100,7 +100,7 @@ export default function Quiz() {
             <ul className="missed">
               {wrong.map((x) => (
                 <li key={x.q.id}><b>{tx(x.q.q)}</b> {tx(x.q.options[0])}
-                  <button className="linkish" onClick={() => navigate("/tutor", { state: { question: tx(x.q.q) } })}>{bn ? "টিউটরকে জিজ্ঞেস করো" : "Ask the tutor"}</button>
+                  <button className="linkish" onClick={() => navigate("/chats/ai", { state: { question: tx(x.q.q) } })}>{bn ? "টিউটরকে জিজ্ঞেস করো" : "Ask the tutor"}</button>
                 </li>
               ))}
             </ul>

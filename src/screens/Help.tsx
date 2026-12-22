@@ -73,7 +73,7 @@ export default function Help() {
                 {h.status === "open" && mine && waitedMin >= AI_OFFER_AFTER_MIN && (
                   <span style={{ position: "relative", display: "grid", gap: 8 }}>
                     <span>{t("aiOffer")}</span>
-                    <button className="btn btn-ghost" style={{ justifySelf: "start" }} onClick={() => navigate("/tutor", { state: { question: h.question } })}>
+                    <button className="btn btn-ghost" style={{ justifySelf: "start" }} onClick={() => navigate("/chats/ai", { state: { question: h.question } })}>
                       {t("aiOfferYes")}
                     </button>
                   </span>

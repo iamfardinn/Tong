@@ -9,9 +9,9 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["icon-192.png", "apple-touch-icon.png"],
       manifest: {
-        name: "PoraShona — study together",
+        name: "PoraShona",
         short_name: "PoraShona",
-        description: "Chat, study together, share notes and get help.",
+        description: "Chat with your class and teachers, study in groups, and ask an AI tutor.",
         lang: "bn",
         start_url: "/",
         display: "standalone",

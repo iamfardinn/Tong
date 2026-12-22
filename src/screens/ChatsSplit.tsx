@@ -6,24 +6,21 @@ import { Empty } from "../components/Empty";
 import Chats from "./Chats";
 
 const ChatView = lazy(() => import("./ChatView"));
+const Tutor = lazy(() => import("./Tutor"));
 
 // Phones: the list or one chat. Laptops: the list beside the open chat.
 export default function ChatsSplit() {
   const { id } = useParams();
   const wide = useMedia(WIDE);
   const { lang } = useLang();
+  const open = id && <Suspense fallback={null}>{id === "ai" ? <Tutor /> : <ChatView key={id} />}</Suspense>;
 
-  if (!wide) return id ? <Suspense fallback={null}><ChatView /></Suspense> : <Chats />;
-
+  if (!wide) return open || <Chats />;
   return (
     <div className="split">
       <div className="split-list"><Chats /></div>
       <div className="split-pane">
-        {id ? (
-          <Suspense fallback={null}><ChatView key={id} /></Suspense>
-        ) : (
-          <Empty mood="happy">{lang === "bn" ? "বাম দিক থেকে একটা চ্যাট বেছে নাও।" : "Pick a chat on the left."}</Empty>
-        )}
+        {open || <Empty mood="happy">{lang === "bn" ? "বাম দিক থেকে একটা চ্যাট বেছে নাও।" : "Pick a chat on the left."}</Empty>}
       </div>
     </div>
   );

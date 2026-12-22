@@ -55,7 +55,7 @@ export default function SignIn() {
             {lang === "bn" ? "EN" : "বাং"}
           </button>
         </div>
-        <h1 className="display">{lang === "bn" ? "একসাথে পড়ি" : "Study together"}</h1>
+        <h1 className="display">{lang === "bn" ? "চ্যাটেই পড়া" : "Chat. Study."}</h1>
         <p>{t("tagline")}</p>
         <ul className="hero-features">
           <li>{t("welcome1Title")}</li>

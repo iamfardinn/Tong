@@ -33,25 +33,36 @@ export const users: User[] = [
   { id: "tanvir", name: "Tanvir", role: "student", schoolId: "shapla", className: "Class 9" },
   { id: "mitu", name: "Mitu", role: "student", schoolId: "kadam", className: "Class 10" },
   { id: "rahman", name: "Mr. Rahman", role: "teacher", schoolId: "shapla" },
+  { id: "arif", name: "Arif", role: "student", schoolId: "kadam", className: "Class 10" },
+  { id: "ai", name: "AI tutor", role: "student", schoolId: null }, // answers in groups when someone writes @AI
 ];
 
 export const chats: Chat[] = [
   {
     id: "c9a",
-    name: "Class 9A — Science",
+    name: "Class 9A Science",
     kind: "group",
     memberIds: ["rafi", "nadia", "tanvir", "rahman"],
+    schoolId: "shapla",
+    pic: "fuji",
     study: { topic: "পদার্থবিজ্ঞান, অধ্যায় ৩: বল", endsAt: now + 32 * min, startedBy: "nadia" },
   },
-  { id: "dm-nadia", name: "Nadia", kind: "direct", memberIds: ["nadia"] },
-  { id: "c9a-math", name: "Math doubt corner", kind: "group", memberIds: ["rafi", "tanvir", "nadia"] },
+  { id: "dm-nadia", name: "Nadia", kind: "direct", memberIds: ["nadia"], schoolId: "shapla" },
+  { id: "dm-rahman", name: "Mr. Rahman", kind: "direct", memberIds: ["rahman"], schoolId: "shapla" },
+  { id: "c9a-math", name: "Math doubt corner", kind: "group", memberIds: ["rafi", "tanvir", "nadia"], schoolId: "shapla", pic: "torii" },
+  { id: "k10b", name: "Class 10B", kind: "group", memberIds: ["mitu", "arif"], schoolId: "kadam", pic: "garden" },
 ];
 
 export const messages: Message[] = [
   { id: "m1", chatId: "c9a", authorId: "nadia", text: "স্টাডি মোড চালু করলাম। বল অধ্যায়টা আজ শেষ করি?", at: now - 14 * min, status: "sent" },
   { id: "m2", chatId: "c9a", authorId: "tanvir", text: "ok ami ashchi. newton er 3rd law ta ekhono confusing", at: now - 12 * min, status: "sent" },
   { id: "m3", chatId: "c9a", authorId: "rahman", text: "নৌকা থেকে লাফ দেওয়ার কথা ভাবো। তুমি নৌকাকে পেছনে ঠেলো, নৌকা তোমাকে সামনে। দুটো বল আলাদা বস্তুর উপর।", at: now - 9 * min, status: "sent" },
-  { id: "m4", chatId: "c9a", authorId: "tanvir", text: "ohh ekhon bujhlam 🙌", at: now - 8 * min, status: "sent" },
+  { id: "m4", chatId: "c9a", authorId: "tanvir", text: "ohh ekhon bujhlam 🙌", at: now - 8 * min, status: "sent", replyTo: "m3", reactions: { "👍": ["nadia", "rahman"] } },
+  { id: "m7", chatId: "c9a", authorId: "tanvir", text: "", sticker: "boy:cheer", at: now - 8 * min + 5000, status: "sent" },
+  { id: "m8", chatId: "c9a", authorId: "rahman", text: "", noteId: "n1", at: now - 6 * min, status: "sent" },
+  { id: "m9", chatId: "c9a", authorId: "rahman", text: "", quizId: "p4", at: now - 4 * min, status: "sent", answers: { nadia: 0, rafi: 1 } },
+  { id: "m10", chatId: "dm-rahman", authorId: "rahman", text: "কাল ক্লাসে জ্যামিতি বক্স নিয়ে এসো।", at: now - 26 * 60 * min, status: "sent" },
+  { id: "m11", chatId: "k10b", authorId: "mitu", text: "mole concept er note ta library te dilam, dekho", at: now - 35 * min, status: "sent" },
   { id: "m5", chatId: "dm-nadia", authorId: "nadia", text: "কালকের রসায়নের নোটটা লাইব্রেরিতে দিয়েছি, দেখো।", at: now - 55 * min, status: "sent" },
   { id: "m6", chatId: "c9a-math", authorId: "rafi", text: "x² − 5x + 6 = 0 কেউ বুঝিয়ে দিবে?", at: now - 130 * min, status: "sent" },
 ];

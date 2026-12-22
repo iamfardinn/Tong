@@ -1,12 +1,11 @@
 import { lazy, Suspense } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useStore } from "./data/store";
 import { Nav } from "./components/Nav";
 import SignIn from "./screens/SignIn";
-import Home from "./screens/Home";
+import ChatsSplit from "./screens/ChatsSplit";
 
-// Screens other than the first two load on demand, to keep the first download small.
-const ChatsSplit = lazy(() => import("./screens/ChatsSplit"));
+// Everything past sign-in and the chat list loads on demand, to keep the first download small.
 const Notes = lazy(() => import("./screens/Notes"));
 const NoteView = lazy(() => import("./screens/NoteView"));
 const Help = lazy(() => import("./screens/Help"));
@@ -15,12 +14,13 @@ const Focus = lazy(() => import("./screens/Focus"));
 const Cards = lazy(() => import("./screens/Cards"));
 const Quiz = lazy(() => import("./screens/Quiz"));
 const Planner = lazy(() => import("./screens/Planner"));
-const Tutor = lazy(() => import("./screens/Tutor"));
 const ClassView = lazy(() => import("./screens/ClassView"));
 const Welcome = lazy(() => import("./screens/Welcome"));
 
 export default function App() {
   const { me, welcomed } = useStore();
+  const { pathname } = useLocation();
+  const inChat = pathname.startsWith("/chats/");
   if (!me) return <SignIn />;
   if (!welcomed)
     return (
@@ -29,12 +29,12 @@ export default function App() {
       </Suspense>
     );
   return (
-    <div className="app shell">
+    <div className={`app shell${inChat ? " in-chat" : ""}${inChat || pathname === "/" ? " on-chats" : ""}`}>
       <div className="content">
         <Suspense fallback={null}>
           <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/chats" element={<ChatsSplit />} />
+            <Route path="/" element={<ChatsSplit />} />
+            <Route path="/chats" element={<Navigate to="/" replace />} />
             <Route path="/chats/:id" element={<ChatsSplit />} />
             <Route path="/notes" element={<Notes />} />
             <Route path="/notes/:id" element={<NoteView />} />
@@ -44,7 +44,7 @@ export default function App() {
             <Route path="/practice/cards" element={<Cards />} />
             <Route path="/practice/quiz" element={<Quiz />} />
             <Route path="/practice/plan" element={<Planner />} />
-            <Route path="/tutor" element={<Tutor />} />
+            <Route path="/tutor" element={<Navigate to="/chats/ai" replace />} />
             <Route path="/class" element={<ClassView />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

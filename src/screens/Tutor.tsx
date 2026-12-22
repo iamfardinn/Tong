@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { hasKey, useLang } from "../i18n";
 import { useStore } from "../data/store";
 import { demoTutorReply, parseTutorReply, replyLanguage } from "../data/tutorDemo";
-import { TopBar } from "../components/TopBar";
-import { PageHead } from "../components/PageHead";
-import night from "../assets/night.webp";
+import { AiPic } from "../components/Avatar";
+import { Composer } from "../components/Composer";
 import { Mascot, type Mood } from "../components/Mascot";
 
 export default function Tutor() {
@@ -13,8 +12,7 @@ export default function Tutor() {
   const { tutor, tutorSay } = useStore();
   const navigate = useNavigate();
   const location = useLocation() as { state?: { question?: string } };
-  const [text, setText] = useState(location.state?.question ?? "");
-  const end = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
   // The demo reply is instant; hold it back briefly so the tutor is seen thinking.
   const [thinking, setThinking] = useState(false);
   const [poked, setPoked] = useState(0);
@@ -30,17 +28,10 @@ export default function Tutor() {
 
   const mood: Mood = thinking ? "think" : poked ? "cheer" : tutor.length ? "happy" : "think";
 
-  useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollTop = el.scrollHeight;
   }, [tutor.length, thinking]);
-
-  function ask(e: FormEvent) {
-    e.preventDefault();
-    const q = text.trim();
-    if (!q || thinking) return;
-    say(q, demoTutorReply(q));
-    setText("");
-  }
 
   // The student's last question decides the reply language for button presses.
   const lastQuestion = [...tutor].reverse().find((x) => x.role === "student")?.text ?? "";
@@ -51,59 +42,36 @@ export default function Tutor() {
     say(label, demoTutorReply(lastQuestion, code));
   }
 
+  const chips = (list: string[]) => (
+    <div className="tutor-chips">
+      {list.map((c) => <button key={c} onClick={() => pressChip(c)}>{hasKey(`chip_${c}`) ? t(`chip_${c}` as Parameters<typeof t>[0]) : c}</button>)}
+    </div>
+  );
+
   return (
-    <main className="page-pad">
-      <TopBar />
-      <PageHead no="05" kanji="先生" title={t("tutorTitle")} scene={night}>
-        <p>{t("tutorIntro")}</p>
-      </PageHead>
-      <button type="button" className="poke" aria-label={t("pokeMascot")} onClick={() => setPoked((n) => n + 1)}>
-        <Mascot key={poked} mood={mood} size={150} className={poked ? "hop" : undefined} />
-      </button>
-      <p className="demo-note">{t("tutorDemo")}</p>
-
-      <div className="messages" style={{ paddingTop: 6 }}>
+    <main className="chat">
+      <header className="chat-bar">
+        <Link to="/" className="back" aria-label={t("backToChats")}>‹</Link>
+        <span className="chat-who"><AiPic think={thinking} /><span><h1>{t("tutorTitle")}</h1><small>{thinking ? t("tutorThinking") : t("tutorDemo")}</small></span></span>
+      </header>
+      <div className="messages" ref={scroller} tabIndex={0} role="log" aria-label={t("tutorTitle")}>
+        <div className="ai-hello">
+          <button type="button" className="poke" aria-label={t("pokeMascot")} onClick={() => setPoked((n) => n + 1)}>
+            <Mascot key={poked} mood={mood} size={120} className={poked ? "hop" : undefined} />
+          </button>
+          <p>{t("tutorIntro")}</p>
+        </div>
         {tutor.map((turn, i) => {
+          const last = i === tutor.length - 1;
           if (turn.role === "student")
-            return (
-              <div key={i} className="msg mine">
-                <div className="balloon" lang={replyLanguage(turn.text)}>{turn.text}</div>
-              </div>
-            );
-          const { text: body, chips } = parseTutorReply(turn.text);
-          const isLast = i === tutor.length - 1;
-          if (isLast && thinking)
-            return (
-              <div key="thinking" className="msg teacher" role="status">
-                <span className="who"><Mascot face mood="think" size={36} className="avatar-mascot" /><span className="tag tag-rust">{t("tutorTitle")}</span></span>
-                <div className="balloon dots" aria-label={t("tutorThinking")}><i /><i /><i /></div>
-              </div>
-            );
-          return (
-            <div key={i} className="msg teacher">
-              <span className="who"><Mascot face size={36} className="avatar-mascot" /><span className="tag tag-rust">{t("tutorTitle")}</span></span>
-              <div className="balloon" lang={replyLanguage(body)}>
-                {body}
-                {isLast && chips.length > 0 && (
-                  <div className="tutor-chips">
-                    {chips.map((c) => (
-                      <button key={c} onClick={() => pressChip(c)}>
-                        {hasKey(`chip_${c}`) ? t(`chip_${c}` as Parameters<typeof t>[0]) : c}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          );
+            return <div key={i} className="msg mine first"><div className="bub"><span className="body" lang={replyLanguage(turn.text)}>{turn.text}</span></div></div>;
+          if (last && thinking)
+            return <div key="thinking" className="msg first from-ai" role="status"><div className="bub"><span className="dots" aria-label={t("tutorThinking")}><i /><i /><i /></span></div></div>;
+          const r = parseTutorReply(turn.text);
+          return <div key={i} className="msg first from-ai"><div className="bub"><span className="body" lang={replyLanguage(r.text)}>{r.text}</span>{last && r.chips.length > 0 && chips(r.chips)}</div></div>;
         })}
-        <div ref={end} />
       </div>
-
-      <form className="composer" onSubmit={ask}>
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={t("tutorPh")} aria-label={t("tutorPh")} />
-        <button className="btn" type="submit" disabled={!text.trim()}>{t("send")}</button>
-      </form>
+      <Composer key={location.state?.question} initial={location.state?.question} onSend={(q) => say(q, demoTutorReply(q))} busy={thinking} placeholder={t("tutorPh")} />
     </main>
   );
 }

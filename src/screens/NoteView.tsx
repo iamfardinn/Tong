@@ -2,13 +2,17 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useLang } from "../i18n";
 import { useStore, sample } from "../data/store";
 import { Empty } from "../components/Empty";
+import { Sheet } from "../components/Sheet";
+import { ChatPic } from "../components/Avatar";
+import { useState } from "react";
 
 const isBn = (s: string) => /[\u0980-\u09FF]/.test(s);
 
 export default function NoteView() {
   const { id } = useParams();
   const { t, lang, num } = useLang();
-  const { notes, me, userById, helpfulIds, savedIds, toggleHelpful, toggleSaved, verifyNote } = useStore();
+  const { notes, me, userById, helpfulIds, savedIds, toggleHelpful, toggleSaved, verifyNote, myChats, send } = useStore();
+  const [sharing, setSharing] = useState(false);
   const navigate = useNavigate();
   const n = notes.find((x) => x.id === id);
 
@@ -71,7 +75,15 @@ export default function NoteView() {
             {n.verifiedBy ? t("unverifyNote") : t("verifyNote")}
           </button>
         )}
-        <button className="btn btn-block" onClick={() => navigate("/tutor", { state: { question: lang === "bn" ? `"${n.title}" নোটটা বুঝিয়ে দাও` : `Explain the note "${n.title}"` } })}>
+        {myChats.length > 0 && <button className="btn btn-block" onClick={() => setSharing(true)}>{lang === "bn" ? "চ্যাটে পাঠাও" : "Send to a chat"}</button>}
+        {sharing && (
+          <Sheet title={lang === "bn" ? "কোথায় পাঠাবে?" : "Send to"} onClose={() => setSharing(false)}>
+            <ul className="people">
+              {myChats.map((c) => <li key={c.id}><button className="person" onClick={() => { send(c.id, "", { noteId: n.id }); navigate(`/chats/${c.id}`); }}><ChatPic chat={c} /><b>{c.name}</b></button></li>)}
+            </ul>
+          </Sheet>
+        )}
+        <button className="btn btn-ghost btn-block" onClick={() => navigate("/chats/ai", { state: { question: lang === "bn" ? `"${n.title}" নোটটা বুঝিয়ে দাও` : `Explain the note "${n.title}"` } })}>
           {t("askTutorAboutNote")}
         </button>
       </div>

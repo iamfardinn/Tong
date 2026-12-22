@@ -14,18 +14,21 @@ import garden from "../assets/garden.webp";
 
 export default function Practice() {
   const { t, lang, num } = useLang();
-  const { cards, days, goalMin, tasks, exams, focus } = useStore();
+  const { cards, days, goalMin, tasks, exams, focus, help } = useStore();
   const bn = lang === "bn";
   const today = dayKey();
   const due = cards.filter((c) => c.due <= today).length;
   const left = tasks.filter((x) => !x.done).length;
   const upcoming = exams.filter((e) => e.date >= today).length;
 
+  const stuck = help.filter((h) => h.status === "open").length;
+
   const doors = [
     { to: "focus", img: night, kanji: "集中", title: t("focusTitle"), sub: focus ? (bn ? "এখন চলছে" : "Running now") : bn ? "টাইমার দিয়ে মন দিয়ে পড়ো" : "Study with a timer, one block at a time" },
     { to: "cards", img: room, kanji: "暗記", title: t("cardsTitle"), sub: due ? (bn ? `আজ ${num(due)}টি কার্ড দেখার আছে` : `${due} to review today`) : bn ? "আজকের সব কার্ড শেষ" : "All done for today" },
     { to: "quiz", img: torii, kanji: "試験", title: t("quizTitle"), sub: bn ? `ব্যাখ্যাসহ ${num(questions.length)}টি প্রশ্ন` : `${questions.length} questions, each explained` },
     { to: "plan", img: garden, kanji: "計画", title: t("planTitle"), sub: bn ? `${num(left)}টি কাজ, ${num(upcoming)}টি পরীক্ষা` : `${left} to do, ${upcoming} ${upcoming === 1 ? "exam" : "exams"}` },
+    { to: "/help", img: fuji, kanji: "質問", title: t("helpTitle"), sub: bn ? `${num(stuck)}টি প্রশ্নের উত্তর দরকার` : `${stuck} ${stuck === 1 ? "question needs" : "questions need"} an answer` },
   ];
 
   return (
@@ -41,7 +44,7 @@ export default function Practice() {
         </section>
         <div className="doors">
           {doors.map((d) => (
-            <Link key={d.to} to={`/practice/${d.to}`} className="door">
+            <Link key={d.to} to={d.to.startsWith("/") ? d.to : `/practice/${d.to}`} className="door">
               <img src={d.img} alt="" loading="lazy" width="1200" height="750" />
               <Kanji>{d.kanji}</Kanji>
               <span><strong>{d.title}</strong>{d.sub}</span>

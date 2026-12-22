@@ -24,6 +24,24 @@ export interface Message {
   text: string;
   at: number; // epoch ms
   status: "sent" | "queued";
+  replyTo?: string;                      // message being answered
+  reactions?: Record<string, string[]>;  // emoji → user ids
+  deleted?: boolean;
+  media?: Media;
+  noteId?: string;                       // a library note shared in the chat
+  sticker?: string;                      // "girl:cheer"
+  quizId?: string;                       // an MCQ dropped in the chat
+  answers?: Record<string, number>;      // quiz: user id → option index
+}
+
+/** The file itself lives in the media store (data/media.ts); messages only point to it. */
+export interface Media {
+  id: string;
+  kind: "photo" | "voice" | "file";
+  name: string;
+  size: number;
+  secs?: number;  // voice
+  w?: number; h?: number; // photo
 }
 
 export interface StudySession {
@@ -37,6 +55,8 @@ export interface Chat {
   name: string;
   kind: "group" | "direct";
   memberIds: string[];
+  schoolId: string; // chats never cross schools
+  pic?: string;     // group picture: a scene name
   study?: StudySession;
 }
 

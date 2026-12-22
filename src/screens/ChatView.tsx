@@ -1,176 +1,211 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link, useParams } from "react-router-dom";
-import { clockTime, useLang } from "../i18n";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLang } from "../i18n";
 import { useStore } from "../data/store";
-import { useEscape } from "../components/useEscape";
+import { dayKey } from "../data/practice";
 import { useNow } from "../components/useNow";
 import { Empty } from "../components/Empty";
 import { Mascot } from "../components/Mascot";
+import { Sheet } from "../components/Sheet";
+import { AiPic, ChatPic, UserPic } from "../components/Avatar";
+import { Bubble, usePreview } from "../components/Bubble";
+import { Composer } from "../components/Composer";
+import { dayLabel } from "../components/ChatRows";
+import type { Message } from "../data/types";
+
+const EMOJI = ["👍", "❤️", "😂", "😮", "🙏", "💯"];
 
 export default function ChatView() {
   const { id } = useParams();
   const { t, num, lang } = useLang();
-  const { chats, messages, me, userById, send, startStudy, endStudy, online, hiddenIds, reportMessage } = useStore();
-  const chat = chats.find((c) => c.id === id);
-  const list = messages.filter((m) => m.chatId === id && !hiddenIds.includes(m.id));
-  const [asking, setAsking] = useState<string | null>(null); // message whose report button was tapped once
-  const [toast, setToast] = useState(false);
-  useEffect(() => {
-    if (!toast) return;
-    const x = setTimeout(() => setToast(false), 7000);
-    return () => clearTimeout(x);
-  }, [toast]);
-  const [text, setText] = useState("");
-  const [sheet, setSheet] = useState(false);
+  const s = useStore();
+  const { me, userById, send, startStudy, endStudy, online, hiddenIds, reportMessage, aiTyping, markRead, muted, toggleMute, react, deleteMessage, notes } = s;
+  const navigate = useNavigate();
+  const { state } = useLocation() as { state?: { jump?: string } };
+  const preview = usePreview();
+  const bn = lang === "bn";
+  const chat = s.myChats.find((c) => c.id === id);
+  const list = s.messages.filter((m) => m.chatId === id && !hiddenIds.includes(m.id));
+  const [menu, setMenu] = useState<Message | null>(null);
+  const [asking, setAsking] = useState(false); // report was tapped once
+  const [reply, setReply] = useState<Message | null>(null);
+  const [toast, setToast] = useState("");
+  const [study, setStudy] = useState(false);
+  const [info, setInfo] = useState(false);
   const [topic, setTopic] = useState("");
   const [mins, setMins] = useState(45);
   const [burst, setBurst] = useState(false);
-  useEscape(() => setSheet(false), sheet);
   const now = useNow();
-  const end = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  // where unread messages began when the chat was opened
+  const [readUpTo] = useState(() => s.lastRead[id ?? ""] ?? 0);
+  const [openedAt] = useState(Date.now);
+  const fresh = list.filter((m) => m.at > readUpTo && m.at <= openedAt && m.authorId !== me?.id);
+  const firstNew = fresh[0]?.id, newCount = fresh.length;
 
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
-  }, [list.length]);
+    if (!toast) return;
+    const x = setTimeout(() => setToast(""), 6000);
+    return () => clearTimeout(x);
+  }, [toast]);
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [list.length, aiTyping]);
+  useEffect(() => {
+    if (id && chat) markRead(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, list.length, !chat]);
+  useEffect(() => {
+    if (state?.jump) jump(state.jump);
+  }, [state?.jump]);
+
+  function jump(mid: string) {
+    const el = document.getElementById(`m-${mid}`);
+    if (!el) return;
+    el.scrollIntoView({ block: "center" });
+    el.classList.remove("flashed");
+    void el.offsetWidth; // restart the highlight
+    el.classList.add("flashed");
+  }
 
   if (!chat)
     return (
       <main className="page-pad">
-        <Empty action={<Link to="/chats" className="btn btn-ghost">{t("backToChats")}</Link>}>{t("noChat")}</Empty>
+        <Empty action={<Link to="/" className="btn btn-ghost">{t("backToChats")}</Link>}>{t("noChat")}</Empty>
       </main>
     );
 
-  const study = chat.study && chat.study.endsAt > now ? chat.study : undefined;
-  const left = study ? Math.max(0, study.endsAt - now) : 0;
-  const mm = Math.floor(left / 60_000);
-  const ss = Math.floor((left % 60_000) / 1000);
-
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    if (!text.trim() || !chat) return;
-    send(chat.id, text.trim());
-    setText("");
-  }
+  const on = chat.study && chat.study.endsAt > now ? chat.study : undefined;
+  const left = on ? Math.max(0, on.endsAt - now) : 0;
+  const two = (n: number) => num(String(Math.floor(n)).padStart(2, "0"));
+  const members = chat.memberIds.map((x) => userById(x)).filter((u) => !!u);
+  const isTeacher = chat.kind === "direct" && members[0]?.role === "teacher";
+  const shared = list.filter((m) => m.media || m.noteId).reverse();
+  const quiet = muted.includes(chat.id);
+  const close = () => { setMenu(null); setAsking(false); };
+  const say = (text: string, extra?: Parameters<typeof send>[2]) => { send(chat.id, text, { ...extra, replyTo: reply?.id }); setReply(null); };
 
   return (
-    <main>
-      <div className="chat-top">
-      <header className="chat-head">
-        <Link to="/chats" className="back" aria-label={t("backToChats")}>‹</Link>
-        <div>
-          <h1>{chat.name}</h1>
-          {chat.kind === "group" && <small>{num(chat.memberIds.length)} {t("members")}</small>}
-        </div>
-        <span className="spacer" />
-        {!study && chat.kind === "group" && (
-          <button className="btn" style={{ padding: "6px 12px", minHeight: 38, fontSize: 15 }} onClick={() => setSheet(true)}>
-            {t("startStudy")}
-          </button>
-        )}
+    <main className="chat">
+      <header className="chat-bar">
+        <Link to="/" className="back" aria-label={t("backToChats")}>‹</Link>
+        <button className="chat-who" onClick={() => setInfo(true)}>
+          <ChatPic chat={chat} />
+          <span>
+            <h1>{chat.name}</h1>
+            <small>{chat.kind === "group" ? members.map((u) => (u.id === me?.id ? t("you") : u.name)).join(", ") : isTeacher ? t("teacherBadge") : bn ? "সহপাঠী" : "Classmate"}</small>
+          </span>
+        </button>
+        {!on && chat.kind === "group" && <button className="btn study-btn" onClick={() => setStudy(true)}>{bn ? "পড়া শুরু" : "Study"}</button>}
       </header>
 
-      {study && (
+      {on && (
         <div className="study-strip" role="region" aria-label={t("studyOn")}>
-          <span className="clock" aria-label={`${mm} ${t("minutes")} ${t("studyLeft")}`}>
-            {num(String(mm).padStart(2, "0"))}:{num(String(ss).padStart(2, "0"))}
-          </span>
-          <span className="topic">
-            <strong>{t("studyOn")}</strong> · {study.topic}
-            <br />
-            <small style={{ opacity: 0.8 }}>{t("studyMuted")}</small>
-          </span>
-          <Link to="/tutor" className="btn" style={{ minHeight: 36, padding: "4px 12px", fontSize: 14 }}>{t("askAiHere")}</Link>
+          <span className="clock" aria-label={`${num(Math.floor(left / 60_000))} ${t("minutes")} ${t("studyLeft")}`}>{two(left / 60_000)}:{two((left % 60_000) / 1000)}</span>
+          <span className="topic"><strong>{t("studyOn")}</strong><br />{on.topic}</span>
           <button onClick={() => endStudy(chat.id)}>{t("endSession")}</button>
         </div>
       )}
-      </div>
+      {!online && <p className="offline">{t("offlineBanner")}</p>}
 
-      {!online && <p className="offline" style={{ marginTop: 12 }}>{t("offlineBanner")}</p>}
-
-      <div className="messages">
-        {list.map((m) => {
-          const author = userById(m.authorId);
-          const mine = m.authorId === me?.id;
-          const teacher = author?.role === "teacher";
-          const isBn = /[\u0980-\u09FF]/.test(m.text);
+      <div className="messages" ref={scroller} tabIndex={0} role="log" aria-label={chat.name}>
+        {list.length === 0 && <p className="day">{bn ? "প্রথম মেসেজটা পাঠাও" : "Say hello"} 👋</p>}
+        {list.map((m, i) => {
+          const prev = list[i - 1];
+          const newDay = !prev || dayKey(new Date(prev.at)) !== dayKey(new Date(m.at));
+          const first = newDay || prev.authorId !== m.authorId || m.at - prev.at > 10 * 60_000 || m.id === firstNew;
           return (
-            <div key={m.id} className={`msg${mine ? " mine" : ""}${teacher ? " teacher" : ""}`}>
-              {!mine && (
-                <span className="who">
-                  {author?.name}
-                  {teacher && <span className="tag tag-rust">{t("teacherBadge")}</span>}
-                </span>
-              )}
-              <div className="balloon" lang={isBn ? "bn" : undefined}>{m.text}</div>
-              <span className={`meta${m.status === "queued" ? " queued" : ""}`}>
-                {m.status === "queued"
-                  ? t("queued")
-                  : clockTime(m.at, lang)}
-                {!mine && (
-                  <button className="report" onBlur={() => setAsking(null)} onClick={() => {
-                    if (asking !== m.id) return setAsking(m.id);
-                    reportMessage(m.id);
-                    setAsking(null);
-                    setToast(true);
-                  }}>
-                    {t(asking === m.id ? "reportAsk" : "report")}
-                  </button>
-                )}
-              </span>
-            </div>
+            <Fragment key={m.id}>
+              {newDay && <p className="day">{dayLabel(m.at, lang)}</p>}
+              {m.id === firstNew && <p className="day unread-line">{bn ? `${num(newCount)}টি নতুন মেসেজ` : `${newCount} new ${newCount === 1 ? "message" : "messages"}`}</p>}
+              <Bubble m={m} first={first} group={chat.kind === "group"} onMenu={() => setMenu(m)} onQuote={jump} />
+            </Fragment>
           );
         })}
-        <div ref={end} />
+        {aiTyping === chat.id && (
+          <div className="msg first from-ai" role="status"><div className="bub"><span className="who">{t("tutorTitle")}</span><span className="dots" aria-label={t("tutorThinking")}><i /><i /><i /></span></div></div>
+        )}
       </div>
 
-      <form className="composer" onSubmit={submit}>
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={t("typeMessage")} aria-label={t("typeMessage")} />
-        <button className="btn" type="submit" disabled={!text.trim()}>{t("send")}</button>
-      </form>
-
-      {toast && <div className="toast toast-long" role="status">{t("reportDone")}</div>}
-      {burst && (
-        <div className="burst" aria-hidden="true">
-          <span>{lang === "bn" ? "শুরু!" : "GO!"}</span>
-          <Mascot mood="cheer" size={240} className="burst-mascot" />
+      {reply && (
+        <div className="replying">
+          <span><b>{reply.authorId === me?.id ? t("you") : reply.authorId === "ai" ? t("tutorTitle") : userById(reply.authorId)?.name}</b><span>{preview(reply)}</span></span>
+          <button onClick={() => setReply(null)} aria-label={t("cancel")}>×</button>
         </div>
       )}
+      <Composer onSend={(x) => say(x)} onExtra={(x) => say("", x)} aiHint placeholder={chat.kind === "group" ? (bn ? "মেসেজ, বা @AI প্রশ্ন" : "Message, or ask @AI") : t("typeMessage")} />
 
-      {sheet && (
-        <div className="sheet-backdrop" onClick={() => setSheet(false)}>
-          <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="study-title" onClick={(e) => e.stopPropagation()}>
-            <h2 className="section-title" id="study-title">{t("startStudy")}</h2>
-            <form
-              className="form"
-              onSubmit={(e) => {
-                e.preventDefault();
-                startStudy(chat.id, topic.trim() || chat.name, mins);
-                setSheet(false);
-                // one orchestrated moment: a manga "start!" burst, skipped for reduced motion
-                if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-                  setBurst(true);
-                  setTimeout(() => setBurst(false), 1300);
-                }
-              }}
-            >
-              <label>
-                {t("studyTopic")}
-                <input className="field" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder={t("studyTopicPh")} autoFocus />
-              </label>
-              <div className="seg" role="group" aria-label={t("minutes")}>
-                {[25, 45, 60, 90].map((m) => (
-                  <button type="button" key={m} aria-pressed={mins === m} onClick={() => setMins(m)}>
-                    {num(m)} {t("minutes")}
-                  </button>
-                ))}
-              </div>
-              <div style={{ display: "flex", gap: 8 }}>
-                <button className="btn" type="submit" style={{ flex: 1 }}>{t("start")}</button>
-                <button className="btn btn-ghost" type="button" onClick={() => setSheet(false)}>{t("cancel")}</button>
-              </div>
-            </form>
+      {toast && <div className="toast toast-long" role="status">{toast}</div>}
+      {burst && (
+        <div className="burst" aria-hidden="true"><span>{bn ? "শুরু!" : "GO!"}</span><Mascot mood="cheer" size={240} className="burst-mascot" /></div>
+      )}
+
+      {menu && (
+        <Sheet title={preview(menu).slice(0, 60)} onClose={close}>
+          <div className="emoji" role="group" aria-label={bn ? "রিঅ্যাকশন" : "React"}>
+            {EMOJI.map((e) => <button key={e} aria-pressed={!!me && !!menu.reactions?.[e]?.includes(me.id)} onClick={() => { react(menu.id, e); close(); }}>{e}</button>)}
           </div>
-        </div>
+          <div className="actions">
+            <button onClick={() => { setReply(menu); close(); }}>{bn ? "উত্তর দাও" : "Reply"}</button>
+            {menu.text && menu.authorId !== "ai" && <button onClick={() => navigate("/chats/ai", { state: { question: menu.text } })}>{bn ? "AI টিউটরকে জিজ্ঞেস করো" : "Ask the AI tutor about this"}</button>}
+            {menu.text && <button onClick={() => { navigator.clipboard?.writeText(menu.text).then(() => setToast(bn ? "কপি হয়েছে।" : "Copied."), () => setToast(bn ? "কপি করা যায়নি।" : "Couldn't copy.")); close(); }}>{bn ? "কপি করো" : "Copy text"}</button>}
+            {menu.authorId === me?.id
+              ? <button className="danger" onClick={() => { deleteMessage(menu.id); close(); }}>{bn ? "মুছে ফেলো" : "Delete"}</button>
+              : <button className="danger report" onClick={() => { if (!asking) return setAsking(true); reportMessage(menu.id); close(); setToast(t("reportDone")); }}>{t(asking ? "reportAsk" : "report")}</button>}
+          </div>
+        </Sheet>
+      )}
+
+      {info && (
+        <Sheet title={chat.name} onClose={() => setInfo(false)}>
+          <div className="actions">
+            <button aria-pressed={quiet} onClick={() => toggleMute(chat.id)}>{quiet ? (bn ? "🔔 নোটিফিকেশন চালু করো" : "🔔 Unmute") : bn ? "🔕 নোটিফিকেশন বন্ধ করো" : "🔕 Mute"}</button>
+          </div>
+          <h3 className="rows-title">{bn ? "শেয়ার করা জিনিস" : "Shared here"}</h3>
+          {shared.length ? (
+            <ul className="pick-list">
+              {shared.map((m) => (
+                <li key={m.id}><button onClick={() => { if (m.noteId && notes.some((n) => n.id === m.noteId)) navigate(`/notes/${m.noteId}`); else { setInfo(false); jump(m.id); } }}><b>{preview(m)}</b><small>{m.authorId === me?.id ? t("you") : userById(m.authorId)?.name} · {dayLabel(m.at, lang)}</small></button></li>
+              ))}
+            </ul>
+          ) : <p className="rows-none">{bn ? "ছবি, ফাইল আর নোট পাঠালে এখানে জমা থাকবে।" : "Photos, files and notes sent here are collected in this list."}</p>}
+          <h3 className="rows-title">{chat.kind === "group" ? `${num(members.length)} ${t("members")}` : bn ? "যার সাথে চ্যাট" : "In this chat"}</h3>
+          <ul className="people">
+            {members.map((u) => <li key={u.id} className="person"><UserPic user={u} /><span><b>{u.id === me?.id ? t("you") : u.name}</b><small>{u.role === "teacher" ? t("teacherBadge") : bn ? "শিক্ষার্থী" : "Student"}</small></span></li>)}
+            {chat.kind === "group" && <li className="person"><AiPic /><span><b>{t("tutorTitle")}</b><small>{bn ? "শুধু @AI লেখা মেসেজ পড়ে" : "Only reads messages that say @AI"}</small></span></li>}
+          </ul>
+        </Sheet>
+      )}
+
+      {study && (
+        <Sheet title={t("startStudy")} onClose={() => setStudy(false)}>
+          <form
+            className="form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              startStudy(chat.id, topic.trim() || chat.name, mins);
+              setStudy(false);
+              // one orchestrated moment: a manga "start!" burst, skipped for reduced motion
+              if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                setBurst(true);
+                setTimeout(() => setBurst(false), 1300);
+              }
+            }}
+          >
+            <label>
+              {t("studyTopic")}
+              <input className="field" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder={t("studyTopicPh")} autoFocus />
+            </label>
+            <div className="seg" role="group" aria-label={t("minutes")}>
+              {[25, 45, 60, 90].map((m) => <button type="button" key={m} aria-pressed={mins === m} onClick={() => setMins(m)}>{num(m)} {t("minutes")}</button>)}
+            </div>
+            <div style={{ display: "flex", gap: 8 }}>
+              <button className="btn" type="submit" style={{ flex: 1 }}>{t("start")}</button>
+              <button className="btn btn-ghost" type="button" onClick={() => setStudy(false)}>{t("cancel")}</button>
+            </div>
+          </form>
+        </Sheet>
       )}
     </main>
   );

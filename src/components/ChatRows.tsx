@@ -1,6 +1,9 @@
 import { NavLink } from "react-router-dom";
-import { useLang } from "../i18n";
+import { clockTime, useLang } from "../i18n";
 import { useStore } from "../data/store";
+import { dayKey, addDays } from "../data/practice";
+import { AiPic, ChatPic } from "./Avatar";
+import { usePreview } from "./Bubble";
 
 export function timeAgo(at: number, lang: "bn" | "en", num: (n: number | string) => string) {
   const m = Math.max(1, Math.round((Date.now() - at) / 60_000));
@@ -11,44 +14,94 @@ export function timeAgo(at: number, lang: "bn" | "en", num: (n: number | string)
   return lang === "bn" ? `${num(d)} দিন আগে` : `${d} d ago`;
 }
 
-export function ChatRows({ limit }: { limit?: number }) {
-  const { t, lang, num } = useLang();
-  const { chats, messages, me, userById } = useStore();
+/** "Today", "Yesterday" or the date. */
+export function dayLabel(at: number, lang: "bn" | "en") {
+  const k = dayKey(new Date(at)), today = dayKey();
+  if (k === today) return lang === "bn" ? "আজ" : "Today";
+  if (k === addDays(today, -1)) return lang === "bn" ? "গতকাল" : "Yesterday";
+  return new Date(at).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short" });
+}
 
-  const rows = chats
-    .filter((c) => me && (c.kind === "direct" || c.memberIds.includes(me.id)))
-    .map((c) => {
-      const last = messages.filter((m) => m.chatId === c.id).at(-1);
-      return { c, last };
-    })
-    .sort((a, b) => (b.last?.at ?? 0) - (a.last?.at ?? 0))
-    .slice(0, limit);
+export type Filter = "all" | "unread" | "groups";
+
+export function ChatRows({ query = "", filter = "all" }: { query?: string; filter?: Filter }) {
+  const { t, lang, num } = useLang();
+  const { myChats, messages, me, userById, unread, muted, hiddenIds, tutor, aiTyping } = useStore();
+  const preview = usePreview();
+  const bn = lang === "bn";
+  const q = query.trim().toLowerCase();
+
+  const rows = myChats
+    .map((c) => ({ c, last: messages.filter((m) => m.chatId === c.id && !hiddenIds.includes(m.id)).at(-1), n: unread(c.id) }))
+    .filter(({ c, n }) => (filter === "unread" ? n > 0 : filter === "groups" ? c.kind === "group" : true))
+    .filter(({ c }) => !q || c.name.toLowerCase().includes(q))
+    .sort((a, b) => (b.last?.at ?? Infinity) - (a.last?.at ?? Infinity));
+  // searching also looks inside messages
+  const hits = q.length > 1
+    ? messages.filter((m) => m.text.toLowerCase().includes(q) && !hiddenIds.includes(m.id) && myChats.some((c) => c.id === m.chatId)).slice(-20).reverse()
+    : [];
+  const ai = filter === "all" && (!q || "ai tutor এআই টিউটর".includes(q));
+  const cls = ({ isActive }: { isActive: boolean }) => (isActive ? "chat-row active" : "chat-row");
 
   return (
-    <ul className="list">
-      {rows.map(({ c, last }) => {
-        const studying = c.study && c.study.endsAt > Date.now();
-        const author = last ? (last.authorId === me?.id ? t("you") : userById(last.authorId)?.name) : "";
-        return (
-          <li key={c.id}>
-            <NavLink to={`/chats/${c.id}`} className={({ isActive }) => (isActive ? "row active" : "row")}>
-              <span className="avatar" aria-hidden="true">{c.name.slice(0, 1)}</span>
+    <>
+      <ul className="chat-rows">
+        {ai && (
+          <li>
+            <NavLink to="/chats/ai" className={cls}>
+              <AiPic />
               <span className="main">
-                <span className="title" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                  {c.name}
-                  {studying && <span className="tag tag-rust">{t("panelStudy")}</span>}
-                </span>
-                {last && (
-                  <span className="sub" style={{ display: "block" }}>
-                    {author}: {last.text}
-                  </span>
-                )}
+                <span className="line"><b>{t("tutorTitle")}</b><small>{bn ? "সবসময় আছে" : "Always here"}</small></span>
+                <span className="line"><span className="sub">{tutor.at(-1)?.text.replace(/\[\[.*?\]\]/g, "").trim() || (bn ? "যেকোনো প্রশ্ন করো, ধাপে ধাপে বুঝিয়ে দেব" : "Ask me anything. I'll explain step by step")}</span></span>
               </span>
-              {last && <small style={{ color: "var(--ink-soft)", flex: "none" }}>{timeAgo(last.at, lang, num)}</small>}
             </NavLink>
           </li>
-        );
-      })}
-    </ul>
+        )}
+        {rows.map(({ c, last, n }) => {
+          const studying = c.study && c.study.endsAt > Date.now();
+          const author = !last ? "" : last.authorId === me?.id ? `${t("you")}: ` : c.kind === "group" ? `${last.authorId === "ai" ? "AI" : userById(last.authorId)?.name}: ` : "";
+          const quiet = muted.includes(c.id);
+          return (
+            <li key={c.id}>
+              <NavLink to={`/chats/${c.id}`} className={cls}>
+                <span className={studying ? "pic-wrap live" : "pic-wrap"}><ChatPic chat={c} /></span>
+                <span className="main">
+                  <span className="line"><b>{c.name}</b>{last && <small className={n && !quiet ? "new" : undefined}>{dayKey(new Date(last.at)) === dayKey() ? clockTime(last.at, lang) : dayLabel(last.at, lang)}</small>}</span>
+                  <span className="line">
+                    <span className="sub">
+                      {aiTyping === c.id ? <em>{t("tutorThinking")}</em>
+                        : studying ? <><em>{t("panelStudy")}</em> · {c.study!.topic}</>
+                        : last ? author + preview(last) : bn ? "প্রথম মেসেজটা পাঠাও" : "Say hello"}
+                    </span>
+                    {quiet && <span aria-label={bn ? "নোটিফিকেশন বন্ধ" : "Muted"}>🔕</span>}
+                    {n > 0 && <span className={quiet ? "badge quiet" : "badge"} aria-label={bn ? `${num(n)}টি নতুন মেসেজ` : `${n} unread`}>{num(n)}</span>}
+                  </span>
+                </span>
+              </NavLink>
+            </li>
+          );
+        })}
+      </ul>
+      {hits.length > 0 && (
+        <>
+          <h2 className="rows-title">{bn ? "মেসেজ" : "Messages"}</h2>
+          <ul className="chat-rows">
+            {hits.map((m) => (
+              <li key={m.id}>
+                <NavLink to={`/chats/${m.chatId}`} state={{ jump: m.id }} className="chat-row">
+                  <span className="main">
+                    <span className="line"><b>{myChats.find((c) => c.id === m.chatId)?.name}</b><small>{dayLabel(m.at, lang)}</small></span>
+                    <span className="line"><span className="sub">{m.authorId === me?.id ? t("you") : userById(m.authorId)?.name}: {m.text}</span></span>
+                  </span>
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {!ai && rows.length === 0 && hits.length === 0 && (
+        <p className="rows-none">{q ? (bn ? "কিছু পাওয়া যায়নি।" : "Nothing found.") : filter === "unread" ? (bn ? "সব পড়া হয়ে গেছে।" : "You're all caught up.") : bn ? "এখনো কোনো গ্রুপ নেই।" : "No groups yet."}</p>
+      )}
+    </>
   );
 }

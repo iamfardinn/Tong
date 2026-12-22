@@ -5,7 +5,7 @@ export type Lang = "bn" | "en";
 // Every piece of interface text lives here, in both languages.
 const dict = {
   appName: { bn: "পড়াশোনা", en: "PoraShona" },
-  tagline: { bn: "একসাথে পড়ি, একে অপরকে শেখাই।", en: "Study together. Teach each other." },
+  tagline: { bn: "ক্লাস, শিক্ষক আর AI টিউটর, সব এক চ্যাটে।", en: "Your class, your teachers and an AI tutor, all in one chat." },
 
   // sign-in
   signInTitle: { bn: "ক্লাসে যোগ দাও", en: "Join your class" },
@@ -46,7 +46,7 @@ const dict = {
   chatsSub: { bn: "ক্লাস আর শিক্ষকের সাথে কথা বলো।", en: "Talk with your class and your teacher." },
   notesSub: { bn: "নিজের নোট দাও, অন্যের নোট নাও।", en: "Share what you wrote. Borrow what you missed." },
   helpSub: { bn: "আটকে গেলে জিজ্ঞেস করো, পারলে উত্তর দাও।", en: "Ask when you're stuck. Answer when you can." },
-  navPractice: { bn: "অনুশীলন", en: "Practice" },
+  navPractice: { bn: "পড়া", en: "Study" },
   practiceSub: { bn: "প্রতিদিন একটু করে। গাছটা ফুলে ভরে উঠবে।", en: "A little every day, and your tree blooms." },
   focusTitle: { bn: "মনোযোগ", en: "Focus" },
   cardsTitle: { bn: "ফ্ল্যাশকার্ড", en: "Flashcards" },
@@ -178,11 +178,11 @@ const dict = {
 
   // welcome
   welcome1Title: { bn: "ক্লাসের সাথে চ্যাট", en: "Chat with your class" },
-  welcome1: { bn: "ক্লাসের গ্রুপে প্রশ্ন করো, নোট পাঠাও। শিক্ষকও এখানে আছেন।", en: "Ask questions and share notes in your class group. Your teacher is here too." },
+  welcome1: { bn: "মেসেজ, ছবি, ভয়েস আর নোট পাঠাও। শিক্ষকও এখানে আছেন।", en: "Send messages, photos, voice and notes. Your teachers are here too." },
   welcome2Title: { bn: "একসাথে পড়ো", en: "Study together" },
   welcome2: { bn: "স্টাডি মোড চালু করলে টাইমার চলে, অন্য চ্যাট চুপ থাকে।", en: "Start Study Mode: a timer runs and other chats go quiet." },
-  welcome3Title: { bn: "আটকে গেলে জিজ্ঞেস করো", en: "Stuck? Ask" },
-  welcome3: { bn: "সহপাঠী, শিক্ষক বা AI টিউটর। কেউ না কেউ বুঝিয়ে দেবে।", en: "A classmate, a teacher or the AI tutor. Someone will explain." },
+  welcome3Title: { bn: "আটকে গেলে @AI", en: "Stuck? Ask @AI" },
+  welcome3: { bn: "AI টিউটরকে মেসেজ দাও, বা গ্রুপে @AI লিখে প্রশ্ন করো।", en: "Message the AI tutor, or write @AI in any group and everyone sees the answer." },
   next: { bn: "পরের", en: "Next" },
   letsGo: { bn: "শুরু করি", en: "Let's start" },
   skip: { bn: "বাদ দাও", en: "Skip" },
