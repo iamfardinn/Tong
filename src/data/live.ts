@@ -112,13 +112,13 @@ export async function load(me: string): Promise<Snapshot> {
   const users = (people.data as Profile[]).map(toUser);
   const name = (id: string) => users.find((u) => u.id === id)?.name ?? "?";
   const mineSet = new Set((mine.data as string[] | null) ?? []);
-  const list: Chat[] = (chats.data as { id: string; name: string; kind: Chat["kind"]; anon_only: boolean; group_type?: GroupType | null; created_by?: string | null }[])
+  const list: Chat[] = (chats.data as { id: string; name: string; kind: Chat["kind"]; anon_only: boolean; open?: boolean; group_type?: GroupType | null; created_by?: string | null }[])
     .map((c) => {
       const ids = (members.data as { chat_id: string; user_id: string }[]).filter((x) => x.chat_id === c.id).map((x) => x.user_id);
       if (!ids.includes(me)) return null;
       // the app keeps a private chat's members as "the other person" only
       if (c.kind === "direct") { const other = ids.find((x) => x !== me) ?? me; return { id: c.id, name: name(other), kind: c.kind, memberIds: [other], schoolId: LIVE }; }
-      return { id: c.id, name: c.name, kind: c.kind, memberIds: ids, schoolId: LIVE, ...(c.anon_only ? { anonOnly: true } : {}), ...(c.group_type ? { groupType: c.group_type } : {}), ...(c.created_by ? { createdBy: c.created_by } : {}) };
+      return { id: c.id, name: c.name, kind: c.kind, memberIds: ids, schoolId: LIVE, ...(c.anon_only ? { anonOnly: true } : {}), ...(c.group_type ? { groupType: c.group_type } : {}), ...(c.created_by ? { createdBy: c.created_by } : {}), ...(c.open ? { open: true } : {}) };
     })
     .filter((c): c is Chat => !!c);
   const messages = (rows.data as Row[]).map((r) => toMessage(r, me, mineSet, reacts.data as Reaction[]));

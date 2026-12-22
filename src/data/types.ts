@@ -74,6 +74,7 @@ export interface Chat {
   anonOnly?: boolean; // a room in the Anonymous tab: open to all, every message anonymous
   groupType?: GroupType;
   createdBy?: string;
+  open?: boolean;     // a public room everyone is in (the lounge)
 }
 
 /** What a group is for. Teachers make coaching, class and teachers-only groups. */

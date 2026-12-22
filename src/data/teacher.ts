@@ -29,7 +29,8 @@ export function ranks(exam: ClassExam, studentIds: string[]): Record<string, num
 
 /** A teacher's batches: groups they are in (not anonymous rooms, not open lounges). */
 export const batchesOf = (me: User | null, chats: Chat[]) =>
-  me?.role === "teacher" ? chats.filter((c) => c.kind === "group" && !c.anonOnly && c.memberIds.includes(me.id)) : [];
+  // never the public lounge or anonymous rooms: marks, fees and notices are for a teacher's own students
+  me?.role === "teacher" ? chats.filter((c) => c.kind === "group" && !c.anonOnly && !c.open && c.memberIds.includes(me.id)) : [];
 
 /** Students in a batch, by name. */
 export const studentsIn = (chat: Chat | undefined, userById: (id: string) => User | undefined) =>

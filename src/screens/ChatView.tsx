@@ -183,7 +183,7 @@ export default function ChatView() {
             </ul>
           ) : <p className="rows-none">{bn ? "ছবি, ফাইল আর নোট পাঠালে এখানে জমা থাকবে।" : "Photos, files and notes sent here are collected in this list."}</p>}
           <h3 className="rows-title">{chat.kind === "group" ? `${num(members.length)} ${t("members")}` : bn ? "যার সাথে চ্যাট" : "In this chat"}</h3>
-          {chat.kind === "group" && !chat.anonOnly && (chat.createdBy === me?.id || me?.role === "teacher") && (
+          {chat.kind === "group" && !chat.anonOnly && !chat.open && (chat.createdBy === me?.id || me?.role === "teacher") && (
             adding ? (
               <div className="form add-people">
                 <p className="hint" style={{ margin: 0 }}>{bn ? "কাকে যোগ করবে?" : "Who should join?"}</p>
