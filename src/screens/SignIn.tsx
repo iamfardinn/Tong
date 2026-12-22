@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useLang, toAsciiDigits } from "../i18n";
 import { IS_LIVE, useStore } from "../data/store";
 import { Ronin } from "../components/Ink";
+import { Brand } from "../components/Brand";
 
 // Demo sign-in: a name and any 11-digit 01… number, then any 6-digit code.
 // For now everyone joins the demo Class 9 at Shapla High School; class codes
@@ -29,7 +30,7 @@ export default function SignIn() {
     // live sign-up has no SMS step yet, so it doesn't ask for a number
     if (!IS_LIVE && !/^01\d{9}$/.test(toAsciiDigits(phone).replace(/\D/g, ""))) return setError(t("errPhone"));
     if (!born) return setError(lang === "bn" ? "জন্মের সাল বেছে নাও।" : "Choose the year you were born.");
-    if (THIS_YEAR - Number(born) < MIN_AGE) return setError(lang === "bn" ? `PoraShona ${MIN_AGE} বছর বা তার বেশি বয়সীদের জন্য।` : `PoraShona is for people aged ${MIN_AGE} and over.`);
+    if (THIS_YEAR - Number(born) < MIN_AGE) return setError(lang === "bn" ? `ঠেক ${MIN_AGE} বছর বা তার বেশি বয়সীদের জন্য।` : `Thek is for people aged ${MIN_AGE} and over.`);
     setError(null);
     if (!IS_LIVE) return setStep("otp");
     setBusy(true);
@@ -52,12 +53,12 @@ export default function SignIn() {
     <main className="app signin">
       <section className="signin-hero">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
-          <span className="brand">Pora<i>Shona</i></span>
+          <Brand />
           <button className="lang-toggle" style={{ borderColor: "currentColor" }} onClick={() => setLang(lang === "bn" ? "en" : "bn")}>
             {lang === "bn" ? "EN" : "বাং"}
           </button>
         </div>
-        <h1 className="display">{lang === "bn" ? "চ্যাটেই পড়া" : "Chat. Study."}</h1>
+        <h1 className="display">{lang === "bn" ? "সবাই, এক ঠেকে" : "Your crew. One thek."}</h1>
         <p>{t("tagline")}</p>
         <ul className="hero-features">
           <li>{t("welcome1Title")}</li>

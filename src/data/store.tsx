@@ -186,7 +186,7 @@ function useStoreState() {
         await L.send(m.chatId, m.text, m);
         setS((p) => ({ ...p, messages: p.messages.filter((x) => x.id !== m.id) }));
       } catch (e) {
-        console.warn("PoraShona: message not sent yet, will retry", e); // stays queued
+        console.warn("Thek: message not sent yet, will retry", e); // stays queued
       } finally {
         sending.current.delete(m.id);
       }
@@ -483,6 +483,12 @@ function useStoreState() {
       if (s.me?.role !== "teacher") return;
       const me = s.me;
       setS((p) => ({ ...p, notes: p.notes.map((n) => (n.id === id ? { ...n, verifiedBy: n.verifiedBy ? undefined : me.id } : n)) }));
+    },
+    /** Change my name, status, bio and the rest of my profile. */
+    updateProfile(patch: Partial<Pick<User, "name" | "avatar" | "status" | "bio" | "interests" | "city" | "batch">>) {
+      if (!s.me) return;
+      setS((p) => (p.me ? { ...p, me: { ...p.me, ...patch } } : p));
+      if (IS_LIVE) void live().then((L) => L.updateProfile(patch)).catch(() => {});
     },
     /** Pick a profile theme: re-skins the app here and shows on my profile card. */
     setTheme(theme: string) {

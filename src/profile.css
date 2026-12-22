@@ -69,3 +69,33 @@
 :root:not([data-theme="ink"]) .pic-ai.thinking::after { animation: dot 1s infinite; }
 /* Study Mode "GO!": no figure */
 :root:not([data-theme="ink"]) .burst .ronin { display: none; }
+
+/* the name: ঠেক in bold Bangla, "thek" small beside it */
+.brand { display: inline-flex; align-items: baseline; gap: 6px; font-family: inherit; line-height: 1; text-decoration: none; color: var(--ink); }
+.brand b { font: 700 30px/1 "Atma", sans-serif; letter-spacing: 0; }
+.brand i { font: 400 15px/1 "Bangers", var(--display); letter-spacing: .08em; color: var(--rust-text); font-style: normal; text-transform: uppercase; }
+.brand-link { text-decoration: none; display: inline-flex; }
+.rail-top i { font-family: "Atma", sans-serif !important; font-weight: 700; }
+
+/* personal details on the card */
+.pc-avatar.emoji { font-size: 50px; font-family: inherit; }
+.pc-status { position: absolute; top: 10px; left: 112px; max-width: calc(100% - 128px); padding: 4px 12px; border-radius: 99px; background: var(--paper-hi); color: var(--ink); font-size: 14px; font-weight: 600; box-shadow: var(--lift); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc-bio { margin: 4px 0 0; font-size: 15px; line-height: 1.45; max-width: 46ch; }
+.pc-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; padding: 0; }
+.pc-tags li { padding: 3px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--paper); font-size: 13px; }
+[data-theme="scrapbook"] .pc-status { top: auto; bottom: 14px; left: auto; right: 16px; transform: rotate(-2deg); background: #fbf5d0; border-radius: 2px; }
+.pic.emoji, .me-btn:not(:empty) { font-family: inherit; }
+.pic.emoji { font-size: 26px; background: var(--paper-lo); }
+
+/* the editor */
+.personal .form { padding-bottom: 8px; }
+.pick-row { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.pick-row legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
+.emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+.emoji-grid button { aspect-ratio: 1; border-radius: 12px; border: 1px solid var(--line); background: var(--paper-hi); font-size: 22px; color: var(--ink); font-weight: 700; }
+.emoji-grid button[aria-pressed="true"] { border: 2px solid var(--rust); background: color-mix(in srgb, var(--rust) 14%, var(--paper-hi)); }
+.personal .chips-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; }
+.personal .chips-row button { padding: 6px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--paper-hi); color: var(--ink); font-size: 14px; }
+.personal .chips-row button[aria-pressed="true"] { background: var(--ink); color: var(--paper-hi); border-color: var(--ink); }
+.two-up { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (min-width: 960px) { .personal { max-width: 760px; } }

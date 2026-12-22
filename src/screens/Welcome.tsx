@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useLang, type TKey } from "../i18n";
 import { useStore } from "../data/store";
 import { Ronin, Sensei } from "../components/Ink";
+import { Brand } from "../components/Brand";
 import { Kanji } from "../components/PageHead";
 
 // First-time welcome: three ink posters, one idea each. Shown once after sign-in.
@@ -23,7 +24,7 @@ export default function Welcome() {
   return (
     <main className="app welcome">
       <div className="welcome-top">
-        <span className="brand">Pora<i>Shona</i></span>
+        <Brand />
         <button className="linkish" onClick={finishWelcome}>{t("skip")}</button>
       </div>
 

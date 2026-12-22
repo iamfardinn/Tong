@@ -12,6 +12,6 @@ export function ChatPic({ chat }: { chat: Chat }) {
 }
 export function UserPic({ user }: { user?: User }) {
   if (user?.id === "ai") return <AiPic />;
-  return <span className={`pic hue-${hue(user?.id ?? "?")}`} aria-hidden="true">{user?.name.replace(/^Mr\. |^Ms\. /, "").slice(0, 1)}</span>;
+  return <span className={`pic hue-${hue(user?.id ?? "?")}${user?.avatar ? " emoji" : ""}`} aria-hidden="true">{user?.avatar || user?.name.replace(/^Mr\. |^Ms\. /, "").slice(0, 1)}</span>;
 }
 export const AiPic = ({ think }: { think?: boolean }) => <span className={think ? "pic pic-ai thinking" : "pic pic-ai"} aria-hidden="true"><img src={sensei} alt="" width="52" height="52" /></span>;

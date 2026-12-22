@@ -1,4 +1,4 @@
-# PoraShona web app
+# ঠেক (Thek) web app
 
 A messenger for school and college students in Bangladesh, with group study and an AI tutor built into the chat. It is an installable web app (PWA) in Bangla and English. It currently runs on **sample data in the browser**: there are no real accounts, no syncing between devices and no real AI yet.
 

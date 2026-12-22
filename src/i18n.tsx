@@ -4,8 +4,8 @@ export type Lang = "bn" | "en";
 
 // Every piece of interface text lives here, in both languages.
 const dict = {
-  appName: { bn: "পড়াশোনা", en: "PoraShona" },
-  tagline: { bn: "ক্লাস, শিক্ষক আর AI টিউটর, সব এক চ্যাটে।", en: "Your class, your teachers and an AI tutor, all in one chat." },
+  appName: { bn: "ঠেক", en: "Thek" },
+  tagline: { bn: "বন্ধু, ক্লাস, বেনামি আড্ডা আর AI টিউটর, সব এক ঠেকে।", en: "Friends, class, anonymous rooms and an AI tutor, all in one thek." },
 
   // sign-in
   signInTitle: { bn: "শুরু করো", en: "Get started" },
@@ -63,7 +63,7 @@ const dict = {
   gotIt: { bn: "বুঝেছি, সমাধান হয়েছে", en: "Got it, mark solved" },
   report: { bn: "রিপোর্ট", en: "Report" },
   reportAsk: { bn: "রিপোর্ট করে লুকাবে?", en: "Report and hide?" },
-  reportDone: { bn: "মেসেজটা লুকানো হয়েছে। আসল অ্যাপে রিপোর্ট PoraShona-র মডারেটরদের কাছে যাবে; ডেমোতে এটা এই ফোনেই থাকে।", en: "Message hidden. In the real app reports go to PoraShona's moderators; in this demo they stay on this device." },
+  reportDone: { bn: "মেসেজটা লুকানো হয়েছে। আসল অ্যাপে রিপোর্ট ঠেক-এর মডারেটরদের কাছে যাবে; ডেমোতে এটা এই ফোনেই থাকে।", en: "Message hidden. In the real app reports go to Thek's moderators; in this demo they stay on this device." },
   signOutSure: { bn: "সাইন আউট করলে এই ফোনের কার্ড, পরিকল্পনা আর হিসাব মুছে যাবে। আবার চাপো।", en: "This erases your cards, planner and streak on this device. Tap again to sign out." },
   tutorThinking: { bn: "ভাবছি…", en: "Thinking…" },
   pokeMascot: { bn: "হাই বলো", en: "Say hi" },

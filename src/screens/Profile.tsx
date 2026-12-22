@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { AVATARS, BATCHES, CITIES, INTERESTS, MAX_INTERESTS, STATUSES } from "../data/profile";
 import { useBi, useLang } from "../i18n";
 import { sample, useStore } from "../data/store";
 import { THEMES, loadTheme, themeOf } from "../themes";
@@ -23,6 +25,7 @@ export default function Profile() {
       </header>
       <ProfileCard user={me} school={school} />
       <p className="hint profile-hint">{bn ? "যে থিম বাছবে, পুরো অ্যাপ সেই রূপে সাজবে। তোমার প্রোফাইল খুললে বন্ধুরাও এটা দেখবে।" : "Your theme dresses the whole app for you. Friends see it when they open your profile."}</p>
+      <Personalise />
       <h2 className="section-title">{bn ? "থিম বাছো" : "Pick a theme"}</h2>
       <ul className="theme-grid">
         {THEMES.map((t) => (
@@ -37,5 +40,72 @@ export default function Profile() {
         ))}
       </ul>
     </main>
+  );
+}
+
+/** Name, picture, status, bio, interests, city and batch. Saved together. */
+function Personalise() {
+  const { lang } = useLang();
+  const tx = useBi();
+  const { me, updateProfile } = useStore();
+  const bn = lang === "bn";
+  const [d, setD] = useState({ name: me?.name ?? "", avatar: me?.avatar ?? "", status: me?.status ?? "", bio: me?.bio ?? "", interests: me?.interests ?? [], city: me?.city ?? "", batch: me?.batch ?? "" });
+  const [saved, setSaved] = useState(false);
+  const set = (patch: Partial<typeof d>) => { setD({ ...d, ...patch }); setSaved(false); };
+  const toggle = (id: string) => set({ interests: d.interests.includes(id) ? d.interests.filter((x) => x !== id) : d.interests.length < MAX_INTERESTS ? [...d.interests, id] : d.interests });
+  const save = () => { if (!d.name.trim()) return; updateProfile({ ...d, name: d.name.trim(), bio: d.bio.trim(), status: d.status.trim() }); setSaved(true); };
+
+  return (
+    <section className="personal">
+      <h2 className="section-title">{bn ? "নিজের মতো করে সাজাও" : "Make it yours"}</h2>
+      <div className="form">
+        <label>{bn ? "নাম" : "Name"}<input className="field" maxLength={40} value={d.name} onChange={(e) => set({ name: e.target.value })} /></label>
+
+        <fieldset className="pick-row">
+          <legend>{bn ? "প্রোফাইল ছবি" : "Profile picture"}</legend>
+          <div className="emoji-grid" role="group">
+            <button type="button" aria-pressed={!d.avatar} onClick={() => set({ avatar: "" })} aria-label={bn ? "নামের প্রথম অক্ষর" : "First letter"}>{d.name.trim().slice(0, 1) || "?"}</button>
+            {AVATARS.map((a) => <button type="button" key={a} aria-pressed={d.avatar === a} onClick={() => set({ avatar: a })}>{a}</button>)}
+          </div>
+        </fieldset>
+
+        <fieldset className="pick-row">
+          <legend>{bn ? "এখন কী করছ?" : "What are you up to?"}</legend>
+          <div className="chips-row">
+            {STATUSES.map((st) => { const v = tx(st); return <button type="button" key={st.en} aria-pressed={d.status === v} onClick={() => set({ status: d.status === v ? "" : v })}>{v}</button>; })}
+          </div>
+          <input className="field" maxLength={40} value={d.status} onChange={(e) => set({ status: e.target.value })} placeholder={bn ? "নিজে লেখো, যেমন: ফুচকা খাচ্ছি 😋" : "Or write your own, e.g. eating fuchka 😋"} aria-label={bn ? "স্ট্যাটাস" : "Status"} />
+        </fieldset>
+
+        <label>{bn ? "নিজের সম্পর্কে" : "About you"}
+          <textarea className="field" rows={2} maxLength={120} value={d.bio} onChange={(e) => set({ bio: e.target.value })} placeholder={bn ? "দুই লাইনে নিজের কথা" : "A line or two about you"} />
+          <small className="hint">{d.bio.length}/120</small>
+        </label>
+
+        <fieldset className="pick-row">
+          <legend>{bn ? `যা ভালো লাগে (${MAX_INTERESTS}টা পর্যন্ত)` : `Things you love (up to ${MAX_INTERESTS})`}</legend>
+          <div className="chips-row">
+            {INTERESTS.map((i) => <button type="button" key={i.id} aria-pressed={d.interests.includes(i.id)} onClick={() => toggle(i.id)}>{tx(i.label)}</button>)}
+          </div>
+        </fieldset>
+
+        <div className="two-up">
+          <label>{bn ? "বিভাগ" : "Division"}
+            <select className="field" value={d.city} onChange={(e) => set({ city: e.target.value })}>
+              <option value="">{bn ? "বলব না" : "Rather not say"}</option>
+              {CITIES.map((c) => <option key={c.id} value={c.id}>{tx(c.label)}</option>)}
+            </select>
+          </label>
+          <label>{bn ? "ব্যাচ" : "Batch"}
+            <select className="field" value={d.batch} onChange={(e) => set({ batch: e.target.value })}>
+              <option value="">{bn ? "বলব না" : "Rather not say"}</option>
+              {BATCHES.map((b) => <option key={b.en} value={tx(b)}>{tx(b)}</option>)}
+            </select>
+          </label>
+        </div>
+
+        <button className="btn btn-block" type="button" disabled={!d.name.trim()} onClick={save}>{saved ? (bn ? "✓ সেভ হয়েছে" : "✓ Saved") : bn ? "সেভ করো" : "Save"}</button>
+      </div>
+    </section>
   );
 }

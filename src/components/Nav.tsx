@@ -31,7 +31,7 @@ export function Nav() {
   const shown = me?.role === "teacher" ? [...items, { to: "/class", icon: "class", label: "navClass" as TKey }] : items;
   return (
     <nav className="nav" aria-label="Main">
-      <span className="rail-top" aria-hidden="true"><i lang="ja">学</i>PoraShona</span>
+      <span className="rail-top" aria-hidden="true"><i lang="bn">ঠ</i>ঠেক</span>
       <ul>
         {shown.map((i) => (
           <li key={i.to}>

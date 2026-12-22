@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { classLabel, useLang } from "../i18n";
 import { useStore, sample } from "../data/store";
 import { useEscape } from "./useEscape";
+import { Brand } from "./Brand";
 
 export function TopBar() {
   const { t, lang, setLang } = useLang();
@@ -14,9 +15,7 @@ export function TopBar() {
 
   return (
     <header className="topbar">
-      <Link to="/" className="brand">Pora<i>Shona</i></Link>
-      <span className="brand-rule" aria-hidden="true" />
-      <span className="brand-sub">{school ? school.name[lang] : me?.name}</span>
+      <Link to="/" className="brand-link" aria-label="ঠেক"><Brand /></Link>
       <span className="spacer" />
       {/* themes are easy to miss in the menu, so they get their own button */}
       <Link to="/profile" className="theme-btn" aria-label={lang === "bn" ? "থিম ও প্রোফাইল" : "Themes & profile"} title={lang === "bn" ? "থিম ও প্রোফাইল" : "Themes & profile"}>
@@ -27,7 +26,7 @@ export function TopBar() {
         {lang === "bn" ? "EN" : "বাং"}
       </button>
       <button className="me-btn" onClick={() => { setSure(false); setMenu(true); }} aria-label={me?.name} aria-haspopup="dialog">
-        {me?.name.slice(0, 1)}
+        {me?.avatar || me?.name.slice(0, 1)}
       </button>
 
       {menu && (

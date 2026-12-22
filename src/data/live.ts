@@ -20,9 +20,15 @@ type Row = {
   answers: Record<string, number>; deleted: boolean; created_at: string;
 };
 type Reaction = { message_id: string; user_id: string; emoji: string };
-type Profile = { id: string; name: string; role: Role; birth_year: number; theme?: string | null };
+type Profile = { id: string; name: string; role: Role; birth_year: number; theme?: string | null; avatar?: string; status?: string; bio?: string; interests?: string[]; city?: string; batch?: string };
 
-const toUser = (p: Profile): User => ({ id: p.id, name: p.name, role: p.role, schoolId: LIVE, birthYear: p.birth_year, ...(p.theme ? { theme: p.theme } : {}) });
+const toUser = (p: Profile): User => {
+  const u: User = { id: p.id, name: p.name, role: p.role, schoolId: LIVE, birthYear: p.birth_year };
+  // only what's filled in, so a profile without update 5 still loads
+  for (const k of ["theme", "avatar", "status", "bio", "city", "batch"] as const) if (p[k]) u[k] = p[k]!;
+  if (p.interests?.length) u.interests = p.interests;
+  return u;
+};
 
 /** One message as the app shows it. Someone else's anonymous message gets a
  *  stand-in sender ("anon:" + tag) that can be blocked but names nobody. */
@@ -142,6 +148,12 @@ export async function setTheme(theme: string) {
   const { data } = await db.auth.getSession();
   const me = data.session?.user.id;
   if (me) await db.from("profiles").update({ theme }).eq("id", me);
+}
+/** Save my profile details (needs database update 5). */
+export async function updateProfile(patch: Partial<Pick<User, "name" | "avatar" | "status" | "bio" | "interests" | "city" | "batch">>) {
+  const { data } = await db.auth.getSession();
+  const me = data.session?.user.id;
+  if (me) await db.from("profiles").update(patch).eq("id", me);
 }
 export async function report(messageId: string) {
   // a second report of the same message is fine to ignore

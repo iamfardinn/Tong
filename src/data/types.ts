@@ -11,7 +11,14 @@ export interface User {
   schoolId: string | null; // null = independent student (no partner school)
   className?: string;
   birthYear?: number;
-  theme?: string; // profile theme id (themes.ts); "ink" when unset
+  theme?: string; // profile theme id (themes.ts)
+  // profile personalisation, all optional
+  avatar?: string;      // an emoji shown instead of the initial
+  status?: string;      // "📚 পড়ছি"
+  bio?: string;
+  interests?: string[]; // ids from data/profile.ts
+  city?: string;        // division id
+  batch?: string;       // "HSC 2026"
 }
 
 export interface School {
