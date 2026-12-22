@@ -19,7 +19,7 @@ Needs Node.js 20.19+ or 22.12+.
 
 **Backend:** copy `.env.example` to `.env` and fill it in; then `npm run dev` uses Supabase (real accounts and chats between devices). Set it up once with [`supabase/README.md`](supabase/README.md). `npm run demo` runs on sample data instead.
 
-**Demo sign-in (`npm run demo`):** any name, any 11-digit number starting `01`, a birth year that makes you 17 or older, and any 6 digits. Choose "I'm a teacher" to see the teacher view. Class codes are switched off for now, so everyone joins the demo Class 9.
+**Demo log-in (`npm run demo`):** student `student@tong.test` / `tong1234` on the main page; teacher `teacher@tong.test` / `tong1234` on `/teacher`. You can also sign up new student accounts.
 
 ## What's in it
 

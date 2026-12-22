@@ -24,12 +24,15 @@ can pick up without the earlier conversation.
 ## Backend (Supabase)
 - SQL in `supabase/`, run by hand in the Supabase SQL Editor, in order:
   `schema.sql` → `002_anonymous_rooms.sql` → `003_profile_themes.sql` →
-  `004_scrapbook_default.sql` → `005_personal_profiles.sql`.
-  1–3 are confirmed run. **4 and 5 may not be** — check before relying on them
-  (e.g. `select theme, bio from profiles limit 1` should work after 5).
-- Sign-up = Supabase **anonymous sign-in** (guest account per browser) + a profile with name,
-  birth year (**17+, enforced by the database too**) and student/teacher. Phone SMS codes need a
-  paid provider: not done.
+  `004_scrapbook_default.sql` → `005_personal_profiles.sql` → `006_logins_and_teachers.sql`.
+  1–5 are confirmed run. Check 6 before relying on it.
+- Accounts = **email + password** (`src/data/auth.ts`, `live.ts`). Two portals: students sign up or
+  log in on the main page; **teachers log in at `/teacher`**, which turns away non-teachers.
+  New profiles are always students (**17+, enforced by the database too**). Only the owner makes
+  teachers: add the user in Supabase (Authentication → Users → Add user, auto-confirm), then run
+  `select private.make_teacher('email', 'Name');` in the SQL Editor (update 6).
+  "Confirm email" should stay **off** until a real email service (SMTP) is set up, or students
+  can't finish signing up. Phone SMS codes need a paid provider: not done.
 - Row-level security on everything. Anonymous messages are stored **without a sender**; who sent
   them is in `private.anon_authors`, which no app user can read. Members only see an `anon_tag`
   (same per sender per chat) so blocking works without revealing anyone.
@@ -41,8 +44,9 @@ can pick up without the earlier conversation.
   AI tutor answers. No push notifications.
 
 ## Product decisions already made (don't undo without asking)
-- Sign-in: name, phone (demo only), birth year, student/teacher. **No class codes** for now;
-  everyone joins one demo class in sample mode.
+- Log-in: email + password, separate student and teacher portals (see Backend). **No class codes**
+  for now; everyone joins one demo class in sample mode. Demo accounts: student@tong.test and
+  teacher@tong.test, password tong1234 (sample mode only).
 - **Anonymous**: a mask switch in group chats, plus a separate **Anonymous tab** of open rooms where
   every message is anonymous. Fully anonymous — **teachers cannot see who sent it**.
   Report + block for every message; blocking an anonymous sender never reveals them.

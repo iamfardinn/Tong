@@ -1,53 +1,55 @@
 import { useState, type FormEvent } from "react";
-import { useLang, toAsciiDigits } from "../i18n";
+import { useLang } from "../i18n";
+import { DEMO_ACCOUNTS, authMessage, logIn, signUpStudent } from "../data/auth";
 import { IS_LIVE, useStore } from "../data/store";
 import { Ronin } from "../components/Ink";
 import { Brand } from "../components/Brand";
 
-// Demo sign-in: a name and any 11-digit 01… number, then any 6-digit code.
-// For now everyone joins the demo Class 9 at Shapla High School; class codes
-// come back later. The real version sends the SMS code through Supabase.
-/** Who can join. Checked again on the server once accounts are real. */
+// Two portals. Students (the main page) log in or make an account with email and
+// password. Teachers (/teacher) only log in: their accounts are made by the owner,
+// and this page turns away anyone else.
+/** Who can join. Checked again by the database. */
 const MIN_AGE = 17;
 const THIS_YEAR = new Date().getFullYear();
 
-export default function SignIn() {
+export default function SignIn({ portal = "student" }: { portal?: "student" | "teacher" }) {
   const { t, lang, setLang, num } = useLang();
   const { signIn } = useStore();
-  const [role, setRole] = useState<"student" | "teacher">("student");
-  const [step, setStep] = useState<"details" | "otp">("details");
+  const bn = lang === "bn";
+  const teacher = portal === "teacher";
+  const [mode, setMode] = useState<"login" | "signup">("login");
   const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
   const [born, setBorn] = useState("");
-  const [otp, setOtp] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const signup = !teacher && mode === "signup";
 
-
-  function next(e: FormEvent) {
+  function submit(e: FormEvent) {
     e.preventDefault();
-    if (!name.trim()) return setError(t("errName"));
-    // live sign-up has no SMS step yet, so it doesn't ask for a number
-    if (!IS_LIVE && !/^01\d{9}$/.test(toAsciiDigits(phone).replace(/\D/g, ""))) return setError(t("errPhone"));
-    if (!born) return setError(lang === "bn" ? "জন্মের সাল বেছে নাও।" : "Choose the year you were born.");
-    if (THIS_YEAR - Number(born) < MIN_AGE) return setError(lang === "bn" ? `টং ${MIN_AGE} বছর বা তার বেশি বয়সীদের জন্য।` : `Tong is for people aged ${MIN_AGE} and over.`);
+    setNote(null);
+    if (signup) {
+      if (!name.trim()) return setError(t("errName"));
+      if (!born) return setError(bn ? "জন্মের সাল বেছে নাও।" : "Choose the year you were born.");
+      if (THIS_YEAR - Number(born) < MIN_AGE) return setError(bn ? `টং ${MIN_AGE} বছর বা তার বেশি বয়সীদের জন্য।` : `Tong is for people aged ${MIN_AGE} and over.`);
+    }
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError(bn ? "সঠিক ইমেইল দাও।" : "Enter a valid email.");
+    if (!password) return setError(bn ? "পাসওয়ার্ড দাও।" : "Enter your password.");
     setError(null);
-    if (!IS_LIVE) return setStep("otp");
     setBusy(true);
-    void import("../data/live")
-      .then((L) => L.signUp(name.trim(), Number(born), role))
-      .then(signIn, () => {
-        setBusy(false);
-        setError(lang === "bn" ? "অ্যাকাউন্ট খোলা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করো।" : "Couldn't create your account. Check your internet and try again.");
-      });
+    const go = signup ? signUpStudent({ name: name.trim(), birthYear: Number(born), email, password }) : logIn(email, password, portal);
+    go.then(signIn, (code) => {
+      setBusy(false);
+      if (code === "confirm-email") { setMode("login"); setNote(authMessage(code, bn)); return; }
+      setError(authMessage(code, bn));
+    });
   }
 
-  function verify(e: FormEvent) {
-    e.preventDefault();
-    if (!/^\d{6}$/.test(otp)) return setError(t("errOtp"));
-    const teacher = role === "teacher";
-    signIn({ id: teacher ? "rahman" : "me", name: name.trim(), role, schoolId: "shapla", className: "Class 9", birthYear: Number(born) });
-  }
+  const tab = (m: "login" | "signup", label: string) => (
+    <button type="button" role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setError(null); setNote(null); }}>{label}</button>
+  );
 
   return (
     <main className="app signin">
@@ -58,7 +60,7 @@ export default function SignIn() {
             {lang === "bn" ? "EN" : "বাং"}
           </button>
         </div>
-        <h1 className="display">{lang === "bn" ? "চলো, টং-এ।" : "Meet at the tong."}</h1>
+        <h1 className="display">{teacher ? (bn ? "শিক্ষকদের টং" : "Teachers' tong") : bn ? "চলো, টং-এ।" : "Meet at the tong."}</h1>
         <p>{t("tagline")}</p>
         <ul className="hero-features">
           <li>{t("welcome1Title")}</li>
@@ -69,50 +71,40 @@ export default function SignIn() {
       </section>
 
       <div className="signin-side">
-      <h2 className="section-title">{t("signInTitle")}</h2>
+      {teacher && <p className="portal-badge">{bn ? "শিক্ষক পোর্টাল" : "Teacher portal"}</p>}
+      <h2 className="section-title">{teacher ? (bn ? "শিক্ষক লগইন" : "Teacher log in") : signup ? (bn ? "নতুন অ্যাকাউন্ট" : "Create your account") : bn ? "লগইন করো" : "Log in"}</h2>
+      {!teacher && <div className="auth-tabs" role="tablist">{tab("login", bn ? "লগইন" : "Log in")}{tab("signup", bn ? "নতুন অ্যাকাউন্ট" : "Sign up")}</div>}
 
-      {step === "details" ? (
-        <form className="form" onSubmit={next} noValidate>
-          <label>
-            {t("yourName")}
-            <input className="field" value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" />
-          </label>
-          {!IS_LIVE && <label>
-            {t("phone")}
-            <input className="field" value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" />
-          </label>}
-          <label>
-            {lang === "bn" ? "জন্মের সাল" : "Year you were born"}
-            <select className="field" value={born} onChange={(e) => setBorn(e.target.value)}>
-              <option value="">{lang === "bn" ? "বেছে নাও" : "Choose"}</option>
-              {Array.from({ length: 70 }, (_, i) => THIS_YEAR - 10 - i).map((y) => <option key={y} value={y}>{num(y)}</option>)}
-            </select>
-          </label>
-          <div className="seg" role="group" aria-label={t("iAm")}>
-            <button type="button" aria-pressed={role === "student"} onClick={() => setRole("student")}>{t("iAmStudent")}</button>
-            <button type="button" aria-pressed={role === "teacher"} onClick={() => setRole("teacher")}>{t("iAmTeacher")}</button>
-          </div>
-          {error && <p className="error" role="alert">{error}</p>}
-          <button className="btn btn-block" type="submit" disabled={busy}>{IS_LIVE ? (busy ? (lang === "bn" ? "খুলছে…" : "Joining…") : lang === "bn" ? "যোগ দাও" : "Join") : t("sendCode")}</button>
-        </form>
-      ) : (
-        <form className="form" onSubmit={verify} noValidate>
-          <label>
-            {t("otp")}
-            <span className="hint">{t("otpDemo")}</span>
-            <input
-              className="field"
-              value={otp}
-              onChange={(e) => setOtp(toAsciiDigits(e.target.value).replace(/\D/g, "").slice(0, 6))}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              style={{ letterSpacing: ".3em", fontSize: 22 }}
-            />
-          </label>
-          {error && <p className="error" role="alert">{error}</p>}
-          <button className="btn btn-block" type="submit">{t("verify")}</button>
-        </form>
-      )}
+      <form className="form" onSubmit={submit} noValidate>
+        {signup && (
+          <>
+            <label>{t("yourName")}<input className="field" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></label>
+            <label>
+              {bn ? "জন্মের সাল" : "Year you were born"}
+              <select className="field" value={born} onChange={(e) => setBorn(e.target.value)}>
+                <option value="">{bn ? "বেছে নাও" : "Choose"}</option>
+                {Array.from({ length: 70 }, (_, i) => THIS_YEAR - 10 - i).map((y) => <option key={y} value={y}>{num(y)}</option>)}
+              </select>
+            </label>
+          </>
+        )}
+        <label>{bn ? "ইমেইল" : "Email"}<input className="field" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" placeholder="you@example.com" /></label>
+        <label>{bn ? "পাসওয়ার্ড" : "Password"}<input className="field" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={signup ? "new-password" : "current-password"} placeholder={signup ? (bn ? "কমপক্ষে ৮ অক্ষর" : "At least 8 characters") : ""} /></label>
+        {error && <p className="error" role="alert">{error}</p>}
+        {note && <p className="note" role="status">{note}</p>}
+        <button className="btn btn-block" type="submit" disabled={busy}>
+          {busy ? (bn ? "একটু দাঁড়াও…" : "Just a moment…") : signup ? (bn ? "অ্যাকাউন্ট খোলো" : "Create account") : bn ? "লগইন" : "Log in"}
+        </button>
+        {!IS_LIVE && (
+          <p className="hint demo-accounts">
+            {bn ? "ডেমো অ্যাকাউন্ট" : "Demo account"}: <b>{(teacher ? DEMO_ACCOUNTS.teacher : DEMO_ACCOUNTS.student).email}</b> / <b>{(teacher ? DEMO_ACCOUNTS.teacher : DEMO_ACCOUNTS.student).password}</b>
+          </p>
+        )}
+        {teacher && <p className="hint">{bn ? "শিক্ষকের অ্যাকাউন্ট টং-এর অ্যাডমিন বানিয়ে দেন। অ্যাকাউন্ট না থাকলে অ্যাডমিনকে জানাও।" : "Teacher accounts are made by Tong's admin. Ask them if you don't have one."}</p>}
+        <a className="linkish portal-switch" href={teacher ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}teacher`}>
+          {teacher ? (bn ? "← শিক্ষার্থী? এখানে লগইন করো" : "← Student? Log in here") : bn ? "শিক্ষক? শিক্ষক পোর্টালে যাও →" : "Teacher? Go to the teacher portal →"}
+        </a>
+      </form>
       </div>
     </main>
   );

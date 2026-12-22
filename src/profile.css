@@ -99,3 +99,13 @@
 .personal .chips-row button[aria-pressed="true"] { background: var(--ink); color: var(--paper-hi); border-color: var(--ink); }
 .two-up { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 @media (min-width: 960px) { .personal { max-width: 760px; } }
+
+/* sign-in: log in / sign up tabs and the teacher portal badge */
+.auth-tabs { display: flex; gap: 6px; padding: 4px; margin: 0 16px 4px; border-radius: 99px; background: var(--paper-lo); }
+.auth-tabs button { flex: 1; min-height: 40px; border: 0; border-radius: 99px; background: none; color: var(--ink-soft); font-weight: 700; }
+.auth-tabs button[aria-selected="true"] { background: var(--paper-hi); color: var(--ink); box-shadow: var(--lift); }
+.portal-badge { align-self: flex-start; margin: 0 16px 6px; padding: 4px 12px; border-radius: 99px; background: var(--chrome); color: var(--on-dark); font-weight: 700; font-size: 13px; letter-spacing: .04em; }
+.signin-side .note { margin: 0; padding: 10px 12px; border-radius: 8px; background: color-mix(in srgb, var(--sun) 14%, var(--paper-hi)); }
+.demo-accounts b { font-family: ui-monospace, monospace; font-weight: 600; }
+.portal-switch { align-self: center; margin-top: 4px; }
+@media (min-width: 960px) { .auth-tabs, .portal-badge { margin-left: 0; margin-right: 0; } }

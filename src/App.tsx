@@ -27,7 +27,7 @@ export default function App() {
   const theme = themeOf(me?.theme).id;
   useEffect(() => { document.documentElement.dataset.theme = theme; loadTheme(theme); }, [theme]);
   const inChat = pathname.startsWith("/chats/") || pathname.startsWith("/anon/");
-  if (!me) return <SignIn />;
+  if (!me) return <SignIn portal={pathname.replace(/\/$/, "").endsWith("/teacher") ? "teacher" : "student"} />;
   if (!welcomed)
     return (
       <Suspense fallback={null}>
@@ -45,6 +45,7 @@ export default function App() {
             <Route path="/anon" element={<ChatsSplit anon />} />
             <Route path="/anon/:id" element={<ChatsSplit anon />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/teacher" element={<Navigate to="/" replace />} />
             <Route path="/notes" element={<Notes />} />
             <Route path="/notes/:id" element={<NoteView />} />
             <Route path="/help" element={<Help />} />

@@ -1,9 +1,8 @@
 // The real backend: Supabase. Loaded only when VITE_SUPABASE_URL is set, so the
 // sample-data demo (and its tests) never touch the network.
 //
-// Sign-up for now is a guest account on this device (Supabase anonymous sign-in)
-// plus a profile with name, birth year and role. Phone codes come later, when
-// an SMS provider is paid for.
+// Accounts are email + password (auth.ts). Students sign up themselves; teacher
+// accounts are made by the owner (supabase/006). Phone codes need a paid SMS provider.
 import { createClient, type RealtimeChannel } from "@supabase/supabase-js";
 import type { Chat, Message, Role, User } from "./types";
 
@@ -49,13 +48,34 @@ export function toMessage(r: Row, me: string, mine: Set<string>, reactions: Reac
   return m;
 }
 
-export async function signUp(name: string, birthYear: number, role: Role): Promise<User> {
-  const { data, error } = await db.auth.signInAnonymously();
-  if (error || !data.user) throw error ?? new Error("no account");
-  const p = { id: data.user.id, name, birth_year: birthYear, role };
-  const { error: e2 } = await db.from("profiles").upsert(p);
-  if (e2) throw e2;
-  return toUser(p);
+/** A new student account. Throws "confirm-email" when Supabase wants the address confirmed first. */
+export async function signUpWithEmail(name: string, birthYear: number, email: string, password: string): Promise<User> {
+  const { data, error } = await db.auth.signUp({ email, password, options: { data: { name, birth_year: birthYear } } });
+  if (error) throw /already|registered/i.test(error.message) ? "email-taken" : /password/i.test(error.message) ? "weak-password" : "network";
+  // an existing email comes back with no identities (Supabase hides that it exists)
+  if (data.user && !data.user.identities?.length) throw "email-taken";
+  if (!data.session || !data.user) throw "confirm-email";
+  return ensureProfile(data.user.id, name, birthYear);
+}
+
+/** Log in; the teacher portal only lets teacher accounts in. */
+export async function logInWithEmail(email: string, password: string, portal: "student" | "teacher"): Promise<User> {
+  const { data, error } = await db.auth.signInWithPassword({ email, password });
+  if (error) throw /confirm/i.test(error.message) ? "confirm-email" : /invalid|credentials/i.test(error.message) ? "bad-login" : "network";
+  const meta = data.user.user_metadata as { name?: string; birth_year?: number };
+  const me = await ensureProfile(data.user.id, meta.name ?? email.split("@")[0], meta.birth_year ?? 0);
+  if (portal === "teacher" && me.role !== "teacher") { await db.auth.signOut(); throw "not-teacher"; }
+  return me;
+}
+
+/** The profile row, made on first log-in (always as a student; only the owner makes teachers). */
+async function ensureProfile(id: string, name: string, birthYear: number): Promise<User> {
+  const got = await db.from("profiles").select("*").eq("id", id).maybeSingle();
+  if (got.data) return toUser(got.data as Profile);
+  const p = { id, name, birth_year: birthYear };
+  const { data, error } = await db.from("profiles").insert(p).select("*").single();
+  if (error) throw "network";
+  return toUser(data as Profile);
 }
 
 /** Still signed in on this device? */
