@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useLang } from "../i18n";
-import { useStore, sample } from "../data/store";
+import { IS_LIVE, useStore, sample } from "../data/store";
 import type { Note, SubjectId } from "../data/types";
 import { OfflineBanner, TopBar } from "../components/TopBar";
 import { useEscape } from "../components/useEscape";
@@ -38,7 +38,7 @@ export default function Notes() {
       <PageHead kanji="帳面" title={t("notesTitle")}>
         <p>{t("notesSub")}</p>
         <div className="head-actions">
-          {me?.schoolId && <button className="btn" onClick={() => setAdding(true)}>{t("uploadNote")}</button>}
+          {me?.schoolId && !IS_LIVE && <button className="btn" onClick={() => setAdding(true)}>{t("uploadNote")}</button>}
           <Link className="btn btn-ghost" to="/boxes">📦 {lang === "bn" ? "আমার বাক্স" : "My boxes"}</Link>
         </div>
       </PageHead>
@@ -54,7 +54,7 @@ export default function Notes() {
       </div>
 
       {visible.length === 0 ? (
-        <Empty>{t(query || saved ? "noNoteMatch" : "noNotes")}</Empty>
+        <Empty>{IS_LIVE && !query && !saved ? (lang === "bn" ? "চ্যাটে নোট বা ফাইল পাঠাও, সেগুলো 📦 আমার বাক্সে জমা হবে। শিক্ষকদের নোট উপরে দেখাবে।" : "Send notes and files in your chats: they collect in 📦 My boxes. Teachers' notes show above.") : t(query || saved ? "noNoteMatch" : "noNotes")}</Empty>
       ) : (
         <ul className="list">
           {visible.map((n) => {

@@ -80,8 +80,9 @@ function fresh(): State {
     people: [],
     chats: IS_LIVE ? [] : sample.chats,
     messages: IS_LIVE ? [] : sample.messages,
-    notes: sample.notes,
-    help: sample.helpRequests,
+    // the demo's made-up notes and questions never show on the live site
+    notes: IS_LIVE ? [] : sample.notes,
+    help: IS_LIVE ? [] : sample.helpRequests,
     tutor: [],
     helpfulIds: [],
     savedIds: [],
@@ -120,6 +121,12 @@ function initial(): State {
     // spread over the defaults, so data saved by an older version still loads
     if (saved) {
       const p = { ...fresh(), ...(JSON.parse(saved) as State) };
+      if (IS_LIVE) {
+        // older live saves still hold the demo's notes and help posts
+        const demo = new Set([...sample.notes.map((n) => n.id), ...sample.helpRequests.map((h) => h.id)]);
+        p.notes = p.notes.filter((n) => !demo.has(n.id));
+        p.help = p.help.filter((h) => !demo.has(h.id));
+      }
       // older saves have no school on their chats and miss sample chats added since
       const chats = p.chats.map((c) => ({ ...c, schoolId: c.schoolId ?? "shapla" }));
       const added = sample.chats.filter((c) => !chats.some((x) => x.id === c.id));

@@ -135,3 +135,9 @@ html[data-role="teacher"] .nav a { font-size: 13px; }
 .pin-text.open { display: block; }
 .pin-x { flex: none; width: 40px; height: 30px; margin-top: -4px; border: 0; background: none; color: var(--ink-soft); font-size: 22px; }
 .pin-next { margin: 0; padding: 7px 12px; font-size: 14px; border-top: 1px dashed var(--line); }
+
+/* teacher Class tab: batches at a glance */
+.class-batches { padding: 0 16px 8px; }
+.class-stats { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; text-align: right; }
+.class-stats .due { color: #b3261e; font-weight: 700; }
+@media (min-width: 960px) { .class-batches { padding: 0 28px 8px; max-width: 980px; } }
