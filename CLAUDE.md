@@ -8,11 +8,11 @@ can pick up without the earlier conversation.
 - Main purpose is **hanging out**, not studying. Competitor: WhatsApp/Messenger.
   Study tools and an AI tutor are extras. It is **not** monitored by teachers or parents.
 - Name: **টং (Tong)** — the roadside tea stall where students hang out. Logo: `src/components/Brand.tsx`.
-  The repo and GitHub Pages address still say `porashona-webapp` (old name); renaming the
-  repo would change the public link, so it was left on purpose.
+  The owner renamed the repo from `porashona-webapp` to **Tong**, so the site moved to
+  `/Tong/` (the build takes the path from the repo name). Cloud sessions may still reach it by the old name.
 
 ## Where it runs
-- Live: https://iamfardinn.github.io/porashona-webapp/ — `.github/workflows/pages.yml` builds on
+- Live: https://iamfardinn.github.io/Tong/ — `.github/workflows/pages.yml` builds on
   every push to `main`. It reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from the
   repo's **Actions variables** and stops if they are missing (so it never silently ships sample data).
 - Vercel: being set up by the owner (project name "tong"). `vercel.json` handles routing; the same

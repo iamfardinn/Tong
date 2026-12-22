@@ -13,7 +13,7 @@ npm run preview    # serve the production build (needed to test install and offl
 
 Needs Node.js 20.19+ or 22.12+.
 
-**Online:** https://iamfardinn.github.io/porashona-webapp/ — rebuilt by `.github/workflows/pages.yml` on every push to `main`.
+**Online:** https://iamfardinn.github.io/Tong/ — rebuilt by `.github/workflows/pages.yml` on every push to `main`.
 
 **Vercel:** import this repo at vercel.com (Framework: Vite). `vercel.json` makes links to any page work. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` under Project Settings → Environment Variables.
 
