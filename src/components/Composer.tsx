@@ -7,9 +7,9 @@ import type { Message } from "../data/types";
 import { Mascot, type Mood, type Who } from "./Mascot";
 import { Sensei, WordSticker, WORDS } from "./Ink";
 import { Sheet } from "./Sheet";
-import { clip } from "./Bubble";
+import { clip, Mask } from "./Bubble";
 
-type Extra = Pick<Message, "media" | "noteId" | "sticker" | "quizId">;
+type Extra = Pick<Message, "media" | "noteId" | "sticker" | "quizId" | "anon">;
 const moods: Mood[] = ["happy", "cheer", "think", "read", "oops"];
 const MAX_SECS = 180;
 
@@ -18,14 +18,20 @@ const Icon = ({ d }: { d: string }) => (
 );
 
 /** The message box. With onExtra it also sends photos, files, voice, notes, questions and stickers. */
-export function Composer({ onSend, onExtra, initial = "", placeholder, aiHint, busy }: {
-  onSend: (text: string) => void; onExtra?: (x: Extra) => void; initial?: string; placeholder: string; aiHint?: boolean; busy?: boolean;
+export function Composer({ onSend, onExtra, initial = "", placeholder, aiHint, busy, canAnon }: {
+  onSend: (text: string, anon?: boolean) => void; onExtra?: (x: Extra) => void; initial?: string; placeholder: string; aiHint?: boolean; busy?: boolean;
+  /** groups only: a mask switch that hides your name from classmates (teachers still see it) */
+  canAnon?: boolean;
 }) {
   const { t, lang, num } = useLang();
   const tx = useBi();
   const { notes, me } = useStore();
   const bn = lang === "bn";
   const [text, setText] = useState(initial);
+  const [masked, setMasked] = useState(false);
+  const anon = !!canAnon && masked;
+  // everything sent while the mask is on goes out anonymously
+  const extra = (x: Extra) => onExtra?.(anon ? { ...x, anon } : x);
   const [tray, setTray] = useState<"" | "attach" | "stickers">("");
   const [pick, setPick] = useState<"" | "note" | "quiz">("");
   const [error, setError] = useState("");
@@ -54,7 +60,7 @@ export function Composer({ onSend, onExtra, initial = "", placeholder, aiHint, b
   function submit(e?: FormEvent) {
     e?.preventDefault();
     if (!text.trim() || busy) return;
-    onSend(text.trim());
+    onSend(text.trim(), anon);
     setText("");
     setTray("");
     box.current?.focus();
@@ -69,7 +75,7 @@ export function Composer({ onSend, onExtra, initial = "", placeholder, aiHint, b
     for (const f of [...(files ?? [])].slice(0, 10)) {
       if (!photo && f.size > MAX_FILE) { setError(bn ? "ফাইলটা ১০ MB-এর বেশি। ছোট ফাইল দাও।" : "That file is over 10 MB. Send a smaller one."); continue; }
       try {
-        onExtra?.({ media: await (photo ? savePhoto(f) : saveFile(f)) });
+        extra({ media: await (photo ? savePhoto(f) : saveFile(f)) });
       } catch {
         setError(bn ? "ছবিটা খোলা যায়নি। JPG বা PNG দিয়ে দেখো।" : "Couldn't open that photo. Try a JPG or PNG.");
       }
@@ -85,7 +91,7 @@ export function Composer({ onSend, onExtra, initial = "", placeholder, aiHint, b
         live.current = null;
         setRec(null);
         const len = (Date.now() - from) / 1000;
-        if (len >= 1) onExtra?.({ media: await saveVoice(new Blob(parts, { type: r.mimeType }), len) });
+        if (len >= 1) extra({ media: await saveVoice(new Blob(parts, { type: r.mimeType }), len) });
         else setError(bn ? "রেকর্ডিং খুব ছোট।" : "That recording was too short.");
       };
       r.start();
@@ -111,6 +117,9 @@ export function Composer({ onSend, onExtra, initial = "", placeholder, aiHint, b
   return (
     <div className="composer-wrap">
       {error && <p className="composer-error" role="alert">{error}</p>}
+      {anon && (
+        <p className="anon-note" role="status"><Mask />{bn ? "বেনামে পাঠাচ্ছ। সহপাঠীরা নাম দেখবে না, শিক্ষকরা দেখবেন।" : "Sending anonymously. Classmates won't see your name; teachers can."}</p>
+      )}
       {aiHint && /(^|\s)@$/.test(text) && (
         <button className="ai-suggest" onClick={() => { setText(text + "AI "); box.current?.focus(); }}>
           <Sensei size={32} /><span><b>@AI</b> {bn ? "এখানে প্রশ্ন করো, সবাই উত্তর দেখবে" : "Ask here and the whole group sees the answer"}</span>
@@ -127,9 +136,9 @@ export function Composer({ onSend, onExtra, initial = "", placeholder, aiHint, b
       )}
       {tray === "stickers" && (
         <div className="tray stickers">
-          {WORDS.map((w, i) => <button key={w} className="wide" aria-label={w} onClick={() => { onExtra?.({ sticker: `word:${i}` }); setTray(""); }}><WordSticker n={i} /></button>)}
+          {WORDS.map((w, i) => <button key={w} className="wide" aria-label={w} onClick={() => { extra({ sticker: `word:${i}` }); setTray(""); }}><WordSticker n={i} /></button>)}
           {(["girl", "boy"] as Who[]).flatMap((w) => moods.map((m) => (
-            <button key={w + m} aria-label={`${bn ? "স্টিকার" : "Sticker"}: ${w} ${m}`} onClick={() => { onExtra?.({ sticker: `${w}:${m}` }); setTray(""); }}><Mascot who={w} mood={m} size={64} /></button>
+            <button key={w + m} aria-label={`${bn ? "স্টিকার" : "Sticker"}: ${w} ${m}`} onClick={() => { extra({ sticker: `${w}:${m}` }); setTray(""); }}><Mascot who={w} mood={m} size={64} /></button>
           )))}
         </div>
       )}
@@ -141,10 +150,11 @@ export function Composer({ onSend, onExtra, initial = "", placeholder, aiHint, b
           <button type="button" className="send" onClick={() => rec.r.stop()} aria-label={t("send")}><Icon d="M4 12h15M13 5l7 7-7 7" /></button>
         </div>
       ) : (
-        <form className="composer" onSubmit={submit}>
+        <form className={anon ? "composer anon" : "composer"} onSubmit={submit}>
           {onExtra && <button type="button" className="ico" aria-expanded={tray === "attach"} aria-label={bn ? "যোগ করো" : "Attach"} onClick={() => setTray(tray === "attach" ? "" : "attach")}><Icon d="M12 5v14M5 12h14" /></button>}
           <div className="pill">
-            <textarea ref={box} rows={1} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={key} placeholder={placeholder} aria-label={placeholder} />
+            {canAnon && <button type="button" className={anon ? "ico mask on" : "ico mask"} aria-pressed={anon} aria-label={bn ? "বেনামে পাঠাও" : "Send anonymously"} title={bn ? "বেনামে পাঠাও" : "Send anonymously"} onClick={() => setMasked(!masked)}><Mask /></button>}
+            <textarea ref={box} rows={1} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={key} placeholder={anon ? (bn ? "বেনামে প্রশ্ন করো…" : "Ask anonymously…") : placeholder} aria-label={placeholder} />
             {onExtra && <button type="button" className="ico" aria-expanded={tray === "stickers"} aria-label={bn ? "স্টিকার" : "Stickers"} onClick={() => setTray(tray === "stickers" ? "" : "stickers")}><Icon d="M12 21a9 9 0 1 1 9-9c0 1-4 1-6 3s-2 6-3 6zM9 10v.5M15 10v.5M8.500 14c1 1.300 2.500 1.800 4 1.500" /></button>}
           </div>
           {onExtra && !text.trim()
@@ -157,7 +167,7 @@ export function Composer({ onSend, onExtra, initial = "", placeholder, aiHint, b
         <Sheet title={bn ? "নোট পাঠাও" : "Send a note"} onClose={() => setPick("")}>
           <ul className="pick-list">
             {shareable.map((n) => (
-              <li key={n.id}><button onClick={() => { onExtra?.({ noteId: n.id }); setPick(""); }}><b>{n.title}</b><small>{sample.subjects[n.subject][lang]}{n.verifiedBy ? ` · ✓ ${t("verified")}` : ""}</small></button></li>
+              <li key={n.id}><button onClick={() => { extra({ noteId: n.id }); setPick(""); }}><b>{n.title}</b><small>{sample.subjects[n.subject][lang]}{n.verifiedBy ? ` · ✓ ${t("verified")}` : ""}</small></button></li>
             ))}
           </ul>
         </Sheet>
@@ -166,7 +176,7 @@ export function Composer({ onSend, onExtra, initial = "", placeholder, aiHint, b
         <Sheet title={bn ? "সবাইকে প্রশ্ন দাও" : "Quiz the chat"} onClose={() => setPick("")}>
           <ul className="pick-list">
             {questions.map((q) => (
-              <li key={q.id}><button onClick={() => { onExtra?.({ quizId: q.id }); setPick(""); }}><b>{tx(q.q)}</b><small>{sample.subjects[q.subject][lang]}</small></button></li>
+              <li key={q.id}><button onClick={() => { extra({ quizId: q.id }); setPick(""); }}><b>{tx(q.q)}</b><small>{sample.subjects[q.subject][lang]}</small></button></li>
             ))}
           </ul>
         </Sheet>

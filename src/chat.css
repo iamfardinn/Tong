@@ -231,3 +231,13 @@
   .idle p { position: absolute; left: 44px; bottom: 128px; margin: 0; max-width: 270px; font-weight: 600; }
   .idle .display { display: block; margin: 0 0 6px; font-size: 42px; }
 }
+
+/* anonymous: a mask instead of a name */
+.who.masked { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-soft); font-style: italic; }
+.mask-ico { flex: none; vertical-align: -3px; }
+.anon-tag { display: inline-flex; align-items: center; gap: 3px; }
+.msg.anon:not(.mine) .bub { background-image: repeating-linear-gradient(135deg, transparent 0 9px, color-mix(in srgb, var(--ink) 5%, transparent) 9px 10px); }
+.composer .ico.mask { width: 40px; height: 40px; margin-left: -4px; color: var(--ink-soft); }
+.composer .ico.mask.on { color: #fff; background: var(--rust); border-radius: 50%; }
+.composer.anon .pill { outline: 2px dashed var(--rust); outline-offset: -2px; }
+.anon-note { display: flex; align-items: center; gap: 8px; margin: 0 12px 6px; padding: 8px 12px; border-radius: 8px; background: var(--ink); color: var(--paper-hi); font-size: 14px; line-height: 1.35; }

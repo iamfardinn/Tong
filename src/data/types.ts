@@ -32,6 +32,7 @@ export interface Message {
   sticker?: string;                      // "girl:cheer"
   quizId?: string;                       // an MCQ dropped in the chat
   answers?: Record<string, number>;      // quiz: user id → option index
+  anon?: boolean;                        // sent anonymously: classmates see "Anonymous", teachers see who
 }
 
 /** The file itself lives in the media store (data/media.ts); messages only point to it. */

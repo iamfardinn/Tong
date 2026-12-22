@@ -3,7 +3,7 @@ import { clockTime, useLang } from "../i18n";
 import { useStore } from "../data/store";
 import { dayKey, addDays } from "../data/practice";
 import { AiPic, ChatPic } from "./Avatar";
-import { usePreview } from "./Bubble";
+import { useAuthor, usePreview } from "./Bubble";
 
 export function timeAgo(at: number, lang: "bn" | "en", num: (n: number | string) => string) {
   const m = Math.max(1, Math.round((Date.now() - at) / 60_000));
@@ -26,7 +26,8 @@ export type Filter = "all" | "unread" | "groups";
 
 export function ChatRows({ query = "", filter = "all" }: { query?: string; filter?: Filter }) {
   const { t, lang, num } = useLang();
-  const { myChats, messages, me, userById, unread, muted, hiddenIds, tutor, aiTyping } = useStore();
+  const { myChats, messages, me, unread, muted, hiddenIds, tutor, aiTyping } = useStore();
+  const authorOf = useAuthor();
   const preview = usePreview();
   const bn = lang === "bn";
   const q = query.trim().toLowerCase();
@@ -59,7 +60,7 @@ export function ChatRows({ query = "", filter = "all" }: { query?: string; filte
         )}
         {rows.map(({ c, last, n }) => {
           const studying = c.study && c.study.endsAt > Date.now();
-          const author = !last ? "" : last.authorId === me?.id ? `${t("you")}: ` : c.kind === "group" ? `${last.authorId === "ai" ? "AI" : userById(last.authorId)?.name}: ` : "";
+          const author = !last ? "" : last.authorId === me?.id ? `${t("you")}: ` : c.kind === "group" ? `${last.authorId === "ai" ? "AI" : authorOf(last)}: ` : "";
           const quiet = muted.includes(c.id);
           return (
             <li key={c.id}>
@@ -91,7 +92,7 @@ export function ChatRows({ query = "", filter = "all" }: { query?: string; filte
                 <NavLink to={`/chats/${m.chatId}`} state={{ jump: m.id }} className="chat-row">
                   <span className="main">
                     <span className="line"><b>{myChats.find((c) => c.id === m.chatId)?.name}</b><small>{dayLabel(m.at, lang)}</small></span>
-                    <span className="line"><span className="sub">{m.authorId === me?.id ? t("you") : userById(m.authorId)?.name}: {m.text}</span></span>
+                    <span className="line"><span className="sub">{authorOf(m)}: {m.text}</span></span>
                   </span>
                 </NavLink>
               </li>

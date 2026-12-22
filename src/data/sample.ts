@@ -56,6 +56,8 @@ export const chats: Chat[] = [
 export const messages: Message[] = [
   { id: "m1", chatId: "c9a", authorId: "nadia", text: "স্টাডি মোড চালু করলাম। বল অধ্যায়টা আজ শেষ করি?", at: now - 14 * min, status: "sent" },
   { id: "m2", chatId: "c9a", authorId: "tanvir", text: "ok ami ashchi. newton er 3rd law ta ekhono confusing", at: now - 12 * min, status: "sent" },
+  { id: "m12", chatId: "c9a", authorId: "rafi", anon: true, text: "একটা বোকা প্রশ্ন: ভর আর ওজন কি একই জিনিস?", at: now - 11 * min, status: "sent" },
+  { id: "m13", chatId: "c9a", authorId: "nadia", text: "আমারও এটা মাথায় ছিল 😅", at: now - 10 * min, status: "sent", replyTo: "m12" },
   { id: "m3", chatId: "c9a", authorId: "rahman", text: "নৌকা থেকে লাফ দেওয়ার কথা ভাবো। তুমি নৌকাকে পেছনে ঠেলো, নৌকা তোমাকে সামনে। দুটো বল আলাদা বস্তুর উপর।", at: now - 9 * min, status: "sent" },
   { id: "m4", chatId: "c9a", authorId: "tanvir", text: "ohh ekhon bujhlam 🙌", at: now - 8 * min, status: "sent", replyTo: "m3", reactions: { "👍": ["nadia", "rahman"] } },
   { id: "m7", chatId: "c9a", authorId: "tanvir", text: "", sticker: "word:2", at: now - 8 * min + 5000, status: "sent" },

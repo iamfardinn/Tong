@@ -189,7 +189,7 @@ function useStoreState() {
       void clearMedia();
       setS({ ...initial(), me: null });
     },
-    send(chatId: string, text: string, extra?: Pick<Message, "replyTo" | "media" | "noteId" | "sticker" | "quizId">) {
+    send(chatId: string, text: string, extra?: Pick<Message, "replyTo" | "media" | "noteId" | "sticker" | "quizId" | "anon">) {
       if (!s.me) return;
       const m: Message = { ...extra, id: uid(), chatId, authorId: s.me.id, text, at: Date.now(), status: navigator.onLine ? "sent" : "queued" };
       setS((p) => ({ ...p, messages: [...p.messages, m] }));

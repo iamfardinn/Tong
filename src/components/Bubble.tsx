@@ -14,6 +14,26 @@ export const clip = (secs: number) => `${Math.floor(secs / 60)}:${String(Math.fl
 const fileSize = (n: number) => (n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1000))} KB`);
 
 /** One line describing a message, for the chat list and quotes. */
+/** A small theatre mask: the sign for anonymous. */
+export const Mask = () => (
+  <svg className="mask-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 5c3 1.6 6 1.6 9 0 3 1.6 6 1.6 9 0 .4 6-2.6 13-9 14C5.6 18 2.6 11 3 5zm4.200 5.300c.900.900 2.200.900 3.100 0-.900-1-2.200-1-3.100 0zm6.500 0c.900.900 2.200.900 3.100 0-.900-1-2.200-1-3.100 0zM9 14.500c1.800 1.300 4.200 1.300 6 0-1.800.500-4.200.500-6 0z"/></svg>
+);
+
+/** The name to show for a message's author. Anonymous messages show "Anonymous" to
+ *  classmates; teachers also see who sent it, so bullying can't hide behind the mask. */
+export function useAuthor() {
+  const { t, lang } = useLang();
+  const { me, userById } = useStore();
+  return (m: Message, you = true): string => {
+    if (you && m.authorId === me?.id) return t("you");
+    if (m.authorId === "ai") return t("tutorTitle");
+    const name = userById(m.authorId)?.name ?? "";
+    if (!m.anon) return name;
+    const anon = lang === "bn" ? "বেনামে" : "Anonymous";
+    return me?.role === "teacher" ? `${anon} (${name})` : anon;
+  };
+}
+
 export function usePreview() {
   const { lang } = useLang();
   const { notes } = useStore();
@@ -96,6 +116,7 @@ export function Bubble({ m, first, group, onMenu, onQuote }: { m: Message; first
   const { t, lang, num } = useLang();
   const { me, userById, messages, react } = useStore();
   const preview = usePreview();
+  const authorOf = useAuthor();
   const [big, setBig] = useState(false);
   const author = userById(m.authorId);
   const mine = m.authorId === me?.id;
@@ -104,18 +125,18 @@ export function Bubble({ m, first, group, onMenu, onQuote }: { m: Message; first
   const [who, mood] = (m.sticker ?? "").split(":");
 
   return (
-    <div id={`m-${m.id}`} className={`msg${mine ? " mine" : ""}${first ? " first" : ""}${m.sticker ? " sticker" : ""}${m.authorId === "ai" ? " from-ai" : ""}`}
+    <div id={`m-${m.id}`} className={`msg${m.anon ? " anon" : ""}${mine ? " mine" : ""}${first ? " first" : ""}${m.sticker ? " sticker" : ""}${m.authorId === "ai" ? " from-ai" : ""}`}
       onContextMenu={(e) => { if (m.deleted) return; e.preventDefault(); onMenu(); }}>
       <div className="bub">
         {first && !mine && group && (
-          <span className={`who ink-${hue(m.authorId)}`}>
-            {m.authorId === "ai" ? t("tutorTitle") : author?.name}
-            {author?.role === "teacher" && <span className="tag">{t("teacherBadge")}</span>}
+          <span className={m.anon ? "who masked" : `who ink-${hue(m.authorId)}`}>
+            {m.anon && <Mask />}{authorOf(m, false)}
+            {author?.role === "teacher" && !m.anon && <span className="tag">{t("teacherBadge")}</span>}
           </span>
         )}
         {quoted && (
           <button className="quote" onClick={() => onQuote(quoted.id)}>
-            <b>{quoted.authorId === me?.id ? t("you") : quoted.authorId === "ai" ? t("tutorTitle") : userById(quoted.authorId)?.name}</b>
+            <b>{authorOf(quoted)}</b>
             <span>{preview(quoted)}</span>
           </button>
         )}
@@ -126,6 +147,7 @@ export function Bubble({ m, first, group, onMenu, onQuote }: { m: Message; first
         {m.sticker && <button className="stick" aria-label={preview(m)} onClick={() => setBig(!big)}>{who === "word" ? <WordSticker key={String(big)} n={Number(mood)} /> : <Mascot key={String(big)} who={who as Who} mood={mood as Mood} size={132} className={big ? "hop" : undefined} />}</button>}
         {m.text && <span className="body" lang={isBn(m.text) ? "bn" : undefined}><Rich text={m.text} /></span>}
         <span className={`meta${m.status === "queued" ? " queued" : ""}`}>
+          {mine && m.anon && <span className="anon-tag"><Mask />{lang === "bn" ? "বেনামে" : "Anonymous"} · </span>}
           {m.status === "queued" ? t("queued") : clockTime(m.at, lang)}
           {mine && m.status === "sent" && !m.deleted && <span aria-label={t("sent")}> ✓</span>}
         </span>

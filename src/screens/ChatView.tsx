@@ -8,7 +8,7 @@ import { Empty } from "../components/Empty";
 import { Ronin } from "../components/Ink";
 import { Sheet } from "../components/Sheet";
 import { AiPic, ChatPic, UserPic } from "../components/Avatar";
-import { Bubble, usePreview } from "../components/Bubble";
+import { Bubble, useAuthor, usePreview } from "../components/Bubble";
 import { Composer } from "../components/Composer";
 import { dayLabel } from "../components/ChatRows";
 import type { Message } from "../data/types";
@@ -20,6 +20,7 @@ export default function ChatView() {
   const { t, num, lang } = useLang();
   const s = useStore();
   const { me, userById, send, startStudy, endStudy, online, hiddenIds, reportMessage, aiTyping, markRead, muted, toggleMute, react, deleteMessage, notes } = s;
+  const authorOf = useAuthor();
   const navigate = useNavigate();
   const { state } = useLocation() as { state?: { jump?: string } };
   const preview = usePreview();
@@ -114,7 +115,7 @@ export default function ChatView() {
         {list.map((m, i) => {
           const prev = list[i - 1];
           const newDay = !prev || dayKey(new Date(prev.at)) !== dayKey(new Date(m.at));
-          const first = newDay || prev.authorId !== m.authorId || m.at - prev.at > 10 * 60_000 || m.id === firstNew;
+          const first = newDay || prev.authorId !== m.authorId || !!prev.anon !== !!m.anon || m.at - prev.at > 10 * 60_000 || m.id === firstNew;
           return (
             <Fragment key={m.id}>
               {newDay && <p className="day">{dayLabel(m.at, lang)}</p>}
@@ -130,11 +131,11 @@ export default function ChatView() {
 
       {reply && (
         <div className="replying">
-          <span><b>{reply.authorId === me?.id ? t("you") : reply.authorId === "ai" ? t("tutorTitle") : userById(reply.authorId)?.name}</b><span>{preview(reply)}</span></span>
+          <span><b>{authorOf(reply)}</b><span>{preview(reply)}</span></span>
           <button onClick={() => setReply(null)} aria-label={t("cancel")}>×</button>
         </div>
       )}
-      <Composer onSend={(x) => say(x)} onExtra={(x) => say("", x)} aiHint placeholder={chat.kind === "group" ? (bn ? "মেসেজ, বা @AI প্রশ্ন" : "Message, or ask @AI") : t("typeMessage")} />
+      <Composer onSend={(x, anon) => say(x, anon ? { anon } : undefined)} onExtra={(x) => say("", x)} canAnon={chat.kind === "group" && me?.role === "student"} aiHint placeholder={chat.kind === "group" ? (bn ? "মেসেজ, বা @AI প্রশ্ন" : "Message, or ask @AI") : t("typeMessage")} />
 
       {toast && <div className="toast toast-long" role="status">{toast}</div>}
       {burst && (
