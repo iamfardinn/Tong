@@ -3,3 +3,6 @@ dist
 dev-dist
 *.local
 *.tsbuildinfo
+
+# local settings: copy .env.example to .env and fill it in
+.env

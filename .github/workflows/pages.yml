@@ -26,9 +26,23 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The Supabase address and public key live in the repository's settings
+      # (Settings → Secrets and variables → Actions → Variables), not in git.
+      # Without them the app would quietly fall back to sample data, so stop instead.
+      - name: Check Supabase settings
+        run: |
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::error::Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY under Settings → Secrets and variables → Actions → Variables"
+            exit 1
+          fi
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
       # GitHub Pages has no app routing: serve the app for any unknown path, e.g. /chats/123
       - run: cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v3

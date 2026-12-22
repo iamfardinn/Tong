@@ -6,7 +6,7 @@
    turn on **Allow anonymous sign-ins** → **Save**.
    Sign-up is a guest account on each device until phone codes are paid for.
 3. Then run `002_anonymous_rooms.sql` (the Anonymous tab) `003_profile_themes.sql` (profile themes) `004_scrapbook_default.sql` and `005_personal_profiles.sql` the same way, in that order.
-4. The app reads the project address and publishable key from `.env`.
+4. The app reads the project address and publishable key from `.env` (copy `.env.example`; not in git). The GitHub Pages build reads them from the repository variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
 
 Run the app with the sample data instead (no backend): `npm run demo`.
 
