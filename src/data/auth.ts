@@ -15,7 +15,7 @@ export const DEMO_ACCOUNTS = {
 const KEY = "tong-demo-accounts";
 type Saved = Record<string, { password: string; user: User }>;
 const seeded: Saved = {
-  [DEMO_ACCOUNTS.student.email]: { password: DEMO_ACCOUNTS.student.password, user: { id: "me", name: "Mithila", role: "student", schoolId: "shapla", className: "Class 9", birthYear: 2006 } },
+  [DEMO_ACCOUNTS.student.email]: { password: DEMO_ACCOUNTS.student.password, user: { id: "me", name: "Mithila", role: "student", schoolId: "shapla", className: "Class 9", birthYear: 2006, classLevel: "9-10", group: "science" } },
   [DEMO_ACCOUNTS.teacher.email]: { password: DEMO_ACCOUNTS.teacher.password, user: { id: "rahman", name: "Mr. Rahman", role: "teacher", schoolId: "shapla", birthYear: 1985, theme: "pitwall" } },
 };
 const demoAccounts = (): Saved => { try { return { ...seeded, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") }; } catch { return seeded; } };
@@ -23,19 +23,19 @@ const demoAccounts = (): Saved => { try { return { ...seeded, ...JSON.parse(loca
 const fail = (code: AuthError): never => { throw code; };
 
 /** Student portal: a new account. Returns the user, or "confirm-email" if Supabase wants the email confirmed first. */
-export async function signUpStudent(p: { name: string; birthYear: number; email: string; password: string }): Promise<User> {
+export async function signUpStudent(p: { name: string; birthYear: number; email: string; password: string; classLevel?: string; group?: string }): Promise<User> {
   const email = p.email.trim().toLowerCase();
   if (p.password.length < 8) fail("weak-password");
   if (!IS_LIVE) {
     const all = demoAccounts();
     if (all[email]) fail("email-taken");
-    const user: User = { id: "me", name: p.name, role: "student", schoolId: "shapla", className: "Class 9", birthYear: p.birthYear };
+    const user: User = { id: "me", name: p.name, role: "student", schoolId: "shapla", className: "Class 9", birthYear: p.birthYear, classLevel: p.classLevel, group: p.group };
     const mine = JSON.parse(localStorage.getItem(KEY) ?? "{}");
     localStorage.setItem(KEY, JSON.stringify({ ...mine, [email]: { password: p.password, user } }));
     return user;
   }
   const L = await import("./live");
-  return L.signUpWithEmail(p.name, p.birthYear, email, p.password);
+  return L.signUpWithEmail(p.name, p.birthYear, email, p.password, { classLevel: p.classLevel, group: p.group });
 }
 
 /** Either portal. The teacher portal only lets teacher accounts in. */

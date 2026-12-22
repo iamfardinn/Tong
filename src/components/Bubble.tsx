@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { clockTime, useBi, useLang } from "../i18n";
 import { sample, useStore } from "../data/store";
-import { questions } from "../data/practice";
+import { findQuestion } from "../data/practice";
 import { useMediaUrl } from "../data/media";
 import type { Media, Message } from "../data/types";
 import { Mascot, type Mood, type Who } from "./Mascot";
@@ -81,7 +81,7 @@ function QuizCard({ m }: { m: Message }) {
   const { lang, num } = useLang();
   const tx = useBi();
   const { me, answerQuiz } = useStore();
-  const q = questions.find((x) => x.id === m.quizId);
+  const q = findQuestion(m.quizId);
   // option 0 is the right one, so everybody sees the same mixed order
   const order = useMemo(() => {
     const r = [...m.id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7), a = q?.options.map((_, i) => i) ?? [];

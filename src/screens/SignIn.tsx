@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useLang } from "../i18n";
 import { DEMO_ACCOUNTS, authMessage, logIn, signUpStudent } from "../data/auth";
+import { ClassPicker, classComplete, type ClassChoice } from "../components/ClassPicker";
 import { IS_LIVE, useStore } from "../data/store";
 import { Ronin } from "../components/Ink";
 import { Brand } from "../components/Brand";
@@ -21,6 +22,7 @@ export default function SignIn({ portal = "student" }: { portal?: "student" | "t
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [name, setName] = useState("");
   const [born, setBorn] = useState("");
+  const [cls, setCls] = useState<ClassChoice>({ classLevel: "", group: "" });
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -35,12 +37,13 @@ export default function SignIn({ portal = "student" }: { portal?: "student" | "t
       if (!name.trim()) return setError(t("errName"));
       if (!born) return setError(bn ? "জন্মের সাল বেছে নাও।" : "Choose the year you were born.");
       if (THIS_YEAR - Number(born) < MIN_AGE) return setError(bn ? `টং ${MIN_AGE} বছর বা তার বেশি বয়সীদের জন্য।` : `Tong is for people aged ${MIN_AGE} and over.`);
+      if (!classComplete(cls)) return setError(bn ? "তোমার ক্লাস (আর নবম থেকে বিভাগ) বেছে নাও।" : "Choose your class (and your group, from Class 9).");
     }
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError(bn ? "সঠিক ইমেইল দাও।" : "Enter a valid email.");
     if (!password) return setError(bn ? "পাসওয়ার্ড দাও।" : "Enter your password.");
     setError(null);
     setBusy(true);
-    const go = signup ? signUpStudent({ name: name.trim(), birthYear: Number(born), email, password }) : logIn(email, password, portal);
+    const go = signup ? signUpStudent({ name: name.trim(), birthYear: Number(born), email, password, classLevel: cls.classLevel, group: cls.group || undefined }) : logIn(email, password, portal);
     go.then(signIn, (code) => {
       setBusy(false);
       if (code === "confirm-email") { setMode("login"); setNote(authMessage(code, bn)); return; }
@@ -87,6 +90,7 @@ export default function SignIn({ portal = "student" }: { portal?: "student" | "t
                 {Array.from({ length: 70 }, (_, i) => THIS_YEAR - 10 - i).map((y) => <option key={y} value={y}>{num(y)}</option>)}
               </select>
             </label>
+            <ClassPicker value={cls} onChange={setCls} />
           </>
         )}
         <label>{bn ? "ইমেইল" : "Email"}<input className="field" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" placeholder="you@example.com" /></label>

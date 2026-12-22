@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import { useLang } from "../i18n";
 import { useStore } from "../data/store";
-import { dayKey, questions } from "../data/practice";
+import { dayKey, levelOf, quizPool } from "../data/practice";
+import { useClassLabel } from "../components/ClassPicker";
 import { OfflineBanner, TopBar } from "../components/TopBar";
 import { Kanji, PageHead } from "../components/PageHead";
 import { BloomTree } from "../components/BloomTree";
@@ -9,19 +10,22 @@ import { TodayStrip } from "../components/Today";
 
 export default function Practice() {
   const { t, lang, num } = useLang();
-  const { cards, days, goalMin, tasks, exams, focus, help } = useStore();
+  const { cards, days, goalMin, tasks, exams, focus, help, me } = useStore();
+  const classLabel = useClassLabel();
+  const level = me?.classLevel;
+  const pool = quizPool(level);
   const bn = lang === "bn";
   const today = dayKey();
-  const due = cards.filter((c) => c.due <= today).length;
+  const due = cards.filter((c) => c.due <= today && (!level || levelOf(c) === level)).length;
   const left = tasks.filter((x) => !x.done).length;
   const upcoming = exams.filter((e) => e.date >= today).length;
 
-  const stuck = help.filter((h) => h.status === "open").length;
+  const stuck = help.filter((h) => h.status === "open" && (!level || levelOf(h) === level)).length;
 
   const doors = [
     { to: "focus", kanji: "集中", title: t("focusTitle"), sub: focus ? (bn ? "এখন চলছে" : "Running now") : bn ? "টাইমার দিয়ে মন দিয়ে পড়ো" : "Study with a timer, one block at a time" },
     { to: "cards", kanji: "暗記", title: t("cardsTitle"), sub: due ? (bn ? `আজ ${num(due)}টি কার্ড দেখার আছে` : `${due} to review today`) : bn ? "আজকের সব কার্ড শেষ" : "All done for today" },
-    { to: "quiz", kanji: "試験", title: t("quizTitle"), sub: bn ? `ব্যাখ্যাসহ ${num(questions.length)}টি প্রশ্ন` : `${questions.length} questions, each explained` },
+    { to: "quiz", kanji: "試験", title: t("quizTitle"), sub: bn ? `ব্যাখ্যাসহ ${num(pool.length)}টি প্রশ্ন` : `${pool.length} questions, each explained` },
     { to: "plan", kanji: "計画", title: t("planTitle"), sub: bn ? `${num(left)}টি কাজ, ${num(upcoming)}টি পরীক্ষা` : `${left} to do, ${upcoming} ${upcoming === 1 ? "exam" : "exams"}` },
     { to: "/help", kanji: "質問", title: t("helpTitle"), sub: bn ? `${num(stuck)}টি প্রশ্নের উত্তর দরকার` : `${stuck} ${stuck === 1 ? "question needs" : "questions need"} an answer` },
   ];
@@ -33,6 +37,14 @@ export default function Practice() {
       <PageHead kanji="練習" title={t("navPractice")}><p>{t("practiceSub")}</p></PageHead>
       <TodayStrip />
       <div className="practice">
+        <Link to="/practice/syllabus" className="syllabus-card">
+          <span className="kanji" aria-hidden="true">帳面</span>
+          <span>
+            <strong>{bn ? "আমার ক্লাস ও সিলেবাস" : "My class & syllabus"}</strong>
+            {level ? classLabel(level, me?.group) : bn ? "ক্লাস বেছে নাও, তারপর অধ্যায় ধরে পড়ো" : "Pick your class, then study chapter by chapter"}
+            <small>{bn ? "এনসিটিবি অধ্যায় · বহুনির্বাচনি · সৃজনশীল · সংক্ষিপ্ত · শূন্যস্থান · সত্য/মিথ্যা" : "NCTB chapters · MCQ · creative · short · fill in · true/false"}</small>
+          </span>
+        </Link>
         <section className="tree-card">
           <BloomTree progress={(days[today]?.min ?? 0) / goalMin} />
           <p>{bn ? `আজ ${num(days[today]?.min ?? 0)} মিনিট পড়েছ। ${num(goalMin)} মিনিটে গাছ ফুলে ভরে যাবে।` : `${days[today]?.min ?? 0} min of focus today. The tree is in full bloom at ${goalMin}.`}</p>

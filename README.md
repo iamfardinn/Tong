@@ -29,7 +29,7 @@ Needs Node.js 20.19+ or 22.12+.
 | In any group | `@AI question` answers for everyone. Send an MCQ the group answers in place. Send library notes. Study Mode with a countdown. "Shared here" collects files and notes |
 | AI tutor | A pinned chat. Sample replies that follow the tutor rules |
 | Notes | Library with search and subjects, teacher-verified first, "Send to a chat" |
-| Study | Focus timer, flashcards, MCQ test, planner, help requests |
+| Study | My class & syllabus (NCTB chapters, six question formats), focus timer, flashcards, MCQ test, planner, help requests — all following the student's class |
 | Class (teachers) | Questions by chapter, notes waiting for approval |
 
 ## Where things are

@@ -3,7 +3,8 @@
 // Screens only use the actions exposed here, so they don't care which.
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { clearMedia } from "./media";
-import { demoTutorReply, parseTutorReply } from "./tutorDemo";
+import { demoTutorReply, forClass, parseTutorReply } from "./tutorDemo";
+import { CLASSES } from "./syllabus";
 import type { Chat, HelpRequest, Message, Note, SubjectId, TutorTurn, User } from "./types";
 import * as sample from "./sample";
 
@@ -272,7 +273,7 @@ function useStoreState() {
       const question = text.replace(/@ai\b/gi, "").trim();
       setAiTyping(chatId);
       setTimeout(() => {
-        const reply: Message = { id: (IS_LIVE ? "local-" : "") + uid(), chatId, authorId: "ai", text: parseTutorReply(demoTutorReply(question)).text, at: Date.now(), status: "sent", replyTo: m.id };
+        const reply: Message = { id: (IS_LIVE ? "local-" : "") + uid(), chatId, authorId: "ai", text: parseTutorReply(forClass(demoTutorReply(question), (() => { const c = CLASSES.find((x) => x.id === s.me?.classLevel); return c ? c.label[/[\u0980-\u09FF]/.test(question) ? "bn" : "en"] : ""; })(), question)).text, at: Date.now(), status: "sent", replyTo: m.id };
         setAiTyping(null);
         setS((p) => (p.me ? { ...p, messages: [...p.messages, reply] } : p));
       }, 1300);
@@ -377,7 +378,7 @@ function useStoreState() {
     postHelp(h: Pick<HelpRequest, "subject" | "chapter" | "question" | "urgency">) {
       if (!s.me) return;
       const me = s.me;
-      setS((p) => ({ ...p, help: [{ ...h, id: uid(), authorId: me.id, at: Date.now(), status: "open" }, ...p.help] }));
+      setS((p) => ({ ...p, help: [{ ...h, id: uid(), authorId: me.id, at: Date.now(), status: "open", level: me.classLevel }, ...p.help] }));
     },
     takeHelp(id: string) {
       if (!s.me) return;
@@ -422,8 +423,8 @@ function useStoreState() {
     setGoal(goalMin: number) {
       setS((p) => ({ ...p, goalMin }));
     },
-    addCards(list: Pick<Card, "subject" | "front" | "back">[]) {
-      const made = list.map((c) => ({ ...c, id: uid(), box: 0, due: dayKey() }));
+    addCards(list: Pick<Card, "subject" | "front" | "back" | "level">[]) {
+      const made = list.map((c) => ({ level: s.me?.classLevel, ...c, id: uid(), box: 0, due: dayKey() }));
       setS((p) => ({ ...p, cards: [...p.cards, ...made] }));
     },
     removeCard(id: string) {
@@ -485,7 +486,7 @@ function useStoreState() {
       setS((p) => ({ ...p, notes: p.notes.map((n) => (n.id === id ? { ...n, verifiedBy: n.verifiedBy ? undefined : me.id } : n)) }));
     },
     /** Change my name, status, bio and the rest of my profile. */
-    updateProfile(patch: Partial<Pick<User, "name" | "avatar" | "status" | "bio" | "interests" | "city" | "batch">>) {
+    updateProfile(patch: Partial<Pick<User, "name" | "avatar" | "status" | "bio" | "interests" | "city" | "batch" | "classLevel" | "group">>) {
       if (!s.me) return;
       setS((p) => (p.me ? { ...p, me: { ...p.me, ...patch } } : p));
       if (IS_LIVE) void live().then((L) => L.updateProfile(patch)).catch(() => {});

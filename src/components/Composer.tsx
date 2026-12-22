@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useBi, useLang } from "../i18n";
 import { IS_LIVE, sample, useStore } from "../data/store";
-import { questions } from "../data/practice";
+import { allQuestions, quizPool } from "../data/practice";
 import { MAX_FILE, saveFile, savePhoto, saveVoice } from "../data/media";
 import type { Message } from "../data/types";
 import { Mascot, type Mood, type Who } from "./Mascot";
@@ -180,7 +180,7 @@ export function Composer({ onSend, onExtra, initial = "", placeholder, aiHint, b
       {pick === "quiz" && (
         <Sheet title={bn ? "সবাইকে প্রশ্ন দাও" : "Quiz the chat"} onClose={() => setPick("")}>
           <ul className="pick-list">
-            {questions.map((q) => (
+            {(quizPool(me?.classLevel).length ? quizPool(me?.classLevel) : allQuestions).map((q) => (
               <li key={q.id}><button onClick={() => { extra({ quizId: q.id }); setPick(""); }}><b>{tx(q.q)}</b><small>{sample.subjects[q.subject][lang]}</small></button></li>
             ))}
           </ul>

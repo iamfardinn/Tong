@@ -56,3 +56,9 @@ export function parseTutorReply(reply: string): { text: string; chips: string[];
     .trim();
   return { text, chips, safety };
 }
+
+/** Puts the student's class at the top of a reply, so the tutor answers at that level. */
+export function forClass(reply: string, classLabel: string, question: string): string {
+  if (!classLabel) return reply;
+  return (replyLanguage(question) === "bn" ? `(${classLabel} অনুযায়ী)\n` : `(For ${classLabel})\n`) + reply;
+}

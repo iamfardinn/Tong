@@ -3,12 +3,14 @@ import { classLabel, useBi, useLang } from "../i18n";
 import { loadTheme, themeOf } from "../themes";
 import type { User } from "../data/types";
 import { CITIES, INTERESTS } from "../data/profile";
+import { useClassLabel } from "./ClassPicker";
 
 /** Someone's profile card, dressed in their theme. */
 export function ProfileCard({ user, school }: { user: User; school?: string }) {
   const { lang } = useLang();
   const tx = useBi();
   const theme = themeOf(user.theme);
+  const clsLabel = useClassLabel();
   useEffect(() => loadTheme(theme.id), [theme.id]);
   const role = user.role === "teacher" ? (lang === "bn" ? "শিক্ষক" : "Teacher") : lang === "bn" ? "শিক্ষার্থী" : "Student";
   return (
@@ -18,7 +20,7 @@ export function ProfileCard({ user, school }: { user: User; school?: string }) {
         <span className={user.avatar ? "pc-avatar emoji" : "pc-avatar"} aria-hidden="true">{user.avatar || user.name.replace(/^Mr\. |^Ms\. /, "").slice(0, 1)}</span>
         {user.status && <span className="pc-status">{user.status}</span>}
         <h2 className="pc-name" lang={/[\u0980-\u09FF]/.test(user.name) ? "bn" : undefined}>{user.name}</h2>
-        <p className="pc-meta">{[role, user.batch, CITIES.find((c) => c.id === user.city) && tx(CITIES.find((c) => c.id === user.city)!.label), school, user.className && classLabel(user.className, lang)].filter(Boolean).join(" · ")}</p>
+        <p className="pc-meta">{[role, clsLabel(user.classLevel, user.group) || undefined, user.batch, CITIES.find((c) => c.id === user.city) && tx(CITIES.find((c) => c.id === user.city)!.label), school, user.className && classLabel(user.className, lang)].filter(Boolean).join(" · ")}</p>
         {user.bio && <p className="pc-bio">{user.bio}</p>}
         {!!user.interests?.length && (
           <ul className="pc-tags">{user.interests.map((i) => { const x = INTERESTS.find((y) => y.id === i); return x ? <li key={i}>{tx(x.label)}</li> : null; })}</ul>

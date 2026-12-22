@@ -8,6 +8,8 @@ import { timeAgo } from "../components/ChatRows";
 import { useEscape } from "../components/useEscape";
 import { PageHead } from "../components/PageHead";
 import { Empty } from "../components/Empty";
+import { levelOf } from "../data/practice";
+import { useClassLabel } from "../components/ClassPicker";
 
 const AI_OFFER_AFTER_MIN = 30; // spec §3.4: AI offers help when a request is untaken this long
 
@@ -18,7 +20,9 @@ export default function Help() {
   const [asking, setAsking] = useState(false);
 
   const order = { open: 0, helping: 1, solved: 2 } as const;
-  const list = [...help].sort((a, b) => order[a.status] - order[b.status] || b.at - a.at);
+  const [everyClass, setEveryClass] = useState(false);
+  const classLabel = useClassLabel();
+  const list = [...help].filter((h) => everyClass || !me?.classLevel || levelOf(h) === me.classLevel).sort((a, b) => order[a.status] - order[b.status] || b.at - a.at);
 
   return (
     <main className="page-pad">
@@ -29,6 +33,12 @@ export default function Help() {
         <button className="btn" onClick={() => setAsking(true)}>{t("askForHelp")}</button>
       </PageHead>
 
+      {me?.classLevel && (
+        <label className="every-class">
+          <input type="checkbox" checked={everyClass} onChange={(e) => setEveryClass(e.target.checked)} />
+          {everyClass ? (lang === "bn" ? "সব ক্লাসের প্রশ্ন দেখাচ্ছে" : "Showing every class") : lang === "bn" ? `শুধু ${classLabel(me.classLevel)} · সব ক্লাসের দেখাও` : `Only ${classLabel(me.classLevel)} · show every class`}
+        </label>
+      )}
       {list.length === 0 ? (
         <Empty>{t("noHelp")}</Empty>
       ) : (

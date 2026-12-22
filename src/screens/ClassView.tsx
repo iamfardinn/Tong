@@ -3,6 +3,7 @@ import { classLabel, useLang } from "../i18n";
 import { useStore, sample } from "../data/store";
 import { OfflineBanner, TopBar } from "../components/TopBar";
 import { PageHead } from "../components/PageHead";
+import { unverified } from "../data/syllabus";
 import { Empty } from "../components/Empty";
 
 const isBn = (s: string) => /[\u0980-\u09FF]/.test(s);
@@ -84,6 +85,13 @@ export default function ClassView() {
           ))}
         </ul>
       )}
+      <h2 className="section-title">{lang === "bn" ? "যাচাই করার অধ্যায়" : "Chapters to check"}</h2>
+      <p className="hint" style={{ margin: "0 16px 8px" }}>{lang === "bn" ? "এই অধ্যায়গুলোর নাম চলতি এনসিটিবি বইয়ের সাথে মিলিয়ে দেখুন। ভুল পেলে অ্যাডমিনকে জানান।" : "Please match these chapter names against the current NCTB book and tell the admin about anything wrong."}</p>
+      <ul className="list to-check">
+        {unverified().map(({ subject, chapter }) => (
+          <li key={chapter.id} className="row"><b>{subject.name[lang]}</b> · {chapter.n}. {chapter.name[lang]}</li>
+        ))}
+      </ul>
     </main>
   );
 }

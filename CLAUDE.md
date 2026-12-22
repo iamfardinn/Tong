@@ -24,8 +24,8 @@ can pick up without the earlier conversation.
 ## Backend (Supabase)
 - SQL in `supabase/`, run by hand in the Supabase SQL Editor, in order:
   `schema.sql` → `002_anonymous_rooms.sql` → `003_profile_themes.sql` →
-  `004_scrapbook_default.sql` → `005_personal_profiles.sql` → `006_logins_and_teachers.sql`.
-  1–5 are confirmed run. Check 6 before relying on it.
+  `004_scrapbook_default.sql` → `005_personal_profiles.sql` → `006_logins_and_teachers.sql` →
+  `007_class_and_syllabus.sql`. 1–6 are confirmed run. Check 7 before relying on it.
 - Accounts = **email + password** (`src/data/auth.ts`, `live.ts`). Two portals: students sign up or
   log in on the main page; **teachers log in at `/teacher`**, which turns away non-teachers.
   New profiles are always students (**17+, enforced by the database too**). Only the owner makes
@@ -59,6 +59,19 @@ can pick up without the earlier conversation.
 - Profile personalisation (`src/screens/Profile.tsx`): name, emoji picture, status, bio,
   up to 6 interests, division, batch. Themes button = red palette icon in the top bar.
 - No payments (owner asked to skip the business model for now).
+
+## Class & syllabus (built)
+- Students pick class (6, 7, 8, 9–10 SSC, 11–12 HSC) and, from Class 9, group (science / business /
+  humanities): at sign-up, on the Profile screen ("My class"), changeable any time.
+  `User.classLevel`, `User.group`; DB columns `class_level`, `study_group` (update 7).
+- `src/data/syllabus.ts`: NCTB subjects per class/group with chapters. Chapter lists follow the
+  2012-curriculum SSC/HSC books; `verified: false` ones (higher maths) are listed for teachers in
+  the Class tab. Classes 6–8 and most non-science subjects have no chapters yet — a teacher must add
+  them from the current books. NEVER invent chapters, boards or years.
+- `src/data/bank.ts`: practice questions in six formats (MCQ, i/ii/iii, সৃজনশীল, short, fill, true/false)
+  for SSC Physics, SSC Maths, HSC Physics 1st paper. No board/year tags (none are real board questions).
+- Study tab → "My class & syllabus" (`/practice/syllabus/:subject/:chapter`). The MCQ test, flashcards,
+  help board, chat quiz picker and @AI note all follow the student's class, with "every class" toggles.
 
 ## Ideas the owner was offered next (not started)
 Polls in any chat → cricket match rooms (live score needs a paid data source; hand-updated

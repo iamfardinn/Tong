@@ -19,13 +19,15 @@ type Row = {
   answers: Record<string, number>; deleted: boolean; created_at: string;
 };
 type Reaction = { message_id: string; user_id: string; emoji: string };
-type Profile = { id: string; name: string; role: Role; birth_year: number; theme?: string | null; avatar?: string; status?: string; bio?: string; interests?: string[]; city?: string; batch?: string };
+type Profile = { id: string; name: string; role: Role; birth_year: number; theme?: string | null; avatar?: string; status?: string; bio?: string; interests?: string[]; city?: string; batch?: string; class_level?: string | null; study_group?: string | null };
 
 const toUser = (p: Profile): User => {
   const u: User = { id: p.id, name: p.name, role: p.role, schoolId: LIVE, birthYear: p.birth_year };
   // only what's filled in, so a profile without update 5 still loads
   for (const k of ["theme", "avatar", "status", "bio", "city", "batch"] as const) if (p[k]) u[k] = p[k]!;
   if (p.interests?.length) u.interests = p.interests;
+  if (p.class_level) u.classLevel = p.class_level;
+  if (p.study_group) u.group = p.study_group;
   return u;
 };
 
@@ -49,13 +51,15 @@ export function toMessage(r: Row, me: string, mine: Set<string>, reactions: Reac
 }
 
 /** A new student account. Throws "confirm-email" when Supabase wants the address confirmed first. */
-export async function signUpWithEmail(name: string, birthYear: number, email: string, password: string): Promise<User> {
+export async function signUpWithEmail(name: string, birthYear: number, email: string, password: string, cls?: { classLevel?: string; group?: string }): Promise<User> {
   const { data, error } = await db.auth.signUp({ email, password, options: { data: { name, birth_year: birthYear } } });
   if (error) throw /already|registered/i.test(error.message) ? "email-taken" : /password/i.test(error.message) ? "weak-password" : "network";
   // an existing email comes back with no identities (Supabase hides that it exists)
   if (data.user && !data.user.identities?.length) throw "email-taken";
   if (!data.session || !data.user) throw "confirm-email";
-  return ensureProfile(data.user.id, name, birthYear);
+  const me = await ensureProfile(data.user.id, name, birthYear);
+  if (cls?.classLevel) { await updateProfile(cls).catch(() => {}); return { ...me, ...cls }; }
+  return me;
 }
 
 /** Log in; the teacher portal only lets teacher accounts in. */
@@ -170,10 +174,16 @@ export async function setTheme(theme: string) {
   if (me) await db.from("profiles").update({ theme }).eq("id", me);
 }
 /** Save my profile details (needs database update 5). */
-export async function updateProfile(patch: Partial<Pick<User, "name" | "avatar" | "status" | "bio" | "interests" | "city" | "batch">>) {
+export async function updateProfile(patch: Partial<Pick<User, "name" | "avatar" | "status" | "bio" | "interests" | "city" | "batch" | "classLevel" | "group">>) {
   const { data } = await db.auth.getSession();
   const me = data.session?.user.id;
-  if (me) await db.from("profiles").update(patch).eq("id", me);
+  if (!me) return;
+  // class and group live in columns named for the database (update 7)
+  const { classLevel, group, ...rest } = patch;
+  const row: Record<string, unknown> = { ...rest };
+  if (classLevel !== undefined) row.class_level = classLevel || null;
+  if (group !== undefined) row.study_group = group || null;
+  await db.from("profiles").update(row).eq("id", me);
 }
 export async function report(messageId: string) {
   // a second report of the same message is fine to ignore

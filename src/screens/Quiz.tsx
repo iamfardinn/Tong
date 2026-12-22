@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useBi, useLang } from "../i18n";
 import { sample, useStore } from "../data/store";
-import { questions, type Question } from "../data/practice";
+import { quizPool, type Question } from "../data/practice";
+import { useClassLabel } from "../components/ClassPicker";
 import type { SubjectId } from "../data/types";
 import { TopBar } from "../components/TopBar";
 import { PageHead } from "../components/PageHead";
@@ -21,7 +22,10 @@ export default function Quiz() {
   const { t, lang, num } = useLang();
   const tx = useBi();
   const navigate = useNavigate();
-  const { logQuiz, addCards, cards } = useStore();
+  const { logQuiz, addCards, cards, me } = useStore();
+  const [everyClass, setEveryClass] = useState(false);
+  const classLabel = useClassLabel();
+  const questions = quizPool(everyClass ? undefined : me?.classLevel);
   const [run, setRun] = useState<Item[] | null>(null);
   const [at, setAt] = useState(0);
   const bn = lang === "bn";
@@ -51,9 +55,14 @@ export default function Quiz() {
       {!run && (
         <>
           <h2 className="section-title">{bn ? "কোন বিষয়?" : "Which subject?"}</h2>
+          <label className="every-class">
+            <input type="checkbox" checked={everyClass} onChange={(e) => setEveryClass(e.target.checked)} />
+            {me?.classLevel && !everyClass ? (bn ? `শুধু ${classLabel(me.classLevel)}-এর প্রশ্ন · সব ক্লাসের দেখাও` : `Only ${classLabel(me.classLevel)} questions · show every class`) : bn ? "সব ক্লাসের প্রশ্ন" : "Questions from every class"}
+          </label>
+          {!questions.length && <p className="rows-none">{bn ? "তোমার ক্লাসের প্রশ্ন এখনো আসেনি। সব ক্লাসের প্রশ্ন চালু করে দেখো।" : "No questions for your class yet. Turn on every class to practise anyway."}</p>}
           <div className="picks">
             <button onClick={() => start("all")}><b>{bn ? "সব মিলিয়ে" : "Mixed"}</b>{bn ? `${num(LENGTH)}টি প্রশ্ন` : `${LENGTH} questions`}</button>
-            {subjectIds.map((s) => {
+            {subjectIds.filter((s) => questions.some((q) => q.subject === s)).map((s) => {
               const n = Math.min(LENGTH, questions.filter((q) => q.subject === s).length);
               return <button key={s} onClick={() => start(s)}><b>{sample.subjects[s][lang]}</b>{bn ? `${num(n)}টি প্রশ্ন` : `${n} questions`}</button>;
             })}

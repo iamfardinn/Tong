@@ -2,14 +2,17 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { hasKey, useLang } from "../i18n";
 import { useStore } from "../data/store";
-import { demoTutorReply, parseTutorReply, replyLanguage } from "../data/tutorDemo";
+import { demoTutorReply, forClass, parseTutorReply, replyLanguage } from "../data/tutorDemo";
+import { useClassLabel } from "../components/ClassPicker";
 import { AiPic } from "../components/Avatar";
 import { Composer } from "../components/Composer";
 import { Sensei } from "../components/Ink";
 
 export default function Tutor() {
   const { t } = useLang();
-  const { tutor, tutorSay } = useStore();
+  const { tutor, tutorSay, me } = useStore();
+  const classLabel = useClassLabel();
+  const level = classLabel(me?.classLevel, me?.group);
   const navigate = useNavigate();
   const location = useLocation() as { state?: { question?: string } };
   const scroller = useRef<HTMLDivElement>(null);
@@ -69,7 +72,7 @@ export default function Tutor() {
           return <div key={i} className="msg first from-ai"><div className="bub"><span className="body" lang={replyLanguage(r.text)}>{r.text}</span>{last && r.chips.length > 0 && chips(r.chips)}</div></div>;
         })}
       </div>
-      <Composer key={location.state?.question} initial={location.state?.question} onSend={(q) => say(q, demoTutorReply(q))} busy={thinking} placeholder={t("tutorPh")} />
+      <Composer key={location.state?.question} initial={location.state?.question} onSend={(q) => say(q, forClass(demoTutorReply(q), level, q))} busy={thinking} placeholder={t("tutorPh")} />
     </main>
   );
 }

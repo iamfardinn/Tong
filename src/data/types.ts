@@ -19,6 +19,8 @@ export interface User {
   interests?: string[]; // ids from data/profile.ts
   city?: string;        // division id
   batch?: string;       // "HSC 2026"
+  classLevel?: string;  // "6" | "7" | "8" | "9-10" | "11-12" (data/syllabus.ts)
+  group?: string;       // "science" | "business" | "humanities", from Class 9
 }
 
 export interface School {
@@ -101,6 +103,7 @@ export interface HelpRequest {
   status: "open" | "helping" | "solved";
   helperId?: string;
   answers?: { authorId: string; text: string; at: number }[];
+  level?: string; // the asker's class; untagged = Class 9–10
 }
 
 export interface TutorTurn {

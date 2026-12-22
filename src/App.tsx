@@ -19,6 +19,7 @@ const Planner = lazy(() => import("./screens/Planner"));
 const ClassView = lazy(() => import("./screens/ClassView"));
 const Welcome = lazy(() => import("./screens/Welcome"));
 const Profile = lazy(() => import("./screens/Profile"));
+const Syllabus = lazy(() => import("./screens/Syllabus"));
 
 export default function App() {
   const { me, welcomed } = useStore();
@@ -54,6 +55,9 @@ export default function App() {
             <Route path="/practice/cards" element={<Cards />} />
             <Route path="/practice/quiz" element={<Quiz />} />
             <Route path="/practice/plan" element={<Planner />} />
+            <Route path="/practice/syllabus" element={<Syllabus />} />
+            <Route path="/practice/syllabus/:subject" element={<Syllabus />} />
+            <Route path="/practice/syllabus/:subject/:chapter" element={<Syllabus />} />
             <Route path="/tutor" element={<Navigate to="/chats/ai" replace />} />
             <Route path="/class" element={<ClassView />} />
             <Route path="*" element={<Navigate to="/" replace />} />

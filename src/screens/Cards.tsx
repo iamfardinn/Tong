@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useBi, useLang } from "../i18n";
 import { sample, useStore } from "../data/store";
-import { GAPS, dayKey } from "../data/practice";
+import { GAPS, dayKey, levelOf } from "../data/practice";
 import type { SubjectId } from "../data/types";
 import { TopBar } from "../components/TopBar";
 import { PageHead } from "../components/PageHead";
@@ -12,7 +12,9 @@ import { SubjectPicker } from "../components/SubjectPicker";
 export default function Cards() {
   const { t, lang, num } = useLang();
   const tx = useBi();
-  const { cards, gradeCard, addCards, removeCard } = useStore();
+  const { cards, gradeCard, addCards, removeCard, me } = useStore();
+  const [everyClass, setEveryClass] = useState(false);
+  const mine = (c: { level?: string }) => everyClass || !me?.classLevel || levelOf(c) === me.classLevel;
   const [queue, setQueue] = useState<string[] | null>(null); // card ids left in this review
   const [flipped, setFlipped] = useState(false);
   const [subject, setSubject] = useState<SubjectId>("physics");
@@ -20,7 +22,7 @@ export default function Cards() {
   const [back, setBack] = useState("");
   const bn = lang === "bn";
   const today = dayKey();
-  const due = cards.filter((c) => c.due <= today);
+  const due = cards.filter((c) => c.due <= today && mine(c));
   const card = queue?.length ? cards.find((c) => c.id === queue[0]) : undefined;
 
   function grade(g: "again" | "good" | "easy") {
@@ -60,6 +62,12 @@ export default function Cards() {
       <PageHead kanji="暗記" title={t("cardsTitle")}>
         <Link to="/practice" className="crumb">‹ {t("navPractice")}</Link>
       </PageHead>
+      {me?.classLevel && !card && (
+        <label className="every-class">
+          <input type="checkbox" checked={everyClass} onChange={(e) => setEveryClass(e.target.checked)} />
+          {bn ? "সব ক্লাসের কার্ড দেখাও" : "Show cards from every class"}
+        </label>
+      )}
 
       {card ? (
         <section className="review">

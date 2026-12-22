@@ -1,6 +1,8 @@
 // Starter flashcards and MCQs for SSC-level practice. Written for the demo:
 // a subject teacher should check them before real students rely on them.
 import type { Bi, SubjectId } from "./types";
+import { BANK, MULTI_OPTIONS } from "./bank";
+import { subjectOf } from "./syllabus";
 
 export interface Card {
   id: string;
@@ -9,6 +11,7 @@ export interface Card {
   back: string | Bi;
   box: number; // Leitner box: higher means better known
   due: string; // local date, YYYY-MM-DD
+  level?: string; // class; untagged = Class 9–10
 }
 
 /** Days until a card returns, by box. */
@@ -40,7 +43,7 @@ export const starterCards: Card[] = [
   c("s10", "ict", { bn: "1 বাইট = কত বিট?", en: "1 byte = how many bits?" }, { bn: "8 বিট", en: "8 bits" }),
 ];
 
-export interface Question { id: string; subject: SubjectId; q: string | Bi; options: (string | Bi)[]; why: string | Bi } // options[0] is correct; shown shuffled
+export interface Question { id: string; subject: SubjectId; q: string | Bi; options: (string | Bi)[]; why: string | Bi; level?: string } // options[0] is correct; shown shuffled
 const q = (id: string, subject: SubjectId, text: string | Bi, options: (string | Bi)[], why: string | Bi): Question => ({ id, subject, q: text, options, why });
 export const questions: Question[] = [
   q("p1", "physics", { bn: "5 kg ভরের বস্তুর ত্বরণ 2 m/s² হলে বল কত?", en: "A 5 kg object accelerates at 2 m/s². What is the force?" }, ["10 N", "2.5 N", "7 N", "20 N"], "F = ma = 5 × 2 = 10 N"),
@@ -71,3 +74,23 @@ export const questions: Question[] = [
   q("e2", "english", "I have lived here ___ 2015.", ["since", "for", "from", "at"], { bn: "নির্দিষ্ট শুরুর সময়ের আগে since বসে; সময়ের দৈর্ঘ্যের আগে for।", en: "Use since with a starting point, and for with a length of time." }),
   q("e3", "english", "Passive voice: “Rafi wrote a letter.”", ["A letter was written by Rafi.", "A letter is written by Rafi.", "A letter has written by Rafi.", "A letter was wrote by Rafi."], { bn: "Past simple-এর passive: was/were + past participle", en: "Past simple passive: was/were + past participle" }),
 ];
+
+/** Untagged practice content is Class 9–10 (SSC) level. */
+export const levelOf = (x: { level?: string }) => x.level ?? "9-10";
+
+/** The question bank's MCQs, and its i/ii/iii questions as MCQs, in the shape the test and chats use. */
+const fromBank: Question[] = BANK.flatMap((x): Question[] => {
+  const subject = subjectOf(x.subject)?.topic ?? "physics";
+  if (x.format === "mcq") return [{ id: x.id, subject, q: x.q, options: x.options, why: x.why ?? "", level: x.classLevel }];
+  if (x.format === "multi") {
+    const roman = ["i", "ii", "iii", "iv"];
+    const text = (l: "bn" | "en") => `${x.q[l]}\n${x.statements.map((st, i) => `${roman[i]}. ${st[l]}`).join("\n")}\n${l === "bn" ? "নিচের কোনটি সঠিক?" : "Which is correct?"}`;
+    const options = [MULTI_OPTIONS[x.answer], ...MULTI_OPTIONS.filter((_, i) => i !== x.answer)];
+    return [{ id: x.id, subject, q: { bn: text("bn"), en: text("en") }, options, why: x.why ?? "", level: x.classLevel }];
+  }
+  return [];
+});
+export const allQuestions: Question[] = [...questions, ...fromBank];
+export const findQuestion = (id?: string) => allQuestions.find((x) => x.id === id);
+/** MCQs for a class; no class (or "all") gives everything. */
+export const quizPool = (level?: string) => (level && level !== "all" ? allQuestions.filter((x) => levelOf(x) === level) : allQuestions);

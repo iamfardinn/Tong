@@ -5,6 +5,7 @@ import { useBi, useLang } from "../i18n";
 import { sample, useStore } from "../data/store";
 import { THEMES, loadTheme, themeOf } from "../themes";
 import { ProfileCard } from "../components/ProfileCard";
+import { ClassPicker, classComplete, type ClassChoice } from "../components/ClassPicker";
 
 // My profile: the card others see, and the theme picker. A theme re-skins the
 // whole app for me straight away; classmates see it on my card.
@@ -25,6 +26,7 @@ export default function Profile() {
       </header>
       <ProfileCard user={me} school={school} />
       <p className="hint profile-hint">{bn ? "যে থিম বাছবে, পুরো অ্যাপ সেই রূপে সাজবে। তোমার প্রোফাইল খুললে বন্ধুরাও এটা দেখবে।" : "Your theme dresses the whole app for you. Friends see it when they open your profile."}</p>
+      <MyClass />
       <Personalise />
       <h2 className="section-title">{bn ? "থিম বাছো" : "Pick a theme"}</h2>
       <ul className="theme-grid">
@@ -105,6 +107,28 @@ function Personalise() {
         </div>
 
         <button className="btn btn-block" type="button" disabled={!d.name.trim()} onClick={save}>{saved ? (bn ? "✓ সেভ হয়েছে" : "✓ Saved") : bn ? "সেভ করো" : "Save"}</button>
+      </div>
+    </section>
+  );
+}
+
+/** Class and group: the syllabus, tests, flashcards and help board follow it. */
+function MyClass() {
+  const { lang } = useLang();
+  const { me, updateProfile } = useStore();
+  const bn = lang === "bn";
+  const [v, setV] = useState<ClassChoice>({ classLevel: me?.classLevel ?? "", group: me?.group ?? "" });
+  const [saved, setSaved] = useState(false);
+  const changed = v.classLevel !== (me?.classLevel ?? "") || v.group !== (me?.group ?? "");
+  return (
+    <section className="personal my-class">
+      <h2 className="section-title">{bn ? "আমার ক্লাস" : "My class"}</h2>
+      <div className="form">
+        <p className="hint" style={{ margin: 0 }}>{bn ? "সিলেবাস, পরীক্ষা, ফ্ল্যাশকার্ড আর সাহায্যের প্রশ্ন তোমার ক্লাস অনুযায়ী দেখাবে।" : "Your syllabus, tests, flashcards and help questions follow your class."}</p>
+        <ClassPicker value={v} onChange={(x) => { setV(x); setSaved(false); }} />
+        <button className="btn btn-block" type="button" disabled={!classComplete(v) || (!changed && !saved)} onClick={() => { updateProfile({ classLevel: v.classLevel, group: v.group }); setSaved(true); }}>
+          {saved && !changed ? (bn ? "✓ সেভ হয়েছে" : "✓ Saved") : bn ? "ক্লাস সেভ করো" : "Save class"}
+        </button>
       </div>
     </section>
   );
