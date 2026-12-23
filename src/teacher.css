@@ -124,7 +124,7 @@ html[data-role="teacher"] .nav a { font-size: 13px; }
 .tk-more summary { cursor: pointer; font-weight: 600; color: var(--ink-soft); padding: 6px 0; }
 
 /* student: results card on the Study tab */
-.results-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; background: var(--paper-hi); border: 2px solid var(--ink); color: var(--ink); text-decoration: none; font-size: 26px; }
+.results-card { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; background: var(--paper-hi); border: 2px solid var(--ink); color: var(--ink); text-decoration: none; font-size: 26px; }
 .results-card > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; font-size: 16px; }
 .results-card small { color: var(--ink-soft); font-size: 14px; }
 
