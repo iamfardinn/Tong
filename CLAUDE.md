@@ -25,8 +25,8 @@ can pick up without the earlier conversation.
 - SQL in `supabase/`, run by hand in the Supabase SQL Editor, in order:
   `schema.sql` → `002_anonymous_rooms.sql` → `003_profile_themes.sql` →
   `004_scrapbook_default.sql` → `005_personal_profiles.sql` → `006_logins_and_teachers.sql` →
-  `007_class_and_syllabus.sql` → `008_contacts_teachers_files.sql` → `009_teacher_tools.sql`.
-  1–8 are confirmed run. Check 9 before relying on it (the app copes without it: it just skips those parts).
+  `007_class_and_syllabus.sql` → `008_contacts_teachers_files.sql` → `009_teacher_tools.sql` → `010_study_data.sql`.
+  1–9 are confirmed run. Check 10 before relying on it (the app copes without it: it just skips those parts).
 - Accounts = **email + password** (`src/data/auth.ts`, `live.ts`). Two portals: students sign up or
   log in on the main page; **teachers log in at `/teacher`**, which turns away non-teachers.
   New profiles are always students (**17+, enforced by the database too**). Only the owner makes
@@ -44,6 +44,9 @@ can pick up without the earlier conversation.
 - Photos, voice and files: stored online in the private `chat-files` bucket (update 8), under
   `<chat id>/…`; only members of that chat can upload or open them. Each phone also keeps a copy
   (IndexedDB, `src/data/media.ts`) the first time a file is opened.
+- Each student's flashcards, planner, streak and saved/helpful notes are saved online (`study_data`,
+  update 10): loaded once per sign-in (online wins), then saved 1.5 s after a change. Before update 10
+  they stay on the phone and sign-out warns that they will be cleared.
 - Not stored online yet: Study Mode timers, student notes, AI tutor answers, moving files between boxes (kept per phone).
   No push notifications.
 

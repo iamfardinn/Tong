@@ -280,3 +280,14 @@ export const deletePayment = (chatId: string, studentId: string, month: string) 
 export const postNotice = (n: Notice) => must(db.from("notices").insert({ chat_id: n.chatId, text: n.text }));
 export const deleteNotice = (id: string) => must(db.from("notices").delete().eq("id", id));
 export const saveRoutine = (r: Routine) => must(db.from("routines").upsert({ chat_id: r.chatId, slots: r.slots, updated_at: new Date().toISOString() }));
+
+// ---------- my own study data (update 10): flashcards, planner, streak, saved notes ----------
+type Study = Record<string, unknown>;
+/** null: nothing saved yet; undefined: update 10 not run yet. */
+export async function loadStudy(): Promise<Study | null | undefined> {
+  const { data, error } = await db.from("study_data").select("data").maybeSingle();
+  if (error) return undefined;
+  return data ? (data as { data: Study }).data : null;
+}
+// the id is sent so a second save updates the row instead of clashing with it
+export const saveStudy = (userId: string, data: Study) => must(db.from("study_data").upsert({ user_id: userId, data, updated_at: new Date().toISOString() }));

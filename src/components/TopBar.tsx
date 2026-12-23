@@ -8,7 +8,7 @@ import { useClassLabel } from "./ClassPicker";
 
 export function TopBar() {
   const { t, lang, setLang } = useLang();
-  const { me, signOut } = useStore();
+  const { me, signOut, studySynced } = useStore();
   const myClass = useClassLabel();
   const [menu, setMenu] = useState(false);
   const [sure, setSure] = useState(false);
@@ -47,7 +47,7 @@ export function TopBar() {
                 <button aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
               </div>
               <Link to="/profile" className="btn btn-block" onClick={() => setMenu(false)}>{lang === "bn" ? "আমার প্রোফাইল ও থিম" : "My profile & themes"}</Link>
-              {sure && <p className="error" role="alert" style={{ margin: 0 }}>{t("signOutSure")}</p>}
+              {sure && <p className={studySynced ? "hint" : "error"} role="alert" style={{ margin: 0 }}>{studySynced ? (lang === "bn" ? "নিশ্চিত? আবার \"সাইন আউট\" চাপো। কিছুই মুছবে না, সব অনলাইনে রাখা আছে। আবার লগইন করলেই পাবে।" : "Sure? Tap Sign out again. Nothing is deleted: everything is saved online for when you log back in.") : t("signOutSure")}</p>}
               <button className="btn btn-ghost btn-block" onClick={() => (sure ? signOut() : setSure(true))}>{t("signOut")}</button>
               <small className="build-stamp">{lang === "bn" ? "ভার্সন" : "Version"} {__BUILD__}</small>
             </div>

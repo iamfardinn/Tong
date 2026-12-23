@@ -176,6 +176,35 @@ function useStoreState() {
     }
   }, [s]);
 
+  // Live: flashcards, planner, streak and saved notes are kept online too (update 10),
+  // so signing out or changing phone loses nothing. Loaded once per sign-in, then saved
+  // a moment after each change. Until it has loaded, nothing is written (no overwriting).
+  const [studySynced, setStudySynced] = useState(false);
+  const studyFor = useRef<string | null>(null);
+  const studyData = { cards: s.cards, days: s.days, goalMin: s.goalMin, tasks: s.tasks, exams: s.exams, savedIds: s.savedIds, helpfulIds: s.helpfulIds };
+  const studyJson = JSON.stringify(studyData);
+  useEffect(() => {
+    const id = s.me?.id;
+    if (!IS_LIVE || !id || studyFor.current === id) return;
+    studyFor.current = id;
+    setStudySynced(false);
+    void live().then(async (L) => {
+      const row = await L.loadStudy();
+      if (row === undefined || studyFor.current !== id) return; // update 10 not run yet
+      if (row) setS((p) => ({ ...p, ...row }));
+      else await L.saveStudy(id, JSON.parse(studyJson)); // first time: keep what this phone has
+      setStudySynced(true);
+    }).catch(() => {});
+    // studyJson is read once here on purpose
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s.me?.id]);
+  useEffect(() => {
+    if (!IS_LIVE || !studySynced || !s.me) return;
+    const id = s.me.id;
+    const t = setTimeout(() => void live().then((L) => L.saveStudy(id, JSON.parse(studyJson))).catch(() => {}), 1500);
+    return () => clearTimeout(t);
+  }, [studyJson, studySynced, s.me]);
+
   // Live: load my chats, then follow changes as they happen.
   const reload = useCallback(async () => {
     if (!IS_LIVE || !s.me) return;
@@ -268,6 +297,7 @@ function useStoreState() {
 
   return {
     ...s,
+    studySynced,
     online,
     userById,
     hidden: (m: Message) => hides(s, m),
@@ -289,6 +319,8 @@ function useStoreState() {
       }));
     },
     signOut() {
+      studyFor.current = null;
+      setStudySynced(false);
       if (IS_LIVE) void live().then((L) => L.signOut());
       localStorage.removeItem(KEY);
       void clearMedia();
