@@ -20,7 +20,7 @@ type Row = {
   answers: Record<string, number>; deleted: boolean; created_at: string; media?: Media | null;
 };
 type Reaction = { message_id: string; user_id: string; emoji: string };
-type Profile = { id: string; name: string; role: Role; birth_year: number; theme?: string | null; avatar?: string; status?: string; bio?: string; interests?: string[]; city?: string; batch?: string; class_level?: string | null; study_group?: string | null };
+type Profile = { id: string; name: string; role: Role; birth_year: number; theme?: string | null; avatar?: string; status?: string; bio?: string; interests?: string[]; city?: string; batch?: string; class_level?: string | null; study_group?: string | null; cha_points?: number; show_level?: boolean; frame?: User["frame"]; name_color?: User["nameColor"] };
 
 const toUser = (p: Profile): User => {
   const u: User = { id: p.id, name: p.name, role: p.role, schoolId: LIVE, birthYear: p.birth_year };
@@ -29,6 +29,10 @@ const toUser = (p: Profile): User => {
   if (p.interests?.length) u.interests = p.interests;
   if (p.class_level) u.classLevel = p.class_level;
   if (p.study_group) u.group = p.study_group;
+  if (typeof p.cha_points === "number") u.chaPoints = p.cha_points;
+  if (p.show_level === false) u.showLevel = false;
+  if (p.frame && p.frame !== "none") u.frame = p.frame;
+  if (p.name_color && p.name_color !== "auto") u.nameColor = p.name_color;
   return u;
 };
 
@@ -220,13 +224,15 @@ export async function setTheme(theme: string) {
   if (me) await db.from("profiles").update({ theme }).eq("id", me);
 }
 /** Save my profile details (needs database update 5). */
-export async function updateProfile(patch: Partial<Pick<User, "name" | "avatar" | "status" | "bio" | "interests" | "city" | "batch" | "classLevel" | "group">>) {
+export async function updateProfile(patch: Partial<Pick<User, "name" | "avatar" | "status" | "bio" | "interests" | "city" | "batch" | "classLevel" | "group" | "showLevel" | "frame" | "nameColor">>) {
   const { data } = await db.auth.getSession();
   const me = data.session?.user.id;
   if (!me) return;
   // class and group live in columns named for the database (update 7)
-  const { classLevel, group, ...rest } = patch;
+  const { classLevel, group, showLevel, nameColor, ...rest } = patch;
   const row: Record<string, unknown> = { ...rest };
+  if (showLevel !== undefined) row.show_level = showLevel;
+  if (nameColor !== undefined) row.name_color = nameColor;
   if (classLevel !== undefined) row.class_level = classLevel || null;
   if (group !== undefined) row.study_group = group || null;
   await db.from("profiles").update(row).eq("id", me);
@@ -291,3 +297,9 @@ export async function loadStudy(): Promise<Study | null | undefined> {
 }
 // the id is sent so a second save updates the row instead of clashing with it
 export const saveStudy = (userId: string, data: Study) => must(db.from("study_data").upsert({ user_id: userId, data, updated_at: new Date().toISOString() }));
+
+/** Cha points for a finished study session (update 11). Returns my new total, or undefined. */
+export async function studyDone(): Promise<number | undefined> {
+  const { data, error } = await db.rpc("study_done");
+  return error ? undefined : (data as number);
+}

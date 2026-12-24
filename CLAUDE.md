@@ -25,8 +25,8 @@ can pick up without the earlier conversation.
 - SQL in `supabase/`, run by hand in the Supabase SQL Editor, in order:
   `schema.sql` → `002_anonymous_rooms.sql` → `003_profile_themes.sql` →
   `004_scrapbook_default.sql` → `005_personal_profiles.sql` → `006_logins_and_teachers.sql` →
-  `007_class_and_syllabus.sql` → `008_contacts_teachers_files.sql` → `009_teacher_tools.sql` → `010_study_data.sql`.
-  1–9 are confirmed run. Check 10 before relying on it (the app copes without it: it just skips those parts).
+  `007_class_and_syllabus.sql` → `008_contacts_teachers_files.sql` → `009_teacher_tools.sql` → `010_study_data.sql` → `011_cha_points.sql`.
+  1–10 are confirmed run. Check 11 before relying on it (the app copes without it: it just skips those parts).
 - Accounts = **email + password** (`src/data/auth.ts`, `live.ts`). Two portals: students sign up or
   log in on the main page; **teachers log in at `/teacher`**, which turns away non-teachers.
   New profiles are always students (**17+, enforced by the database too**). Only the owner makes
@@ -87,6 +87,18 @@ can pick up without the earlier conversation.
   - **Share notes** (`/teachers`, `src/screens/TeachersRoom.tsx`): one text, "Only me" or "My students",
     and "Share with students" posts it into chosen batches. Students read shared notes in Notes → From teachers.
 - Logic in `src/data/teacher.ts`; database in update 9 (students only ever get their own marks/fees).
+
+## Cha points ☕ (karma)
+- `src/data/karma.ts` + update 11. Points are counted **only by the database** (triggers + `study_done()`),
+  never by the phone; `cha_points` can't be updated by users. Earn: +1 per reaction received (20/day, once
+  per person per message), +2 first group message of the day, +2 per file/photo shared in a group (10/day),
+  +3 per finished study session (3/day). **Anonymous messages earn nothing** (points moving after an
+  anonymous message got a reaction would give the writer away). Teachers have no badge.
+- Levels: ☕ নতুন খদ্দের 0 · 🫖 নিয়মিত 50 · 🍪 আড্ডাবাজ 200 · 🔥 টং-এর তারকা 500 · 👑 টং-মালিক 1500.
+  Unlocks (checked by the database too): frames paper L2, ink L3, gold L5; name colours red/blue L2,
+  green L3, gold L4. Badge next to names in groups and on the profile card; others see the level, not
+  the points; "show my level" can be turned off. No leaderboards (on purpose).
+- Profile → Cha points section. Demo mode applies the same rules locally.
 
 ## Contacts and My boxes
 - New chat sheet: search by name, **+ Add** to save a contact, "My contacts" first, then

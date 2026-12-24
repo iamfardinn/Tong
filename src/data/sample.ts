@@ -28,14 +28,14 @@ export const classCodes: Record<string, { schoolId: string; className: string; r
 };
 
 export const users: User[] = [
-  { id: "rafi", name: "Rafi", role: "student", schoolId: "shapla", className: "Class 9", theme: "street" },
-  { id: "nadia", name: "Nadia", role: "student", schoolId: "shapla", className: "Class 9", theme: "zine" },
-  { id: "tanvir", name: "Tanvir", role: "student", schoolId: "shapla", className: "Class 9", theme: "powerup" },
-  { id: "mitu", name: "Mitu", role: "student", schoolId: "kadam", className: "Class 10" },
+  { id: "rafi", name: "Rafi", role: "student", schoolId: "shapla", className: "Class 9", theme: "street", chaPoints: 230 },
+  { id: "nadia", name: "Nadia", role: "student", schoolId: "shapla", className: "Class 9", theme: "zine", chaPoints: 620, frame: "ink", nameColor: "green" },
+  { id: "tanvir", name: "Tanvir", role: "student", schoolId: "shapla", className: "Class 9", theme: "powerup", chaPoints: 60 },
+  { id: "mitu", name: "Mitu", role: "student", schoolId: "kadam", className: "Class 10", chaPoints: 20 },
   { id: "rahman", name: "Mr. Rahman", role: "teacher", schoolId: "shapla", theme: "pitwall" },
   // the demo student account, so teachers see her in their class too
-  { id: "me", name: "Mithila", role: "student", schoolId: "shapla", className: "Class 9", classLevel: "9-10", group: "science" },
-  { id: "arif", name: "Arif", role: "student", schoolId: "kadam", className: "Class 10" },
+  { id: "me", name: "Mithila", role: "student", schoolId: "shapla", className: "Class 9", classLevel: "9-10", group: "science", chaPoints: 180 },
+  { id: "arif", name: "Arif", role: "student", schoolId: "kadam", className: "Class 10", chaPoints: 1600, frame: "gold", nameColor: "gold" },
   { id: "ai", name: "AI tutor", role: "student", schoolId: null }, // answers in groups when someone writes @AI
 ];
 

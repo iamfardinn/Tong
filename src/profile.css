@@ -236,3 +236,34 @@
 .gone-file { opacity: .75; }
 .person-row { padding-right: 4px; }
 .build-stamp { display: block; text-align: center; color: var(--ink-soft); font-size: 11px; opacity: .8; }
+
+/* cha points */
+.cha .cha-head { display: flex; align-items: center; gap: 12px; }
+.cha-icon { font-size: 40px; line-height: 1; }
+.cha-head b { display: block; font-size: 20px; }
+.cha-head small { color: var(--ink-soft); }
+.cha-bar { height: 12px; border-radius: 99px; background: var(--paper-lo); border: 1px solid var(--line); overflow: hidden; }
+.cha-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--sun), var(--rust)); border-radius: inherit; transition: width .4s; }
+.cha-how summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+.cha-how ul { margin: 6px 0; padding-left: 4px; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.cha-how ul b { display: inline-block; min-width: 34px; color: var(--rust-text); }
+.cha-levels { margin: 6px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 2px; }
+.cha-levels li.now { font-weight: 700; }
+.cha-levels small { color: var(--ink-soft); }
+.cha-pick { padding: 0; flex-wrap: wrap; }
+.cha-pick button:disabled { opacity: .55; }
+.cha-toggle { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.cha-toggle input { width: 20px; height: 20px; }
+/* level badge next to names */
+.who .lvl { margin-left: 4px; font-size: 13px; }
+.pc-level { display: inline-block; margin: 2px 0 6px; padding: 2px 10px; border-radius: 99px; background: color-mix(in srgb, var(--sun) 20%, var(--paper-hi)); color: var(--ink); font-size: 13px; font-weight: 700; }
+/* name colours (unlocked by level) */
+.who.nc-red, .nc-chip.nc-red { color: #c62828; }
+.who.nc-blue, .nc-chip.nc-blue { color: #1e5bb8; }
+.who.nc-green, .nc-chip.nc-green { color: #2e7d32; }
+.who.nc-gold, .nc-chip.nc-gold { color: #a87800; }
+@media (prefers-color-scheme: dark) { .who.nc-red { color: #ff8a80; } .who.nc-blue { color: #82b1ff; } .who.nc-green { color: #81c784; } .who.nc-gold { color: #ffd54f; } }
+/* picture frames (unlocked by level) */
+.pic.frame-paper, .pc-avatar.frame-paper { box-shadow: 0 0 0 2px #fffaf0, 0 0 0 4px #c9b58f; }
+.pic.frame-ink, .pc-avatar.frame-ink { box-shadow: 0 0 0 2px var(--paper-hi), 0 0 0 4px #1b1b1b; }
+.pic.frame-gold, .pc-avatar.frame-gold { box-shadow: 0 0 0 2px #fff3c4, 0 0 0 4px #d4a017, 0 0 10px 2px rgba(212, 160, 23, .55); }

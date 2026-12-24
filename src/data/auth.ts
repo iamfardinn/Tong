@@ -15,7 +15,7 @@ export const DEMO_ACCOUNTS = {
 const KEY = "tong-demo-accounts";
 type Saved = Record<string, { password: string; user: User }>;
 const seeded: Saved = {
-  [DEMO_ACCOUNTS.student.email]: { password: DEMO_ACCOUNTS.student.password, user: { id: "me", name: "Mithila", role: "student", schoolId: "shapla", className: "Class 9", birthYear: 2006, classLevel: "9-10", group: "science" } },
+  [DEMO_ACCOUNTS.student.email]: { password: DEMO_ACCOUNTS.student.password, user: { id: "me", name: "Mithila", role: "student", schoolId: "shapla", className: "Class 9", birthYear: 2006, classLevel: "9-10", group: "science" , chaPoints: 180} },
   [DEMO_ACCOUNTS.teacher.email]: { password: DEMO_ACCOUNTS.teacher.password, user: { id: "rahman", name: "Mr. Rahman", role: "teacher", schoolId: "shapla", birthYear: 1985, theme: "pitwall" } },
 };
 const demoAccounts = (): Saved => { try { return { ...seeded, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") }; } catch { return seeded; } };

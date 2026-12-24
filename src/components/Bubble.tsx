@@ -7,6 +7,7 @@ import { useMediaUrl } from "../data/media";
 import type { Media, Message } from "../data/types";
 import { Mascot, type Mood, type Who } from "./Mascot";
 import { WordSticker, WORDS } from "./Ink";
+import { badgeOf } from "../data/karma";
 import { hue } from "./Avatar";
 
 const isBn = (s: string) => /[\u0980-\u09FF]/.test(s);
@@ -114,6 +115,7 @@ function QuizCard({ m }: { m: Message }) {
 }
 
 export function Bubble({ m, first, group, onMenu, onQuote }: { m: Message; first: boolean; group: boolean; onMenu: () => void; onQuote: (id: string) => void }) {
+  const tx = useBi();
   const { t, lang, num } = useLang();
   const { me, userById, messages, react } = useStore();
   const preview = usePreview();
@@ -130,8 +132,9 @@ export function Bubble({ m, first, group, onMenu, onQuote }: { m: Message; first
       onContextMenu={(e) => { if (m.deleted) return; e.preventDefault(); onMenu(); }}>
       <div className="bub">
         {first && !mine && group && (
-          <span className={m.anon ? "who masked" : `who ink-${hue(m.authorId)}`}>
+          <span className={m.anon ? "who masked" : author?.nameColor ? `who nc-${author.nameColor}` : `who ink-${hue(m.authorId)}`}>
             {m.anon && <Mask />}{authorOf(m, false)}
+            {!m.anon && badgeOf(author) && <span className="lvl" title={tx(badgeOf(author)!.name)} aria-label={tx(badgeOf(author)!.name)}>{badgeOf(author)!.icon}</span>}
             {author?.role === "teacher" && !m.anon && <span className="tag">{t("teacherBadge")}</span>}
           </span>
         )}

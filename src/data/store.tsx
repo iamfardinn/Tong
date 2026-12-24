@@ -147,6 +147,7 @@ function initial(): State {
 }
 
 const uid = () => Math.random().toString(36).slice(2, 10);
+const awardedFocus = new Set<number>();
 
 export function useOnline() {
   const [online, setOnline] = useState(navigator.onLine);
@@ -216,6 +217,8 @@ function useStoreState() {
       setS((p) => ({
         ...p,
         people: snap.people,
+        // my cha points are counted by the database
+        me: p.me ? { ...p.me, chaPoints: snap.people.find((u) => u.id === me)?.chaPoints ?? p.me.chaPoints } : p.me,
         contacts: snap.contacts ?? p.contacts,
         teacherNotes: snap.teacherNotes ?? p.teacherNotes,
         classExams: snap.classExams ?? p.classExams,
@@ -282,7 +285,13 @@ function useStoreState() {
       setS((p) => {
         if (!p.focus || p.focus.endsAt > Date.now()) return p;
         const min = Math.round((p.focus.endsAt - p.focus.startedAt) / 60_000);
-        return { ...p, focus: null, focusDone: min, days: logDay(p, { min }) };
+        // a finished session earns cha points: counted by the database live, here in the demo
+        if (IS_LIVE && !awardedFocus.has(p.focus.startedAt)) {
+          awardedFocus.add(p.focus.startedAt); // updaters can run twice; award once
+          void live().then((L) => L.studyDone()).then((pts) => { if (typeof pts === "number") setS((q) => (q.me ? { ...q, me: { ...q.me, chaPoints: pts } } : q)); }, () => {});
+        }
+        const me = p.me && !IS_LIVE ? { ...p.me, chaPoints: (p.me.chaPoints ?? 0) + 3 } : p.me;
+        return { ...p, me, focus: null, focusDone: min, days: logDay(p, { min }) };
       });
     const id = setTimeout(finish, Math.max(0, s.focus.endsAt - Date.now()) + 50);
     // phones pause timers in the background, so check again on return
@@ -330,7 +339,15 @@ function useStoreState() {
       if (!s.me) return;
       if (s.chats.find((c) => c.id === chatId)?.anonOnly) extra = { ...extra, anon: true };
       const m: Message = { ...extra, id: (IS_LIVE ? "out-" : "") + uid(), chatId, authorId: s.me.id, text, at: Date.now(), status: navigator.onLine && !IS_LIVE ? "sent" : "queued" };
-      setS((p) => ({ ...p, messages: [...p.messages, m] }));
+      // demo only: the same cha-point rules the database uses live (first group message of the day, files)
+      let pts = 0;
+      const isGroup = (id: string) => s.chats.find((c) => c.id === id)?.kind === "group";
+      if (!IS_LIVE && isGroup(chatId) && !m.anon) {
+        const dayStart = new Date().setHours(0, 0, 0, 0);
+        if (!s.messages.some((x) => x.authorId === s.me!.id && !x.anon && x.at >= dayStart && isGroup(x.chatId))) pts += 2;
+        if (m.media && m.media.kind !== "voice") pts += 2;
+      }
+      setS((p) => ({ ...p, messages: [...p.messages, m], me: pts && p.me ? { ...p.me, chaPoints: (p.me.chaPoints ?? 0) + pts } : p.me }));
       if (IS_LIVE) void flush([m]);
       if (!asksAi(text) || !navigator.onLine) return;
       // the AI only reads messages that call it by name
@@ -640,7 +657,7 @@ function useStoreState() {
       setS((p) => ({ ...p, notes: p.notes.map((n) => (n.id === id ? { ...n, verifiedBy: n.verifiedBy ? undefined : me.id } : n)) }));
     },
     /** Change my name, status, bio and the rest of my profile. */
-    updateProfile(patch: Partial<Pick<User, "name" | "avatar" | "status" | "bio" | "interests" | "city" | "batch" | "classLevel" | "group">>) {
+    updateProfile(patch: Partial<Pick<User, "name" | "avatar" | "status" | "bio" | "interests" | "city" | "batch" | "classLevel" | "group" | "showLevel" | "frame" | "nameColor">>) {
       if (!s.me) return;
       setS((p) => (p.me ? { ...p, me: { ...p.me, ...patch } } : p));
       if (IS_LIVE) void live().then((L) => L.updateProfile(patch)).catch(() => {});

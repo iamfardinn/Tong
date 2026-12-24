@@ -21,6 +21,11 @@ export interface User {
   batch?: string;       // "HSC 2026"
   classLevel?: string;  // "6" | "7" | "8" | "9-10" | "11-12" (data/syllabus.ts)
   group?: string;       // "science" | "business" | "humanities", from Class 9
+  // cha points (update 11): counted by the database; the rest are the person's own choices
+  chaPoints?: number;
+  showLevel?: boolean;  // false hides the level badge from others
+  frame?: "none" | "paper" | "ink" | "gold";
+  nameColor?: "auto" | "red" | "blue" | "green" | "gold";
 }
 
 export interface School {
