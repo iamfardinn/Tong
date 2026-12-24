@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { lazy, Suspense, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useBi, useLang } from "../i18n";
 import type { Bi, GroupType, User } from "../data/types";
 import { useStore } from "../data/store";
@@ -9,9 +9,12 @@ import { UserPic } from "../components/Avatar";
 import { Sheet } from "../components/Sheet";
 import { Mask } from "../components/Bubble";
 
+import { levelOf } from "../data/karma";
+const ChaIntro = lazy(() => import("./Levels").then((m) => ({ default: m.ChaIntro })));
+
 export default function Chats({ anon = false }: { anon?: boolean }) {
   const { t, lang } = useLang();
-  const { me } = useStore();
+  const { me, chaIntroSeen, seeChaIntro } = useStore();
   const bn = lang === "bn";
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
@@ -34,6 +37,7 @@ export default function Chats({ anon = false }: { anon?: boolean }) {
         {me?.schoolId && !anon && (
           <div className="chats-filter" role="group" aria-label={bn ? "বাছাই" : "Filter"}>
             {filters.map(([k, label]) => <button key={k} aria-pressed={filter === k} onClick={() => setFilter(k)}>{label}</button>)}
+            <Link to="/levels" className="levels-btn" aria-label={bn ? "চা-পয়েন্ট ও লেভেল" : "Cha points & levels"}>{me?.role === "teacher" ? "☕" : levelOf(me?.chaPoints).icon} {bn ? "লেভেল" : "Levels"}</Link>
           </div>
         )}
       </div>
@@ -45,6 +49,9 @@ export default function Chats({ anon = false }: { anon?: boolean }) {
         </button>
       )}
       {adding && (anon ? <NewRoom onClose={() => setAdding(false)} /> : <NewChat onClose={() => setAdding(false)} />)}
+      {!anon && me?.role === "student" && !chaIntroSeen && (
+        <Suspense fallback={null}><ChaIntro onClose={seeChaIntro} /></Suspense>
+      )}
     </main>
   );
 }

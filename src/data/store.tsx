@@ -41,6 +41,7 @@ interface State {
   contacts: string[];               // people I saved, by user id
   teacherNotes: TeacherNote[];      // teachers: all; students: only the public parts
   fileBoxes: Record<string, Box>;   // media id → box I moved it to
+  chaIntroSeen?: boolean;           // the one-time cha points pop-up
   classExams: ClassExam[];          // teachers: theirs; students: their own marks, once sent
   feePlans: FeePlan[];
   feePayments: FeePayment[];        // students: only their own
@@ -182,7 +183,7 @@ function useStoreState() {
   // a moment after each change. Until it has loaded, nothing is written (no overwriting).
   const [studySynced, setStudySynced] = useState(false);
   const studyFor = useRef<string | null>(null);
-  const studyData = { cards: s.cards, days: s.days, goalMin: s.goalMin, tasks: s.tasks, exams: s.exams, savedIds: s.savedIds, helpfulIds: s.helpfulIds };
+  const studyData = { cards: s.cards, days: s.days, goalMin: s.goalMin, tasks: s.tasks, exams: s.exams, savedIds: s.savedIds, helpfulIds: s.helpfulIds, chaIntroSeen: s.chaIntroSeen };
   const studyJson = JSON.stringify(studyData);
   useEffect(() => {
     const id = s.me?.id;
@@ -498,6 +499,9 @@ function useStoreState() {
       const r: Routine = { chatId, teacherId: s.me.id, slots: [...slots].sort((a, b) => a.day - b.day || a.time.localeCompare(b.time)) };
       setS((p) => ({ ...p, routines: [r, ...p.routines.filter((x) => x.chatId !== chatId)] }));
       if (IS_LIVE) void live().then((L) => L.saveRoutine(r)).catch(() => {});
+    },
+    seeChaIntro() {
+      setS((p) => ({ ...p, chaIntroSeen: true }));
     },
     /** Move a file into another box (only for me). */
     setFileBox(mediaId: string, box: Box) {

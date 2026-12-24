@@ -27,6 +27,7 @@ const Fees = lazy(() => import("./screens/Fees"));
 const Notices = lazy(() => import("./screens/Notices"));
 const Routine = lazy(() => import("./screens/Routine"));
 const MyResults = lazy(() => import("./screens/MyResults"));
+const Levels = lazy(() => import("./screens/Levels"));
 const Boxes = lazy(() => import("./screens/Boxes"));
 
 export default function App() {
@@ -63,6 +64,7 @@ export default function App() {
             <Route path="/help" element={<Help />} />
             <Route path="/practice" element={teacher ? <Navigate to="/work" replace /> : <Practice />} />
             <Route path="/practice/results" element={<MyResults />} />
+            <Route path="/levels" element={<Levels />} />
             <Route path="/work" element={<Work />} />
             <Route path="/work/marks" element={<Marks />} />
             <Route path="/work/marks/:id" element={<Marks />} />

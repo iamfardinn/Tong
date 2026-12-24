@@ -98,7 +98,11 @@ can pick up without the earlier conversation.
   Unlocks (checked by the database too): frames paper L2, ink L3, gold L5; name colours red/blue L2,
   green L3, gold L4. Badge next to names in groups and on the profile card; others see the level, not
   the points; "show my level" can be turned off. No leaderboards (on purpose).
-- Profile → Cha points section. Demo mode applies the same rules locally.
+- Own page **/levels** (`src/screens/Levels.tsx`): level, progress, every level's requirement and unlocks,
+  how to earn, frame/name-colour/badge choices. Reached from the **☕ Levels** button on the Chats screen
+  (next to the All/Unread/Groups filters) and a link on the Profile. A one-time pop-up (`ChaIntro`)
+  explains cha points the first time a student opens Chats (`chaIntroSeen`, synced with study data).
+  Demo mode applies the same point rules locally.
 
 ## Contacts and My boxes
 - New chat sheet: search by name, **+ Add** to save a contact, "My contacts" first, then

@@ -267,3 +267,31 @@
 .pic.frame-paper, .pc-avatar.frame-paper { box-shadow: 0 0 0 2px #fffaf0, 0 0 0 4px #c9b58f; }
 .pic.frame-ink, .pc-avatar.frame-ink { box-shadow: 0 0 0 2px var(--paper-hi), 0 0 0 4px #1b1b1b; }
 .pic.frame-gold, .pc-avatar.frame-gold { box-shadow: 0 0 0 2px #fff3c4, 0 0 0 4px #d4a017, 0 0 10px 2px rgba(212, 160, 23, .55); }
+
+/* cha points: link on the profile, Levels button on Chats, the page, and the one-time pop-up */
+.cha-link { display: flex; align-items: center; gap: 12px; margin: 4px 16px 12px; padding: 12px 14px; border-radius: var(--r); background: var(--paper-hi); border: 2px solid var(--ink); color: var(--ink); text-decoration: none; font-size: 26px; }
+.cha-link > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; font-size: 16px; }
+.cha-link small { color: var(--ink-soft); font-size: 13px; }
+.levels-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--line); background: color-mix(in srgb, var(--sun) 18%, var(--paper-hi)); color: var(--ink); font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.levels-page .personal { margin: 0 16px 24px; }
+.lv-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.lv-list li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--paper-hi); border: 1px solid var(--line); }
+.lv-list li > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lv-list li small { color: var(--ink-soft); }
+.lv-list li.now { border: 2px solid var(--ink); background: color-mix(in srgb, var(--sun) 14%, var(--paper-hi)); }
+.lv-list li.done { opacity: .75; }
+.lv-icon { font-size: 28px; line-height: 1; }
+.cha-earn { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.cha-earn b { display: inline-block; min-width: 34px; color: var(--rust-text); }
+.cha-intro { padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.cha-intro h2 { margin: 0; font: 400 28px/1.1 var(--display); }
+:lang(bn) .cha-intro h2 { font-weight: 700; }
+.cha-intro p { margin: 0; line-height: 1.5; }
+.cha-intro-cup { font-size: 52px; line-height: 1; animation: cha-steam 1.6s ease-in-out 2; }
+@keyframes cha-steam { 50% { transform: translateY(-6px) rotate(-6deg); } }
+@media (prefers-reduced-motion: reduce) { .cha-intro-cup { animation: none; } }
+.cha-intro-steps { list-style: none; margin: 0; padding: 0; display: flex; justify-content: space-between; gap: 4px; }
+.cha-intro-steps li { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; font-weight: 600; }
+.cha-intro-steps li span { font-size: 24px; }
+.cha-intro-steps small { color: var(--ink-soft); }
+@media (min-width: 960px) { .cha-link { margin-left: 28px; margin-right: 28px; max-width: 700px; } .levels-page .personal { margin: 0 28px 32px; } }
