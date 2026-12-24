@@ -104,6 +104,15 @@ can pick up without the earlier conversation.
   explains cha points the first time a student opens Chats (`chaIntroSeen`, synced with study data).
   Demo mode applies the same point rules locally.
 
+## Message sound
+- `src/sound.ts`: three soft sounds made with Web Audio (no files): ☕ চায়ের কাপ (default), 🌧️ বৃষ্টির ফোঁটা,
+  🎶 বাঁশি. Gentle on purpose (soft attack, slow fade, pentatonic notes, faint echo).
+- `src/components/SoundWatcher.tsx` plays it for new messages from others: never my own, old, muted or
+  hidden ones; max once per 4 s; half volume in the open chat; quiet hours 12 am–7 am (on by default).
+- Settings on the Profile page (on/off, sound with preview, volume, quiet hours), synced with study data.
+- Only works while the app is open. Push notifications (app closed) are not built; phones would use their
+  own system sound for those.
+
 ## Contacts and My boxes
 - New chat sheet: search by name, **+ Add** to save a contact, "My contacts" first, then
   classmates (teachers: "Students in my class"). Table `contacts` (update 8).

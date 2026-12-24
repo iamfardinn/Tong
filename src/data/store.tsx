@@ -7,6 +7,7 @@ import { demoTutorReply, forClass, parseTutorReply } from "./tutorDemo";
 import { CLASSES } from "./syllabus";
 import type { Chat, ClassExam, FeePayment, FeePlan, GroupType, HelpRequest, Message, Note, Notice, PayMethod, Routine, RoutineSlot, SubjectId, TeacherNote, TutorTurn, User } from "./types";
 import type { Box } from "./boxes";
+import { DEFAULT_SOUND, type SoundPrefs } from "../sound";
 import * as sample from "./sample";
 
 /** Connected to the real backend? */
@@ -42,6 +43,7 @@ interface State {
   teacherNotes: TeacherNote[];      // teachers: all; students: only the public parts
   fileBoxes: Record<string, Box>;   // media id → box I moved it to
   chaIntroSeen?: boolean;           // the one-time cha points pop-up
+  sound?: SoundPrefs;               // notification sound settings
   classExams: ClassExam[];          // teachers: theirs; students: their own marks, once sent
   feePlans: FeePlan[];
   feePayments: FeePayment[];        // students: only their own
@@ -183,7 +185,7 @@ function useStoreState() {
   // a moment after each change. Until it has loaded, nothing is written (no overwriting).
   const [studySynced, setStudySynced] = useState(false);
   const studyFor = useRef<string | null>(null);
-  const studyData = { cards: s.cards, days: s.days, goalMin: s.goalMin, tasks: s.tasks, exams: s.exams, savedIds: s.savedIds, helpfulIds: s.helpfulIds, chaIntroSeen: s.chaIntroSeen };
+  const studyData = { cards: s.cards, days: s.days, goalMin: s.goalMin, tasks: s.tasks, exams: s.exams, savedIds: s.savedIds, helpfulIds: s.helpfulIds, chaIntroSeen: s.chaIntroSeen, sound: s.sound };
   const studyJson = JSON.stringify(studyData);
   useEffect(() => {
     const id = s.me?.id;
@@ -499,6 +501,9 @@ function useStoreState() {
       const r: Routine = { chatId, teacherId: s.me.id, slots: [...slots].sort((a, b) => a.day - b.day || a.time.localeCompare(b.time)) };
       setS((p) => ({ ...p, routines: [r, ...p.routines.filter((x) => x.chatId !== chatId)] }));
       if (IS_LIVE) void live().then((L) => L.saveRoutine(r)).catch(() => {});
+    },
+    setSound(patch: Partial<SoundPrefs>) {
+      setS((p) => ({ ...p, sound: { ...(p.sound ?? DEFAULT_SOUND), ...patch } }));
     },
     seeChaIntro() {
       setS((p) => ({ ...p, chaIntroSeen: true }));

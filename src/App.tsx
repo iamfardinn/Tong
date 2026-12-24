@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useEffect } from "react";
+import { SoundWatcher } from "./components/SoundWatcher";
 import { loadTheme, themeOf } from "./themes";
 import { useStore } from "./data/store";
 import { Nav } from "./components/Nav";
@@ -86,6 +87,7 @@ export default function App() {
           </Routes>
         </Suspense>
       </div>
+      <SoundWatcher />
       <Nav />
     </div>
   );

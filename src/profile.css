@@ -295,3 +295,12 @@
 .cha-intro-steps li span { font-size: 24px; }
 .cha-intro-steps small { color: var(--ink-soft); }
 @media (min-width: 960px) { .cha-link { margin-left: 28px; margin-right: 28px; max-width: 700px; } .levels-page .personal { margin: 0 28px 32px; } }
+
+/* message sound settings */
+.tone-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tone-pick button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 12px; border: 2px solid var(--line); background: var(--paper-hi); color: var(--ink); font-weight: 700; font-size: 14px; }
+.tone-pick button span { font-size: 26px; }
+.tone-pick button small { font-weight: 500; font-size: 11px; color: var(--ink-soft); }
+.tone-pick button[aria-pressed="true"] { border-color: var(--ink); background: color-mix(in srgb, var(--sun) 14%, var(--paper-hi)); }
+.vol { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+.vol input { flex: 1; accent-color: var(--rust); }

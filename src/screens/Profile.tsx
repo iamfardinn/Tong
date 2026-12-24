@@ -6,6 +6,7 @@ import { sample, useStore } from "../data/store";
 import { THEMES, loadTheme, themeOf } from "../themes";
 import { ProfileCard } from "../components/ProfileCard";
 import { levelOf } from "../data/karma";
+import { DEFAULT_SOUND, TONES, play } from "../sound";
 import { ClassPicker, classComplete, type ClassChoice } from "../components/ClassPicker";
 
 // My profile: the card others see, and the theme picker. A theme re-skins the
@@ -30,6 +31,7 @@ export default function Profile() {
       {me.role !== "teacher" && (() => { const l = levelOf(me.chaPoints); return (
         <Link to="/levels" className="cha-link"><span aria-hidden="true">{l.icon}</span><span><b>{bn ? "চা-পয়েন্ট ও লেভেল" : "Cha points & levels"}</b><small>{bn ? `${tx(l.name)} · ফ্রেম আর নামের রং` : `${tx(l.name)} · frames and name colours`}</small></span><span aria-hidden="true">›</span></Link>
       ); })()}
+      <SoundSettings />
       <MyClass />
       <Personalise />
       <h2 className="section-title">{bn ? "থিম বাছো" : "Pick a theme"}</h2>
@@ -138,3 +140,35 @@ function MyClass() {
   );
 }
 
+
+/** Notification sound: on/off, which soft sound, how loud, and quiet hours. */
+function SoundSettings() {
+  const { lang } = useLang();
+  const { sound, setSound } = useStore();
+  const bn = lang === "bn";
+  const p = sound ?? DEFAULT_SOUND;
+  return (
+    <section className="personal sound-set">
+      <h2 className="section-title">🔔 {bn ? "মেসেজের শব্দ" : "Message sound"}</h2>
+      <div className="form">
+        <label className="cha-toggle"><input type="checkbox" checked={p.on} onChange={(e) => setSound({ on: e.target.checked })} /> {bn ? "নতুন মেসেজ এলে হালকা শব্দ" : "A soft sound for new messages"}</label>
+        {p.on && (
+          <>
+            <div className="tone-pick" role="group" aria-label={bn ? "কোন শব্দ" : "Which sound"}>
+              {TONES.map((t) => (
+                <button key={t.id} aria-pressed={p.tone === t.id} onClick={() => { setSound({ tone: t.id }); play(t.id, p.volume); }}>
+                  <span aria-hidden="true">{t.icon}</span>{t[lang]}<small>{bn ? "▶ শুনে দেখো" : "▶ tap to hear"}</small>
+                </button>
+              ))}
+            </div>
+            <label className="vol">{bn ? "আওয়াজ" : "Volume"}
+              <input type="range" min={0.15} max={1} step={0.05} value={p.volume} onChange={(e) => setSound({ volume: Number(e.target.value) })} onPointerUp={() => play(p.tone, p.volume)} onKeyUp={() => play(p.tone, p.volume)} />
+            </label>
+            <label className="cha-toggle"><input type="checkbox" checked={p.quiet} onChange={(e) => setSound({ quiet: e.target.checked })} /> {bn ? "রাত ১২টা থেকে সকাল ৭টা চুপ" : "Silent from 12 am to 7 am"}</label>
+            <p className="hint" style={{ margin: 0 }}>{bn ? "যে চ্যাট মিউট করেছ, সেখানে শব্দ হবে না। খোলা চ্যাটে শব্দ আরও আস্তে।" : "Muted chats stay silent. In the chat you have open, the sound is softer."}</p>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
