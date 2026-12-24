@@ -680,6 +680,9 @@ function useStoreState() {
     finishWelcome() {
       setS((p) => ({ ...p, welcomed: true }));
     },
+    tutorClear() {
+      setS((p) => ({ ...p, tutor: [] }));
+    },
     tutorSay(text: string, reply: string) {
       setS((p) => ({ ...p, tutor: [...p.tutor, { role: "student", text }, { role: "tutor", text: reply }] }));
     },

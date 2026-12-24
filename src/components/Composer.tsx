@@ -18,8 +18,9 @@ const Icon = ({ d }: { d: string }) => (
 );
 
 /** The message box. With onExtra it also sends photos, files, voice, notes, questions and stickers. */
-export function Composer({ onSend, onExtra, initial = "", placeholder, aiHint, busy, canAnon, forceAnon }: {
+export function Composer({ onSend, onExtra, initial = "", placeholder, aiHint, busy, canAnon, forceAnon, onTyping }: {
   onSend: (text: string, anon?: boolean) => void; onExtra?: (x: Extra) => void; initial?: string; placeholder: string; aiHint?: boolean; busy?: boolean;
+  onTyping?: (hasText: boolean) => void;
   /** groups only: a mask switch that hides your name from classmates (teachers still see it) */
   canAnon?: boolean;
   /** anonymous rooms: always anonymous, no switch */
@@ -64,6 +65,7 @@ export function Composer({ onSend, onExtra, initial = "", placeholder, aiHint, b
     if (!text.trim() || busy) return;
     onSend(text.trim(), anon);
     setText("");
+    onTyping?.(false);
     setTray("");
     box.current?.focus();
   }
@@ -156,7 +158,7 @@ export function Composer({ onSend, onExtra, initial = "", placeholder, aiHint, b
           {onExtra && <button type="button" className="ico" aria-expanded={tray === "attach"} aria-label={bn ? "যোগ করো" : "Attach"} onClick={() => setTray(tray === "attach" ? "" : "attach")}><Icon d="M12 5v14M5 12h14" /></button>}
           <div className="pill">
             {canAnon && <button type="button" className={anon ? "ico mask on" : "ico mask"} aria-pressed={anon} aria-label={bn ? "বেনামে পাঠাও" : "Send anonymously"} title={bn ? "বেনামে পাঠাও" : "Send anonymously"} onClick={() => setMasked(!masked)}><Mask /></button>}
-            <textarea ref={box} rows={1} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={key} placeholder={anon ? (bn ? "বেনামে প্রশ্ন করো…" : "Ask anonymously…") : placeholder} aria-label={placeholder} />
+            <textarea ref={box} rows={1} value={text} onChange={(e) => { setText(e.target.value); onTyping?.(!!e.target.value.trim()); }} onKeyDown={key} placeholder={anon ? (bn ? "বেনামে প্রশ্ন করো…" : "Ask anonymously…") : placeholder} aria-label={placeholder} />
             {onExtra && <button type="button" className="ico" aria-expanded={tray === "stickers"} aria-label={bn ? "স্টিকার" : "Stickers"} onClick={() => setTray(tray === "stickers" ? "" : "stickers")}><Icon d="M12 21a9 9 0 1 1 9-9c0 1-4 1-6 3s-2 6-3 6zM9 10v.5M15 10v.5M8.500 14c1 1.300 2.500 1.800 4 1.500" /></button>}
           </div>
           {onExtra && !text.trim()

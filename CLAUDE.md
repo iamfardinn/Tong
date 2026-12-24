@@ -104,6 +104,19 @@ can pick up without the earlier conversation.
   explains cha points the first time a student opens Chats (`chaIntroSeen`, synced with study data).
   Demo mode applies the same point rules locally.
 
+## AI tutor (a main feature, its own tab)
+- Students have a raised **AI tutor** tab in the middle of the bottom bar (`/ai`, `src/screens/Tutor.tsx`);
+  teachers don't. Old links (`/tutor`, `/chats/ai`, chat-list row, "Ask AI tutor") all go to `/ai`.
+  @AI in group chats still works as before.
+- Face: **ChaGuru** (`src/components/ChaGuru.tsx`), an original tea-cup character in SVG with moods
+  idle (blinks, steam) · listen (while typing) · think (looks up, swirling steam, dots) · answer (talks
+  while the reply unfolds word by word) · happy (hops with sparkles on "বুঝেছি/got it/thanks" or "I'll try").
+  It is also the AI's picture everywhere, except the Ink theme which keeps its own portrait.
+  All motion respects prefers-reduced-motion.
+- Home: greeting with name and class, 4 start cards (explain / solve step by step / quiz me / check my
+  answer), the student's subjects as chips, "New question" clears. Replies are still demo samples
+  (`src/data/tutorDemo.ts`) until the real Claude API is connected (costs money; owner to decide).
+
 ## Message sound
 - `src/sound.ts`: three soft sounds made with Web Audio (no files): ☕ চায়ের কাপ (default), 🌧️ বৃষ্টির ফোঁটা,
   🎶 বাঁশি. Gentle on purpose (soft attack, slow fade, pentatonic notes, faint echo).

@@ -58,7 +58,7 @@ export function ChatRows({ query = "", filter = "all", anon = false }: { query?:
       <ul className="chat-rows">
         {ai && (
           <li>
-            <NavLink to="/chats/ai" className={cls}>
+            <NavLink to="/ai" className={cls}>
               <AiPic />
               <span className="main">
                 <span className="line"><b>{t("tutorTitle")}</b><small>{bn ? "সবসময় আছে" : "Always here"}</small></span>

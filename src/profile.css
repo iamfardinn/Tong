@@ -61,12 +61,14 @@
 :root:not([data-theme="ink"]) .welcome-art.only-kanji > .kanji { font-size: min(14vw, 7dvh); }
 /* the AI tutor: a sticker with "AI" instead of the scholar's portrait */
 :root:not([data-theme="ink"]) .sensei img, :root:not([data-theme="ink"]) .pic-ai img { display: none; }
-:root:not([data-theme="ink"]) .sensei, :root:not([data-theme="ink"]) .pic-ai { display: grid; place-items: center; background: var(--sun); color: #fff; border: 2px solid var(--paper-hi); box-shadow: 0 0 0 2px var(--sun); }
-:root:not([data-theme="ink"]) .sensei::after, :root:not([data-theme="ink"]) .pic-ai::after { content: "AI"; font: 400 1em/1 "Bangers", var(--display); letter-spacing: .04em; }
-:root:not([data-theme="ink"]) .pic-ai { font-size: 22px; }
+:root:not([data-theme="ink"]) .sensei { display: grid; place-items: center; background: var(--sun); color: #fff; border: 2px solid var(--paper-hi); box-shadow: 0 0 0 2px var(--sun); }
+:root:not([data-theme="ink"]) .pic-ai { display: grid; place-items: center; background: #fff3dc; border: 2px solid var(--paper-hi); box-shadow: 0 0 0 2px #e8c98f; overflow: hidden; }
+:root:not([data-theme="ink"]) .sensei::after { content: "AI"; font: 400 1em/1 "Bangers", var(--display); letter-spacing: .04em; }
 :root:not([data-theme="ink"]) .sensei { font-size: clamp(14px, 32%, 80px); container-type: inline-size; }
 :root:not([data-theme="ink"]) .sensei::after { font-size: 38cqi; }
-:root:not([data-theme="ink"]) .pic-ai.thinking::after { animation: dot 1s infinite; }
+/* the Ink theme keeps its own portrait for the AI */
+:root[data-theme="ink"] .pic-ai .cg { display: none; }
+.pic-ai .cg { margin-top: 4px; }
 /* Study Mode "GO!": no figure */
 :root:not([data-theme="ink"]) .burst .ronin { display: none; }
 

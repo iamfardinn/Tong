@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useLang, type TKey } from "../i18n";
 import { useStore } from "../data/store";
 import { Kanji } from "./PageHead";
+import { ChaGuru } from "./ChaGuru";
 
 // Simple line icons, drawn inline so no icon font is downloaded.
 const icons: Record<string, ReactElement> = {
@@ -18,6 +19,7 @@ const icons: Record<string, ReactElement> = {
 const items: { to: string; icon: string; label: TKey }[] = [
   { to: "/", icon: "chats", label: "navChats" },
   { to: "/anon", icon: "anon", label: "navAnon" },
+  { to: "/ai", icon: "ai", label: "navAi" },
   { to: "/notes", icon: "notes", label: "navNotes" },
   { to: "/practice", icon: "practice", label: "navPractice" },
 ];
@@ -32,7 +34,7 @@ export function Nav() {
   const waiting = waitingIn(false), waitingAnon = waitingIn(true);
   // teachers: no flashcards or MCQ practice; their tools live in "My work"
   const shown = me?.role === "teacher"
-    ? [...items.filter((i) => i.to !== "/practice"), { to: "/work", icon: "work", label: "navWork" as TKey }, { to: "/class", icon: "class", label: "navClass" as TKey }]
+    ? [...items.filter((i) => i.to !== "/practice" && i.to !== "/ai"), { to: "/work", icon: "work", label: "navWork" as TKey }, { to: "/class", icon: "class", label: "navClass" as TKey }]
     : items;
   return (
     <nav className="nav" aria-label="Main">
@@ -40,10 +42,12 @@ export function Nav() {
       <ul>
         {shown.map((i) => (
           <li key={i.to}>
-            <Link to={i.to} className={tab === i.to ? "active" : undefined} aria-current={tab === i.to ? "page" : undefined}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
-                {icons[i.icon]}
-              </svg>
+            <Link to={i.to} className={[tab === i.to ? "active" : "", i.icon === "ai" ? "nav-ai" : ""].join(" ").trim() || undefined} aria-current={tab === i.to ? "page" : undefined}>
+              {i.icon === "ai" ? <span className="nav-ai-cup"><ChaGuru size={46} /></span> : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+                  {icons[i.icon]}
+                </svg>
+              )}
               {t(i.label)}
               {i.to === "/" && waiting > 0 && <span className="badge">{num(waiting)}</span>}
               {i.to === "/anon" && waitingAnon > 0 && <span className="badge">{num(waitingAnon)}</span>}

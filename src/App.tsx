@@ -29,6 +29,7 @@ const Notices = lazy(() => import("./screens/Notices"));
 const Routine = lazy(() => import("./screens/Routine"));
 const MyResults = lazy(() => import("./screens/MyResults"));
 const Levels = lazy(() => import("./screens/Levels"));
+const Tutor = lazy(() => import("./screens/Tutor"));
 const Boxes = lazy(() => import("./screens/Boxes"));
 
 export default function App() {
@@ -49,7 +50,7 @@ export default function App() {
       </Suspense>
     );
   return (
-    <div className={`app shell${inChat ? " in-chat" : ""}${inChat || pathname === "/" || pathname === "/anon" ? " on-chats" : ""}`}>
+    <div className={`app shell${inChat ? " in-chat" : ""}${inChat || pathname === "/" || pathname === "/anon" ? " on-chats" : ""}${pathname === "/ai" ? " on-ai" : ""}`}>
       <div className="content">
         <Suspense fallback={null}>
           <Routes>
@@ -79,7 +80,8 @@ export default function App() {
             <Route path="/practice/syllabus" element={<Syllabus />} />
             <Route path="/practice/syllabus/:subject" element={<Syllabus />} />
             <Route path="/practice/syllabus/:subject/:chapter" element={<Syllabus />} />
-            <Route path="/tutor" element={<Navigate to="/chats/ai" replace />} />
+            <Route path="/tutor" element={<Navigate to="/ai" replace />} />
+            <Route path="/ai" element={<Tutor />} />
             <Route path="/class" element={<ClassView />} />
             <Route path="/teachers" element={<TeachersRoom />} />
             <Route path="/boxes" element={<Boxes />} />

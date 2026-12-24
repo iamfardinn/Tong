@@ -156,7 +156,7 @@ export default function ChatView() {
           </div>
           <div className="actions">
             <button onClick={() => { setReply(menu); close(); }}>{bn ? "উত্তর দাও" : "Reply"}</button>
-            {menu.text && menu.authorId !== "ai" && <button onClick={() => navigate("/chats/ai", { state: { question: menu.text } })}>{bn ? "AI টিউটরকে জিজ্ঞেস করো" : "Ask the AI tutor about this"}</button>}
+            {menu.text && menu.authorId !== "ai" && <button onClick={() => navigate("/ai", { state: { question: menu.text } })}>{bn ? "AI টিউটরকে জিজ্ঞেস করো" : "Ask the AI tutor about this"}</button>}
             {menu.text && <button onClick={() => { navigator.clipboard?.writeText(menu.text).then(() => setToast(bn ? "কপি হয়েছে।" : "Copied."), () => setToast(bn ? "কপি করা যায়নি।" : "Couldn't copy.")); close(); }}>{bn ? "কপি করো" : "Copy text"}</button>}
             {menu.authorId === me?.id
               ? <button className="danger" onClick={() => { deleteMessage(menu.id); close(); }}>{bn ? "মুছে ফেলো" : "Delete"}</button>
