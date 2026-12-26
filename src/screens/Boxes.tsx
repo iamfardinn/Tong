@@ -74,7 +74,7 @@ function FileRow({ f, boxes }: { f: FileItem; boxes: Box[] }) {
   const navigate = useNavigate();
   const bn = lang === "bn";
   const [move, setMove] = useState(false);
-  const url = useMediaUrl(f.m.media!.id, f.m.media!.path);
+  const url = useMediaUrl(f.m.media!.id, f.m.media!.path, f.m.media!.bucket);
   const media = f.m.media!;
   return (
     <li className="row file-row">

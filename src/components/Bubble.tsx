@@ -55,7 +55,7 @@ function Rich({ text }: { text: string }) {
 
 function MediaView({ m }: { m: Media }) {
   const { lang, num } = useLang();
-  const url = useMediaUrl(m.id, m.path);
+  const url = useMediaUrl(m.id, m.path, m.bucket);
   const bn = lang === "bn";
   if (url === null)
     return m.kind === "file"

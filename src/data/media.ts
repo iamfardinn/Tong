@@ -64,14 +64,14 @@ async function cache(id: string, blob: Blob) {
 }
 
 /** undefined while loading, null when the file is not on this device (or online). */
-export function useMediaUrl(id: string, path?: string) {
+export function useMediaUrl(id: string, path?: string, bucket?: string) {
   const [url, setUrl] = useState<string | null>();
   useEffect(() => {
     let made: string | undefined, gone = false;
     void load(id).then(async (b) => {
       if (!b && path) {
         const L = await import("./live");
-        b = await L.download(path);
+        b = await L.download(path, bucket);
         if (b) await cache(id, b);
       }
       if (gone) return;
@@ -79,6 +79,6 @@ export function useMediaUrl(id: string, path?: string) {
       setUrl(made ?? null);
     });
     return () => { gone = true; if (made) URL.revokeObjectURL(made); };
-  }, [id, path]);
+  }, [id, path, bucket]);
   return url;
 }

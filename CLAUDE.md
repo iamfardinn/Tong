@@ -25,8 +25,8 @@ can pick up without the earlier conversation.
 - SQL in `supabase/`, run by hand in the Supabase SQL Editor, in order:
   `schema.sql` → `002_anonymous_rooms.sql` → `003_profile_themes.sql` →
   `004_scrapbook_default.sql` → `005_personal_profiles.sql` → `006_logins_and_teachers.sql` →
-  `007_class_and_syllabus.sql` → `008_contacts_teachers_files.sql` → `009_teacher_tools.sql` → `010_study_data.sql` → `011_cha_points.sql`.
-  1–10 are confirmed run. Check 11 before relying on it (the app copes without it: it just skips those parts).
+  `007_class_and_syllabus.sql` → `008_contacts_teachers_files.sql` → `009_teacher_tools.sql` → `010_study_data.sql` → `011_cha_points.sql` → `012_teacher_pack.sql`.
+  1–11 are confirmed run. Check 12 before relying on it (the app copes without it: it just skips those parts).
 - Accounts = **email + password** (`src/data/auth.ts`, `live.ts`). Two portals: students sign up or
   log in on the main page; **teachers log in at `/teacher`**, which turns away non-teachers.
   New profiles are always students (**17+, enforced by the database too**). Only the owner makes
@@ -74,7 +74,8 @@ can pick up without the earlier conversation.
   The group maker, or any teacher in it, can add people later (chat info → Add people).
 - Teachers are often older and new to apps: **big text and buttons** (`html[data-role=teacher]`,
   `src/teacher.css`), plain words, one action per screen. Teachers do **not** get flashcards/MCQs:
-  their tabs are Chats · Anonymous · Notes · **My work** · Class (`/practice` redirects to `/work`).
+  their tabs are Chats · Notes · **My work** · Class (no Anonymous tab: it's the students' space;
+  `/practice` redirects to `/work`).
 - **My work** (`/work`, `src/screens/Work.tsx`, shared bits in `src/components/TeacherKit.tsx`):
   - **Marks & results** (`/work/marks`): exam per batch with parts (e.g. সৃজনশীল 70 + বহুনির্বাচনি 30);
     type marks, the app gives totals, BD grades/GPA (A+ 80+ … F under 33, or any part under 33%),
@@ -87,6 +88,33 @@ can pick up without the earlier conversation.
   - **Share notes** (`/teachers`, `src/screens/TeachersRoom.tsx`): one text, "Only me" or "My students",
     and "Share with students" posts it into chosen batches. Students read shared notes in Notes → From teachers.
 - Logic in `src/data/teacher.ts`; database in update 9 (students only ever get their own marks/fees).
+- **Teacher pack** (update 12), built from a "Bangladeshi teacher new to apps" brief:
+  - **আজ / Today** at the top of My work: today's classes (routine), attendance not taken, fees due,
+    unsent results, homework still missing, new batch messages, plus a banner when changes are waiting
+    for the internet.
+  - **Roll numbers** (`/work/rolls`, `batch_rolls`): every student list sorts by roll (`studentsIn`).
+  - **Attendance** (`/work/attendance`): everyone present by default, tap the absent ones (saves itself);
+    month view with % and a "check in" private message after 3+ absences in a row. Students see only
+    their own days (`my_attendance()`), on Study → Homework.
+  - **Homework** (`/work/homework`): give it (also posted in the chat), see who handed in, remind;
+    students hand in a photo + note (Study → Homework, `/practice/homework`). Photos go to a private
+    `homework` bucket: only that student and the batch's teachers can open them.
+  - **Syllabus progress** (`/work/syllabus`, `batch_progress`): tick finished chapters, "tell the batch";
+    the batch chat shows how far the class has got.
+  - **Question paper maker** (`/work/paper`): class/subject/chapters from the question bank → printable
+    সৃজনশীল + MCQ paper and answer key (Bangla or English). Practice questions only, not board questions.
+  - **Notice templates** (Eid, Puja, Victory Day, Pohela Boishakh, exam, fees, class off…); `[ ]` blanks
+    must be filled before sending.
+  - **Photo notes**: Share notes → "Send a photo" (camera/gallery) to batches; lands in students' My boxes.
+  - **🎤 Voice typing** (`src/components/VoiceButton.tsx`, browser speech-to-text, bn-BD) for notices,
+    homework and notes.
+  - **Print / PDF / Excel** (`src/data/exporter.ts`, `ExportBar`): marks sheet, fee list, attendance,
+    homework list. Excel = UTF-8 CSV with BOM so Bangla opens correctly.
+  - **Offline**: teacher writes go through `liveOp` in the store; without internet they wait in
+    `pending` and are sent in order when the phone is back online.
+  - **Office hours** (Profile, `quiet_hours`): no sounds 10 pm–7 am, and students see in the private
+    chat that the teacher replies in the morning. Phone numbers are never shown.
+  - Owner said: **no SMS** to anyone, and **no help video** for now.
 
 ## Cha points ☕ (karma)
 - `src/data/karma.ts` + update 11. Points are counted **only by the database** (triggers + `study_done()`),

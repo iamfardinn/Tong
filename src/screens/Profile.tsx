@@ -32,6 +32,7 @@ export default function Profile() {
         <Link to="/levels" className="cha-link"><span aria-hidden="true">{l.icon}</span><span><b>{bn ? "চা-পয়েন্ট ও লেভেল" : "Cha points & levels"}</b><small>{bn ? `${tx(l.name)} · ফ্রেম আর নামের রং` : `${tx(l.name)} · frames and name colours`}</small></span><span aria-hidden="true">›</span></Link>
       ); })()}
       <SoundSettings />
+      {me.role === "teacher" && <OfficeHours />}
       <MyClass />
       <Personalise />
       <h2 className="section-title">{bn ? "থিম বাছো" : "Pick a theme"}</h2>
@@ -168,6 +169,22 @@ function SoundSettings() {
             <p className="hint" style={{ margin: 0 }}>{bn ? "যে চ্যাট মিউট করেছ, সেখানে শব্দ হবে না। খোলা চ্যাটে শব্দ আরও আস্তে।" : "Muted chats stay silent. In the chat you have open, the sound is softer."}</p>
           </>
         )}
+      </div>
+    </section>
+  );
+}
+
+/** Teachers: messages after 10 pm wait until 7 am (no sound; students are told you'll reply in the morning). */
+function OfficeHours() {
+  const { lang } = useLang();
+  const { me, updateProfile } = useStore();
+  const bn = lang === "bn";
+  return (
+    <section className="personal">
+      <h2 className="section-title">🌙 {bn ? "অফিস সময়" : "Office hours"}</h2>
+      <div className="form">
+        <label className="cha-toggle"><input type="checkbox" checked={!!me?.quietHours} onChange={(e) => updateProfile({ quietHours: e.target.checked })} /> {bn ? "রাত ১০টা থেকে সকাল ৭টা মেসেজ দেখব না" : "I don't read messages from 10 pm to 7 am"}</label>
+        <p className="hint" style={{ margin: 0 }}>{bn ? "এই সময়ে মেসেজের শব্দ হবে না। শিক্ষার্থীরা আপনার সাথে চ্যাটে দেখবে যে সকালে উত্তর পাবে। আপনার ফোন নম্বর কাউকে দেখানো হয় না।" : "No message sounds in those hours. Students see in your chat that you'll reply in the morning. Your phone number is never shown to anyone."}</p>
       </div>
     </section>
   );

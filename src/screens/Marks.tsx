@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useLang } from "../i18n";
 import { useStore } from "../data/store";
 import type { ClassExam } from "../data/types";
-import { ordinal, ranks, resultOf, studentsIn } from "../data/teacher";
+import { ordinal, ranks, resultOf, rollOf, studentsIn } from "../data/teacher";
+import { ExportBar } from "../components/ExportBar";
 import { BatchPicker, NoBatches, TeacherPage, useBatches } from "../components/TeacherKit";
 import { Sheet } from "../components/Sheet";
 import { UserPic } from "../components/Avatar";
@@ -93,7 +94,7 @@ function ExamForm({ batch, exam, onClose }: { batch: string; exam?: ClassExam; o
 
 function ExamSheet({ id }: { id: string }) {
   const { lang, num } = useLang();
-  const { classExams, myChats, userById, setMark, sendResults, deleteExam } = useStore();
+  const { classExams, myChats, userById, setMark, sendResults, deleteExam, rolls } = useStore();
   const navigate = useNavigate();
   const bn = lang === "bn";
   const [editing, setEditing] = useState(false);
@@ -101,7 +102,7 @@ function ExamSheet({ id }: { id: string }) {
   const exam = classExams.find((e) => e.id === id);
   if (!exam) return <TeacherPage title={bn ? "পরীক্ষা পাওয়া যায়নি" : "Exam not found"}><Link to="/work/marks" className="btn tk-big">{bn ? "সব পরীক্ষা" : "All exams"}</Link></TeacherPage>;
   const batch = myChats.find((c) => c.id === exam.chatId);
-  const students = studentsIn(batch, userById);
+  const students = studentsIn(batch, userById, rolls);
   const rk = ranks(exam, students.map((s) => s.id));
   const results = students.map((s) => resultOf(exam, s.id)).filter((r) => r.complete);
   const avg = results.length ? Math.round(results.reduce((a, r) => a + r.total!, 0) / results.length) : 0;
@@ -125,7 +126,7 @@ function ExamSheet({ id }: { id: string }) {
           const row = exam.marks[s.id] ?? [];
           return (
             <li key={s.id} className={r.complete ? "tk-mrow" : "tk-mrow todo"}>
-              <span className="tk-who"><UserPic user={s} /><b>{s.name}</b>{rk[s.id] && <small>{bn ? `মেধাক্রম ${ordinal(rk[s.id], "bn", num)}` : `${ordinal(rk[s.id], "en", num)} place`}</small>}</span>
+              <span className="tk-who"><UserPic user={s} /><b>{rollOf(rolls, exam.chatId, s.id) ? `${num(rollOf(rolls, exam.chatId, s.id)!)}. ` : ""}{s.name}</b>{rk[s.id] && <small>{bn ? `মেধাক্রম ${ordinal(rk[s.id], "bn", num)}` : `${ordinal(rk[s.id], "en", num)} place`}</small>}</span>
               <span className="tk-inputs">
                 {exam.parts.map((p, i) => (
                   <label key={i} className="tk-mark">
@@ -145,6 +146,11 @@ function ExamSheet({ id }: { id: string }) {
       </ul>
       {!students.length && <p className="tk-none">{bn ? "এই ব্যাচে কোনো শিক্ষার্থী নেই।" : "There are no students in this batch."}</p>}
 
+      <ExportBar
+        title={`${exam.title} — ${batch?.name ?? ""}`} subtitle={`${exam.date.split("-").reverse().join("/")} · ${bn ? "পূর্ণমান" : "Full marks"} ${full}`} file={`result-${exam.title}`}
+        header={[bn ? "রোল" : "Roll", bn ? "নাম" : "Name", ...exam.parts.map((p) => `${partName(p.name, lang)} (${p.full})`), bn ? "মোট" : "Total", bn ? "গ্রেড" : "Grade", "GPA", bn ? "মেধাক্রম" : "Rank"]}
+        rows={students.map((s) => { const r = resultOf(exam, s.id); const row = exam.marks[s.id] ?? []; return [rollOf(rolls, exam.chatId, s.id) ?? "", s.name, ...exam.parts.map((_, i) => row[i] ?? ""), r.total ?? "", r.complete ? r.grade : "", r.complete && r.gpa !== null ? r.gpa.toFixed(2) : "", rk[s.id] ?? ""]; })}
+      />
       <div className="tk-actions">
         {exam.sentAt ? (
           <p className="tk-ok">✓ {bn ? "ফল পাঠানো হয়েছে। প্রত্যেকে শুধু নিজের ফল দেখে। নম্বর বদলালে তারাও নতুনটা দেখবে।" : "Results sent. Each student sees only their own. If you change a mark, they see the new one."}</p>

@@ -34,12 +34,12 @@ export function Nav() {
   const waiting = waitingIn(false), waitingAnon = waitingIn(true);
   // teachers: no flashcards or MCQ practice; their tools live in "My work"
   const shown = me?.role === "teacher"
-    ? [...items.filter((i) => i.to !== "/practice" && i.to !== "/ai"), { to: "/work", icon: "work", label: "navWork" as TKey }, { to: "/class", icon: "class", label: "navClass" as TKey }]
+    ? [...items.filter((i) => i.to !== "/practice" && i.to !== "/ai" && i.to !== "/anon"), { to: "/work", icon: "work", label: "navWork" as TKey }, { to: "/class", icon: "class", label: "navClass" as TKey }]
     : items;
   return (
     <nav className="nav" aria-label="Main">
       <span className="rail-top" aria-hidden="true"><i lang="bn">ট</i>টং</span>
-      <ul>
+      <ul style={{ gridTemplateColumns: `repeat(${shown.length}, 1fr)` }}>
         {shown.map((i) => (
           <li key={i.to}>
             <Link to={i.to} className={[tab === i.to ? "active" : "", i.icon === "ai" ? "nav-ai" : ""].join(" ").trim() || undefined} aria-current={tab === i.to ? "page" : undefined}>

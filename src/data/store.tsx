@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { clearMedia } from "./media";
 import { demoTutorReply, forClass, parseTutorReply } from "./tutorDemo";
 import { CLASSES } from "./syllabus";
+import type { AttendanceDay, BatchRoll, Homework, MyAttendance, Progress, Submission, Media } from "./types";
 import type { Chat, ClassExam, FeePayment, FeePlan, GroupType, HelpRequest, Message, Note, Notice, PayMethod, Routine, RoutineSlot, SubjectId, TeacherNote, TutorTurn, User } from "./types";
 import type { Box } from "./boxes";
 import { DEFAULT_SOUND, type SoundPrefs } from "../sound";
@@ -44,6 +45,13 @@ interface State {
   fileBoxes: Record<string, Box>;   // media id → box I moved it to
   chaIntroSeen?: boolean;           // the one-time cha points pop-up
   sound?: SoundPrefs;               // notification sound settings
+  rolls: BatchRoll[];
+  attendance: AttendanceDay[];      // teachers
+  myAttendance: MyAttendance[];     // students: only their own
+  homework: Homework[];
+  submissions: Submission[];        // teachers: their batches; students: their own
+  progress: Progress[];             // chapters finished per batch
+  pending: { op: string; args: unknown[] }[]; // teacher changes waiting for the internet
   classExams: ClassExam[];          // teachers: theirs; students: their own marks, once sent
   feePlans: FeePlan[];
   feePayments: FeePayment[];        // students: only their own
@@ -109,6 +117,13 @@ function fresh(): State {
     feePayments: IS_LIVE ? [] : sample.feePayments,
     notices: IS_LIVE ? [] : sample.notices,
     routines: IS_LIVE ? [] : sample.routines,
+    rolls: IS_LIVE ? [] : sample.rolls,
+    attendance: IS_LIVE ? [] : sample.attendance,
+    myAttendance: [],
+    homework: IS_LIVE ? [] : sample.homework,
+    submissions: IS_LIVE ? [] : sample.submissions,
+    progress: IS_LIVE ? [] : sample.progress,
+    pending: [],
   };
 }
 
@@ -209,6 +224,39 @@ function useStoreState() {
     return () => clearTimeout(t);
   }, [studyJson, studySynced, s.me]);
 
+  // Teachers' changes (marks, fees, attendance…) made without internet wait here and are sent
+  // as soon as the phone is online again, in the order they were made.
+  const liveOp = (op: string, args: unknown[]) => {
+    if (!IS_LIVE) return;
+    const queue = () => setS((p) => ({ ...p, pending: [...p.pending, { op, args }] }));
+    if (!navigator.onLine) return queue();
+    void live().then((L) => (L as unknown as Record<string, (...a: unknown[]) => Promise<unknown>>)[op](...args)).catch((e: unknown) => {
+      if (!navigator.onLine || /fetch|network|load failed/i.test(String((e as { message?: string })?.message ?? e))) queue();
+    });
+  };
+  const flushing = useRef(false);
+  useEffect(() => {
+    if (!IS_LIVE || !online || !s.me || !s.pending.length || flushing.current) return;
+    flushing.current = true;
+    const ops = s.pending;
+    setS((p) => ({ ...p, pending: p.pending.slice(ops.length) }));
+    void (async () => {
+      const L = (await live()) as unknown as Record<string, (...a: unknown[]) => Promise<unknown>>;
+      for (const [i, o] of ops.entries()) {
+        try { await L[o.op](...o.args); }
+        catch (e) {
+          if (/fetch|network|load failed/i.test(String((e as { message?: string })?.message ?? e))) {
+            const rest = ops.slice(i); // still offline: put the rest back, in order
+            setS((p) => ({ ...p, pending: [...rest, ...p.pending] }));
+            break;
+          }
+        }
+      }
+      flushing.current = false;
+      void reload();
+    })();
+  }, [online, s.pending.length, s.me]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Live: load my chats, then follow changes as they happen.
   const reload = useCallback(async () => {
     if (!IS_LIVE || !s.me) return;
@@ -229,6 +277,12 @@ function useStoreState() {
         feePayments: snap.feePayments ?? p.feePayments,
         notices: snap.notices ?? p.notices,
         routines: snap.routines ?? p.routines,
+        rolls: snap.rolls ?? p.rolls,
+        attendance: snap.attendance ?? p.attendance,
+        myAttendance: snap.myAttendance ?? p.myAttendance,
+        homework: snap.homework ?? p.homework,
+        submissions: snap.submissions ?? p.submissions,
+        progress: snap.progress ?? p.progress,
         chats: snap.chats.map((c) => ({ ...c, study: p.chats.find((x) => x.id === c.id)?.study })),
         // keep what only exists here: tutor answers and messages still on their way
         messages: [...snap.messages, ...p.messages.filter((m) => m.id.startsWith("local-") || (m.status === "queued" && m.id.startsWith("out-")))].sort((a, b) => a.at - b.at),
@@ -449,12 +503,12 @@ function useStoreState() {
       const old = x.id ? s.classExams.find((e) => e.id === x.id) : undefined;
       const exam: ClassExam = { marks: {}, ...old, ...x, id: x.id ?? (IS_LIVE ? crypto.randomUUID() : uid()), teacherId: old?.teacherId ?? s.me.id };
       setS((p) => ({ ...p, classExams: [exam, ...p.classExams.filter((e) => e.id !== exam.id)] }));
-      if (IS_LIVE) void live().then((L) => L.saveExam(exam, !old)).catch(() => {});
+      liveOp("saveExam", [exam, !old]);
       return exam.id;
     },
     deleteExam(id: string) {
       setS((p) => ({ ...p, classExams: p.classExams.filter((e) => e.id !== id) }));
-      if (IS_LIVE) void live().then((L) => L.deleteExam(id)).catch(() => {});
+      liveOp("deleteExam", [id]);
     },
     /** One student's mark for one part; null clears it. */
     setMark(examId: string, studentId: string, part: number, value: number | null) {
@@ -466,41 +520,78 @@ function useStoreState() {
       };
       const cur = s.classExams.find((e) => e.id === examId);
       setS((p) => ({ ...p, classExams: p.classExams.map((e) => (e.id === examId ? { ...e, marks: { ...e.marks, [studentId]: fill(e) } } : e)) }));
-      if (IS_LIVE && cur) void live().then((L) => L.saveMarks(examId, studentId, fill(cur))).catch(() => {});
+      if (cur) liveOp("saveMarks", [examId, studentId, fill(cur)]);
     },
     /** Each student can now see their own result (and only theirs). */
     sendResults(examId: string) {
       const at = Date.now();
       setS((p) => ({ ...p, classExams: p.classExams.map((e) => (e.id === examId ? { ...e, sentAt: at } : e)) }));
-      if (IS_LIVE) void live().then((L) => L.sendResults(examId)).catch(() => {});
+      liveOp("sendResults", [examId]);
     },
     setFeePlan(chatId: string, amount: number) {
       if (s.me?.role !== "teacher") return;
       const plan: FeePlan = { chatId, teacherId: s.me.id, amount };
       setS((p) => ({ ...p, feePlans: [plan, ...p.feePlans.filter((x) => x.chatId !== chatId)] }));
-      if (IS_LIVE) void live().then((L) => L.setFeePlan(plan)).catch(() => {});
+      liveOp("setFeePlan", [plan]);
     },
     /** Tick a month as paid (method), or untick it with method null. */
     setPaid(chatId: string, studentId: string, month: string, method: PayMethod | null, amount: number) {
       const pay: FeePayment = { chatId, studentId, month, amount, method: method ?? "cash", at: Date.now() };
       setS((p) => ({ ...p, feePayments: [...p.feePayments.filter((x) => !(x.chatId === chatId && x.studentId === studentId && x.month === month)), ...(method ? [pay] : [])] }));
-      if (IS_LIVE) void live().then((L) => (method ? L.savePayment(pay) : L.deletePayment(chatId, studentId, month))).catch(() => {});
+      if (method) liveOp("savePayment", [pay]); else liveOp("deletePayment", [chatId, studentId, month]);
     },
     postNotice(chatId: string, text: string) {
       if (s.me?.role !== "teacher") return;
       const n: Notice = { id: uid(), chatId, teacherId: s.me.id, text, at: Date.now() };
       setS((p) => ({ ...p, notices: [n, ...p.notices] }));
-      if (IS_LIVE) void live().then((L) => L.postNotice(n)).then(() => reload(), () => {});
+      liveOp("postNotice", [n]);
     },
     deleteNotice(id: string) {
       setS((p) => ({ ...p, notices: p.notices.filter((n) => n.id !== id) }));
-      if (IS_LIVE) void live().then((L) => L.deleteNotice(id)).catch(() => {});
+      liveOp("deleteNotice", [id]);
+    },
+    // ---------- teacher pack ----------
+    /** A roll number in a batch; null removes it. */
+    setRoll(chatId: string, studentId: string, roll: number | null) {
+      setS((p) => ({ ...p, rolls: [...p.rolls.filter((r) => !(r.chatId === chatId && r.studentId === studentId)), ...(roll ? [{ chatId, studentId, roll }] : [])] }));
+      liveOp("setRoll", [chatId, studentId, roll]);
+    },
+    /** One day's attendance: the list of absent students. */
+    saveAttendance(chatId: string, day: string, absent: string[]) {
+      if (s.me?.role !== "teacher") return;
+      setS((p) => ({ ...p, attendance: [...p.attendance.filter((a) => !(a.chatId === chatId && a.day === day)), { chatId, day, absent }] }));
+      liveOp("saveAttendance", [chatId, day, absent]);
+    },
+    addHomework(h: Pick<Homework, "chatId" | "title" | "details" | "due">) {
+      if (s.me?.role !== "teacher") return;
+      const hw: Homework = { ...h, id: IS_LIVE ? crypto.randomUUID() : uid(), teacherId: s.me.id, at: Date.now() };
+      setS((p) => ({ ...p, homework: [hw, ...p.homework] }));
+      liveOp("addHomework", [hw]);
+      return hw.id;
+    },
+    deleteHomework(id: string) {
+      setS((p) => ({ ...p, homework: p.homework.filter((h) => h.id !== id), submissions: p.submissions.filter((x) => x.homeworkId !== id) }));
+      liveOp("deleteHomework", [id]);
+    },
+    /** A student hands in homework: a note and/or a photo (kept on the phone, uploaded live). */
+    submitHomework(homeworkId: string, note: string, photo?: Media) {
+      if (!s.me) return;
+      const me = s.me.id;
+      const sub: Submission = { homeworkId, studentId: me, note, ...(photo ? { photo } : {}), at: Date.now() };
+      setS((p) => ({ ...p, submissions: [...p.submissions.filter((x) => !(x.homeworkId === homeworkId && x.studentId === me)), sub] }));
+      liveOp("submitHomework", [homeworkId, me, note, photo]);
+    },
+    /** Tick or untick a chapter as finished with a batch. */
+    toggleProgress(chatId: string, chapterId: string) {
+      const done = s.progress.some((x) => x.chatId === chatId && x.chapterId === chapterId);
+      setS((p) => ({ ...p, progress: done ? p.progress.filter((x) => !(x.chatId === chatId && x.chapterId === chapterId)) : [...p.progress, { chatId, chapterId, at: Date.now() }] }));
+      liveOp("markProgress", [chatId, chapterId, !done]);
     },
     saveRoutine(chatId: string, slots: RoutineSlot[]) {
       if (s.me?.role !== "teacher") return;
       const r: Routine = { chatId, teacherId: s.me.id, slots: [...slots].sort((a, b) => a.day - b.day || a.time.localeCompare(b.time)) };
       setS((p) => ({ ...p, routines: [r, ...p.routines.filter((x) => x.chatId !== chatId)] }));
-      if (IS_LIVE) void live().then((L) => L.saveRoutine(r)).catch(() => {});
+      liveOp("saveRoutine", [r]);
     },
     setSound(patch: Partial<SoundPrefs>) {
       setS((p) => ({ ...p, sound: { ...(p.sound ?? DEFAULT_SOUND), ...patch } }));
@@ -666,7 +757,7 @@ function useStoreState() {
       setS((p) => ({ ...p, notes: p.notes.map((n) => (n.id === id ? { ...n, verifiedBy: n.verifiedBy ? undefined : me.id } : n)) }));
     },
     /** Change my name, status, bio and the rest of my profile. */
-    updateProfile(patch: Partial<Pick<User, "name" | "avatar" | "status" | "bio" | "interests" | "city" | "batch" | "classLevel" | "group" | "showLevel" | "frame" | "nameColor">>) {
+    updateProfile(patch: Partial<Pick<User, "name" | "avatar" | "status" | "bio" | "interests" | "city" | "batch" | "classLevel" | "group" | "showLevel" | "frame" | "nameColor" | "quietHours">>) {
       if (!s.me) return;
       setS((p) => (p.me ? { ...p, me: { ...p.me, ...patch } } : p));
       if (IS_LIVE) void live().then((L) => L.updateProfile(patch)).catch(() => {});

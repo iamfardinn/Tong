@@ -4,7 +4,7 @@
 // Accounts are email + password (auth.ts). Students sign up themselves; teacher
 // accounts are made by the owner (supabase/006). Phone codes need a paid SMS provider.
 import { createClient, type RealtimeChannel } from "@supabase/supabase-js";
-import type { Chat, ClassExam, FeePayment, FeePlan, GroupType, Media, Message, Notice, Role, Routine, TeacherNote, User } from "./types";
+import type { AttendanceDay, BatchRoll, Chat, ClassExam, FeePayment, FeePlan, GroupType, Homework, Media, Message, MyAttendance, Notice, Progress, Role, Routine, Submission, TeacherNote, User } from "./types";
 import { loadBlob } from "./media";
 
 const url = import.meta.env.VITE_SUPABASE_URL as string;
@@ -20,7 +20,7 @@ type Row = {
   answers: Record<string, number>; deleted: boolean; created_at: string; media?: Media | null;
 };
 type Reaction = { message_id: string; user_id: string; emoji: string };
-type Profile = { id: string; name: string; role: Role; birth_year: number; theme?: string | null; avatar?: string; status?: string; bio?: string; interests?: string[]; city?: string; batch?: string; class_level?: string | null; study_group?: string | null; cha_points?: number; show_level?: boolean; frame?: User["frame"]; name_color?: User["nameColor"] };
+type Profile = { id: string; name: string; role: Role; birth_year: number; theme?: string | null; avatar?: string; status?: string; bio?: string; interests?: string[]; city?: string; batch?: string; class_level?: string | null; study_group?: string | null; quiet_hours?: boolean; cha_points?: number; show_level?: boolean; frame?: User["frame"]; name_color?: User["nameColor"] };
 
 const toUser = (p: Profile): User => {
   const u: User = { id: p.id, name: p.name, role: p.role, schoolId: LIVE, birthYear: p.birth_year };
@@ -30,6 +30,7 @@ const toUser = (p: Profile): User => {
   if (p.class_level) u.classLevel = p.class_level;
   if (p.study_group) u.group = p.study_group;
   if (typeof p.cha_points === "number") u.chaPoints = p.cha_points;
+  if (p.quiet_hours) u.quietHours = true;
   if (p.show_level === false) u.showLevel = false;
   if (p.frame && p.frame !== "none") u.frame = p.frame;
   if (p.name_color && p.name_color !== "auto") u.nameColor = p.name_color;
@@ -98,7 +99,7 @@ export async function signOut() {
   await db.auth.signOut();
 }
 
-export interface Snapshot { people: User[]; chats: Chat[]; messages: Message[]; contacts?: string[]; teacherNotes?: TeacherNote[]; classExams?: ClassExam[]; feePlans?: FeePlan[]; feePayments?: FeePayment[]; notices?: Notice[]; routines?: Routine[] }
+export interface Snapshot { people: User[]; chats: Chat[]; messages: Message[]; contacts?: string[]; teacherNotes?: TeacherNote[]; classExams?: ClassExam[]; feePlans?: FeePlan[]; feePayments?: FeePayment[]; notices?: Notice[]; routines?: Routine[]; rolls?: BatchRoll[]; attendance?: AttendanceDay[]; myAttendance?: MyAttendance[]; homework?: Homework[]; submissions?: Submission[]; progress?: Progress[] }
 
 /** Everything this person can see, shaped like the sample data. */
 export async function load(me: string): Promise<Snapshot> {
@@ -137,6 +138,7 @@ export async function load(me: string): Promise<Snapshot> {
     contacts: cons.error ? undefined : (cons.data as { contact_id: string }[]).map((x) => x.contact_id),
     teacherNotes: notes.error ? undefined : (notes.data as NoteRow[]).map(toNote),
     ...(await teacherTools()),
+    ...(await teacherPack(teacher)),
   };
 }
 
@@ -181,8 +183,8 @@ async function upload(chatId: string, m: Media): Promise<Media> {
   return { ...m, path };
 }
 /** Fetches a shared file from online storage. The caller keeps a copy on the device. */
-export async function download(path: string): Promise<Blob | undefined> {
-  const { data, error } = await db.storage.from(BUCKET).download(path);
+export async function download(path: string, bucket = BUCKET): Promise<Blob | undefined> {
+  const { data, error } = await db.storage.from(bucket).download(path);
   return error ? undefined : data;
 }
 
@@ -224,12 +226,13 @@ export async function setTheme(theme: string) {
   if (me) await db.from("profiles").update({ theme }).eq("id", me);
 }
 /** Save my profile details (needs database update 5). */
-export async function updateProfile(patch: Partial<Pick<User, "name" | "avatar" | "status" | "bio" | "interests" | "city" | "batch" | "classLevel" | "group" | "showLevel" | "frame" | "nameColor">>) {
+export async function updateProfile(patch: Partial<Pick<User, "name" | "avatar" | "status" | "bio" | "interests" | "city" | "batch" | "classLevel" | "group" | "showLevel" | "frame" | "nameColor" | "quietHours">>) {
   const { data } = await db.auth.getSession();
   const me = data.session?.user.id;
   if (!me) return;
   // class and group live in columns named for the database (update 7)
-  const { classLevel, group, showLevel, nameColor, ...rest } = patch;
+  const { classLevel, group, showLevel, nameColor, quietHours, ...rest } = patch;
+  if (quietHours !== undefined) (rest as Record<string, unknown>).quiet_hours = quietHours;
   const row: Record<string, unknown> = { ...rest };
   if (showLevel !== undefined) row.show_level = showLevel;
   if (nameColor !== undefined) row.name_color = nameColor;
@@ -303,3 +306,48 @@ export async function studyDone(): Promise<number | undefined> {
   const { data, error } = await db.rpc("study_done");
   return error ? undefined : (data as number);
 }
+
+// ---------- teacher pack (update 12): rolls, attendance, homework, syllabus progress ----------
+async function teacherPack(teacher: boolean): Promise<Partial<Snapshot>> {
+  const [rolls, att, hw, subs, prog] = await Promise.all([
+    db.from("batch_rolls").select("chat_id, student_id, roll"),
+    teacher ? db.from("attendance").select("chat_id, day, absent") : db.rpc("my_attendance"),
+    db.from("homework").select("*").order("created_at", { ascending: false }).limit(300),
+    db.from("homework_submissions").select("homework_id, student_id, note, photo, submitted_at"),
+    db.from("batch_progress").select("chat_id, chapter_id, done_at"),
+  ]);
+  if (rolls.error) return {}; // update 12 not run yet
+  const out: Partial<Snapshot> = {
+    rolls: (rolls.data as { chat_id: string; student_id: string; roll: number }[]).map((r) => ({ chatId: r.chat_id, studentId: r.student_id, roll: r.roll })),
+    homework: ((hw.data ?? []) as { id: string; chat_id: string; teacher_id: string; title: string; details: string; due: string | null; created_at: string }[])
+      .map((h) => ({ id: h.id, chatId: h.chat_id, teacherId: h.teacher_id, title: h.title, details: h.details, ...(h.due ? { due: h.due } : {}), at: Date.parse(h.created_at) })),
+    submissions: ((subs.data ?? []) as { homework_id: string; student_id: string; note: string; photo: string | null; submitted_at: string }[]).map((x) => ({
+      homeworkId: x.homework_id, studentId: x.student_id, note: x.note, at: Date.parse(x.submitted_at),
+      ...(x.photo ? { photo: { id: x.photo, kind: "photo" as const, name: "homework.jpg", size: 0, path: x.photo, bucket: "homework" } } : {}),
+    })),
+    progress: ((prog.data ?? []) as { chat_id: string; chapter_id: string; done_at: string }[]).map((p) => ({ chatId: p.chat_id, chapterId: p.chapter_id, at: Date.parse(p.done_at) })),
+  };
+  if (teacher) out.attendance = ((att.data ?? []) as { chat_id: string; day: string; absent: string[] }[]).map((a) => ({ chatId: a.chat_id, day: a.day, absent: a.absent }));
+  else out.myAttendance = ((att.data ?? []) as { chat_id: string; day: string; present: boolean }[]).map((a) => ({ chatId: a.chat_id, day: a.day, present: a.present }));
+  return out;
+}
+export const setRoll = (chatId: string, studentId: string, roll: number | null) =>
+  must(roll === null ? db.from("batch_rolls").delete().eq("chat_id", chatId).eq("student_id", studentId) : db.from("batch_rolls").upsert({ chat_id: chatId, student_id: studentId, roll }));
+export const saveAttendance = (chatId: string, day: string, absent: string[]) =>
+  must(db.from("attendance").upsert({ chat_id: chatId, day, absent, updated_at: new Date().toISOString() }));
+export const addHomework = (h: Homework) => must(db.from("homework").insert({ id: h.id, chat_id: h.chatId, title: h.title, details: h.details, due: h.due ?? null }));
+export const deleteHomework = (id: string) => must(db.from("homework").delete().eq("id", id));
+/** A student hands in homework; the photo goes to the private homework bucket. */
+export async function submitHomework(homeworkId: string, me: string, note: string, photo?: Media) {
+  let path: string | null = photo?.path ?? null;
+  if (photo && !path) {
+    const blob = await loadBlob(photo.id);
+    if (!blob) throw new Error("photo gone");
+    path = `${homeworkId}/${me}/${crypto.randomUUID()}.jpg`;
+    const up = await db.storage.from("homework").upload(path, blob, { contentType: blob.type || "image/jpeg" });
+    if (up.error) throw up.error;
+  }
+  await must(db.from("homework_submissions").upsert({ homework_id: homeworkId, student_id: me, note, photo: path, submitted_at: new Date().toISOString() }));
+}
+export const markProgress = (chatId: string, chapterId: string, done: boolean) =>
+  must(done ? db.from("batch_progress").upsert({ chat_id: chatId, chapter_id: chapterId }) : db.from("batch_progress").delete().eq("chat_id", chatId).eq("chapter_id", chapterId));

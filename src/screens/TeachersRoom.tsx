@@ -7,6 +7,9 @@ import { Sheet } from "../components/Sheet";
 import { useClassLabel } from "../components/ClassPicker";
 import { TeacherPage, useBatches } from "../components/TeacherKit";
 import { dayLabel } from "../components/ChatRows";
+import { VoiceButton } from "../components/VoiceButton";
+import { savePhoto } from "../data/media";
+import type { Media } from "../data/types";
 
 const textOf = (n: TeacherNote) => n.parts.map((p) => p.text).join("\n\n");
 const forStudents = (n: TeacherNote) => n.parts.length > 0 && n.parts.every((p) => p.public);
@@ -25,10 +28,14 @@ export default function TeachersRoom() {
   const [sharing, setSharing] = useState<TeacherNote | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [sure, setSure] = useState<string | null>(null);
+  const [snap, setSnap] = useState(false);
 
   return (
     <TeacherPage title={bn ? "নোট শেয়ার" : "Share notes"} sub={bn ? "নোট লিখুন, তারপর \"শিক্ষার্থীদের পাঠান\" চাপুন।" : "Write a note, then press \"Share with students\"."}>
-      <button className="btn tk-big tk-primary" onClick={() => setEditing("new")}>+ {bn ? "নতুন নোট লিখুন" : "Write a new note"}</button>
+      <div className="tk-two">
+        <button className="btn tk-big tk-primary" onClick={() => setEditing("new")}>✍️ {bn ? "নোট লিখুন" : "Write a note"}</button>
+        <button className="btn tk-big tk-primary" onClick={() => setSnap(true)}>📷 {bn ? "ছবি তুলে পাঠান" : "Send a photo"}</button>
+      </div>
       {teacherNotes.length ? (
         <ul className="tk-list">
           {teacherNotes.map((n) => {
@@ -59,6 +66,7 @@ export default function TeachersRoom() {
 
       {editing && <NoteEditor note={editing === "new" ? null : editing} onClose={() => setEditing(null)} onSave={(n) => { saveTeacherNote(n); setEditing(null); }} />}
       {sharing && <ShareNote note={sharing} onClose={() => setSharing(null)} />}
+      {snap && <PhotoNote onClose={() => setSnap(false)} />}
     </TeacherPage>
   );
 }
@@ -78,6 +86,7 @@ function NoteEditor({ note, onClose, onSave }: { note: TeacherNote | null; onClo
       <form className="form tk-form" onSubmit={(e) => { e.preventDefault(); if (!ok) return; onSave({ id: note?.id, title: title.trim(), classLevel, subject: subject || undefined, parts: [{ text: text.trim(), public: pub }] }); }}>
         <label>{bn ? "শিরোনাম" : "Title"}<input className="field" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={100} autoFocus placeholder={bn ? "যেমন: নিউটনের তৃতীয় সূত্র" : "e.g. Newton's third law"} /></label>
         <label>{bn ? "নোট" : "Note"}<textarea className="field tk-text" rows={8} value={text} onChange={(e) => setText(e.target.value)} /></label>
+        <VoiceButton onText={(t) => setText((x) => (x ? `${x} ${t}` : t))} />
         <span className="tk-label">{bn ? "কে দেখতে পাবে?" : "Who can see it?"}</span>
         <div className="tk-choice">
           <button type="button" aria-pressed={pub} onClick={() => setPub(true)}>👥 <b>{bn ? "আমার শিক্ষার্থীরা" : "My students"}</b><small>{bn ? "নোট ট্যাবে দেখবে" : "They see it in Notes"}</small></button>
@@ -135,6 +144,59 @@ function ShareNote({ note, onClose }: { note: TeacherNote; onClose: () => void }
             </div>
           ) : <p className="tk-none">{bn ? "আগে শিক্ষার্থীদের নিয়ে একটা গ্রুপ বানান।" : "First make a group with your students."}</p>}
           <button className="btn tk-big tk-primary" disabled={!ids.length} onClick={share}>{bn ? "📤 পাঠান" : "📤 Share"}</button>
+        </div>
+      )}
+    </Sheet>
+  );
+}
+
+/** Snap the board or a handwritten page and send it to batches. It lands in students' My boxes. */
+function PhotoNote({ onClose }: { onClose: () => void }) {
+  const { lang } = useLang();
+  const { send } = useStore();
+  const batches = useBatches();
+  const bn = lang === "bn";
+  const [photos, setPhotos] = useState<Media[]>([]);
+  const [caption, setCaption] = useState("");
+  const [ids, setIds] = useState<string[]>(batches.length === 1 ? [batches[0].id] : []);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const add = async (files: FileList | null) => {
+    if (!files?.length) return;
+    setBusy(true);
+    const got: Media[] = [];
+    for (const f of [...files].slice(0, 6)) got.push(await savePhoto(f));
+    setPhotos((p) => [...p, ...got]);
+    setBusy(false);
+  };
+  const go = () => {
+    for (const id of ids) photos.forEach((m, i) => send(id, i === 0 ? caption.trim() : "", { media: m }));
+    setDone(true);
+  };
+  return (
+    <Sheet title={bn ? "ছবি তুলে পাঠান" : "Send a photo"} onClose={onClose}>
+      {done ? (
+        <div className="form tk-form">
+          <p className="tk-ok">✓ {bn ? "পাঠানো হয়েছে। শিক্ষার্থীরা চ্যাটে আর \"আমার বাক্স\"-এ পাবে।" : "Sent. Students find it in the chat and in My boxes."}</p>
+          <button className="btn tk-big tk-primary" onClick={onClose}>{bn ? "ঠিক আছে" : "OK"}</button>
+        </div>
+      ) : (
+        <div className="form tk-form">
+          <label className="btn tk-big tk-primary photo-pick">📷 {photos.length ? (bn ? "আরও ছবি" : "Add more") : bn ? "ক্যামেরা খুলুন" : "Open the camera"}
+            <input type="file" accept="image/*" capture="environment" multiple onChange={(e) => void add(e.target.files)} />
+          </label>
+          <label className="btn btn-ghost photo-pick">🖼️ {bn ? "গ্যালারি থেকে বাছুন" : "Choose from gallery"}
+            <input type="file" accept="image/*" multiple onChange={(e) => void add(e.target.files)} />
+          </label>
+          {busy && <p className="tk-hint">{bn ? "ছবি ঠিক করছি…" : "Preparing photos…"}</p>}
+          {photos.length > 0 && <p className="tk-ok">✓ {bn ? `${photos.length}টি ছবি তৈরি` : `${photos.length} photo${photos.length > 1 ? "s" : ""} ready`}</p>}
+          <label>{bn ? "ছবির সাথে কিছু লিখবেন? (না দিলেও চলবে)" : "A caption? (optional)"}<input className="field" value={caption} onChange={(e) => setCaption(e.target.value)} placeholder={bn ? "যেমন: আজকের বোর্ডের নোট — অধ্যায় ৩" : "e.g. Today's board notes — chapter 3"} /></label>
+          <VoiceButton onText={(t) => setCaption((x) => (x ? `${x} ${t}` : t))} />
+          <p className="tk-label">{bn ? "কোন ব্যাচে?" : "Which batch?"}</p>
+          <div className="tk-choice tk-choice-list">
+            {batches.map((b) => <button type="button" key={b.id} aria-pressed={ids.includes(b.id)} onClick={() => setIds(ids.includes(b.id) ? ids.filter((x) => x !== b.id) : [...ids, b.id])}><b>{ids.includes(b.id) ? "✓ " : ""}{b.name}</b></button>)}
+          </div>
+          <button className="btn tk-big tk-primary" disabled={!photos.length || !ids.length || busy} onClick={go}>{bn ? "📤 পাঠান" : "📤 Send"}</button>
         </div>
       )}
     </Sheet>

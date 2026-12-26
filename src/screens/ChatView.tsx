@@ -13,6 +13,7 @@ import { Composer } from "../components/Composer";
 import { groupTypeLabel } from "./Chats";
 import type { Notice, Routine } from "../data/types";
 import { clock, DAYS, nextClass } from "../data/teacher";
+import { SUBJECTS } from "../data/syllabus";
 import { ProfileCard } from "../components/ProfileCard";
 import { dayLabel } from "../components/ChatRows";
 import type { Message } from "../data/types";
@@ -242,10 +243,22 @@ function Pinned({ chatId, notices, routine }: { chatId: string; notices: Notice[
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(() => localStorage.getItem(`pin-hidden-${chatId}`) ?? "");
   const bn = lang === "bn";
+  const { me, homework, submissions, progress, chats, userById } = useStore();
+  const tx = useBi();
   const notice = notices.filter((n) => n.chatId === chatId && Date.now() - n.at < 30 * 24 * 3600_000).sort((a, b) => b.at - a.at)[0];
   const next = nextClass(routine);
   const showNotice = notice && hidden !== notice.id;
-  if (!showNotice && !next) return null;
+  const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const todo = me?.role === "student" ? homework.filter((h) => h.chatId === chatId && (!h.due || h.due >= ymd(new Date())) && !submissions.some((x) => x.homeworkId === h.id && x.studentId === me.id)).length : 0;
+  // how far the class has got, per subject: "Physics: chapter 3"
+  const done = progress.filter((p) => p.chatId === chatId);
+  const reach = SUBJECTS.map((s) => ({ s, last: s.chapters.filter((c) => done.some((d) => d.chapterId === c.id)).at(-1) })).filter((x) => x.last);
+  // a private chat with a teacher who keeps office hours, at night
+  const chat = chats.find((c) => c.id === chatId);
+  const other = chat?.kind === "direct" ? userById(chat.memberIds[0]) : undefined;
+  const h = new Date().getHours();
+  const teacherAsleep = !!other?.quietHours && other.role === "teacher" && (h >= 22 || h < 7) && me?.role === "student";
+  if (!showNotice && !next && !todo && !reach.length && !teacherAsleep) return null;
   return (
     <div className="pinned" role="region" aria-label={bn ? "আটকানো নোটিশ" : "Pinned notice"}>
       {showNotice && (
@@ -254,6 +267,9 @@ function Pinned({ chatId, notices, routine }: { chatId: string; notices: Notice[
           <button className="pin-x" aria-label={bn ? "নোটিশ লুকাও" : "Hide notice"} onClick={() => { localStorage.setItem(`pin-hidden-${chatId}`, notice.id); setHidden(notice.id); }}>×</button>
         </div>
       )}
+      {teacherAsleep && <p className="pin-next">🌙 {bn ? `${other!.name} রাত ১০টা থেকে সকাল ৭টা মেসেজ দেখেন না। মেসেজ রেখে দাও, সকালে উত্তর পাবে।` : `${other!.name} doesn't read messages from 10 pm to 7 am. Leave your message; you'll get a reply in the morning.`}</p>}
+      {todo > 0 && <p className="pin-next"><Link to="/practice/homework">📒 {bn ? `${num(todo)}টি বাড়ির কাজ জমা দিতে হবে ›` : `${todo} homework to hand in ›`}</Link></p>}
+      {reach.length > 0 && <p className="pin-next">📚 {bn ? "ক্লাস যতদূর এগিয়েছে" : "Class has reached"}: {reach.map((x) => `${tx(x.s.name)} ${bn ? "অধ্যায়" : "ch"} ${num(x.last!.n)}`).join(" · ")}</p>}
       {next && <p className="pin-next">🗓️ {bn ? "পরের ক্লাস" : "Next class"}: <b>{DAYS[next.slot.day][lang]} {clock(next.slot.time, lang, num)}</b> · {next.slot.subject}{next.slot.place ? ` · ${next.slot.place}` : ""}</p>}
     </div>
   );

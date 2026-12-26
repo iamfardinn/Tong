@@ -10,7 +10,10 @@ import { TodayStrip } from "../components/Today";
 
 export default function Practice() {
   const { t, lang, num } = useLang();
-  const { cards, days, goalMin, tasks, exams, focus, help, me, classExams, feePlans, myChats } = useStore();
+  const { cards, days, goalMin, tasks, exams, focus, help, me, classExams, feePlans, myChats, homework, submissions } = useStore();
+  const ymdToday = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
+  const hwTodo = homework.filter((h) => myChats.some((c) => c.id === h.chatId) && (!h.due || h.due >= ymdToday) && !submissions.some((x) => x.homeworkId === h.id && x.studentId === me?.id)).length;
+  const hasHw = homework.some((h) => myChats.some((c) => c.id === h.chatId));
   const newResults = classExams.filter((e) => e.sentAt && me && e.marks[me.id]).length;
   const hasFees = feePlans.some((p) => myChats.some((c) => c.id === p.chatId));
   const classLabel = useClassLabel();
@@ -47,6 +50,14 @@ export default function Practice() {
             <small>{bn ? "এনসিটিবি অধ্যায় · বহুনির্বাচনি · সৃজনশীল · সংক্ষিপ্ত · শূন্যস্থান · সত্য/মিথ্যা" : "NCTB chapters · MCQ · creative · short · fill in · true/false"}</small>
           </span>
         </Link>
+        {hasHw && (
+          <Link to="/practice/homework" className="results-card">
+            <span aria-hidden="true">📒</span>
+            <span><strong>{bn ? "বাড়ির কাজ" : "Homework"}</strong>
+              <small>{hwTodo ? (bn ? `${num(hwTodo)}টি জমা দিতে হবে` : `${hwTodo} to hand in`) : bn ? "সব জমা দেওয়া হয়েছে ✓" : "All handed in ✓"}</small></span>
+            <span aria-hidden="true">›</span>
+          </Link>
+        )}
         {(newResults > 0 || hasFees) && (
           <Link to="/practice/results" className="results-card">
             <span aria-hidden="true">📝</span>

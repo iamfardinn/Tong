@@ -1,5 +1,5 @@
 // Helpers for the teacher tools: grades, batches, months, routines.
-import type { Chat, ClassExam, Routine, RoutineSlot, User } from "./types";
+import type { BatchRoll, Chat, ClassExam, Routine, RoutineSlot, User } from "./types";
 
 /** Bangladesh SSC/HSC grading. A part under 33% (e.g. failing CQ or MCQ alone) is an F. */
 const SCALE: [number, string, number][] = [[80, "A+", 5], [70, "A", 4], [60, "A-", 3.5], [50, "B", 3], [40, "C", 2], [33, "D", 1], [0, "F", 0]];
@@ -32,9 +32,15 @@ export const batchesOf = (me: User | null, chats: Chat[]) =>
   // never the public lounge or anonymous rooms: marks, fees and notices are for a teacher's own students
   me?.role === "teacher" ? chats.filter((c) => c.kind === "group" && !c.anonOnly && !c.open && c.memberIds.includes(me.id)) : [];
 
-/** Students in a batch, by name. */
-export const studentsIn = (chat: Chat | undefined, userById: (id: string) => User | undefined) =>
-  (chat?.memberIds ?? []).map(userById).filter((u): u is User => !!u && u.role === "student" && u.id !== "ai").sort((a, b) => a.name.localeCompare(b.name));
+/** A student's roll number in a batch, if set. */
+export const rollOf = (rolls: BatchRoll[], chatId: string | undefined, studentId: string) => rolls.find((r) => r.chatId === chatId && r.studentId === studentId)?.roll;
+
+/** Students in a batch, by roll number (teachers know them that way), then by name. */
+export const studentsIn = (chat: Chat | undefined, userById: (id: string) => User | undefined, rolls: BatchRoll[] = []) =>
+  (chat?.memberIds ?? []).map(userById).filter((u): u is User => !!u && u.role === "student" && u.id !== "ai").sort((a, b) => {
+    const ra = rollOf(rolls, chat?.id, a.id) ?? 1e9, rb = rollOf(rolls, chat?.id, b.id) ?? 1e9;
+    return ra - rb || a.name.localeCompare(b.name);
+  });
 
 /** 1st, 2nd… / ১ম, ২য়… */
 export function ordinal(n: number, lang: "bn" | "en", num: (n: number | string) => string) {

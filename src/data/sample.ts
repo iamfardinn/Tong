@@ -1,6 +1,6 @@
 // Sample data so the app can be tried before the backend exists.
 // All people and schools are fictional.
-import type { ClassExam, FeePayment, FeePlan, Notice, Routine, TeacherNote, Chat, HelpRequest, Message, Note, School, SubjectId, User, Bi } from "./types";
+import type { AttendanceDay, BatchRoll, Homework, Progress, Submission, ClassExam, FeePayment, FeePlan, Notice, Routine, TeacherNote, Chat, HelpRequest, Message, Note, School, SubjectId, User, Bi } from "./types";
 
 const min = 60_000;
 const now = Date.now();
@@ -161,4 +161,24 @@ export const notices: Notice[] = [
 ];
 export const routines: Routine[] = [
   { chatId: "c9a", teacherId: "rahman", slots: [{ day: 0, time: "16:00", subject: "Physics", place: "Room 3" }, { day: 2, time: "16:00", subject: "Physics" }, { day: 4, time: "17:30", subject: "Higher Math" }] },
+];
+
+// ---------- teacher pack: rolls, attendance, homework, syllabus progress (Class 9A Science) ----------
+export const rolls: BatchRoll[] = [
+  { chatId: "c9a", studentId: "rafi", roll: 1 }, { chatId: "c9a", studentId: "nadia", roll: 2 },
+  { chatId: "c9a", studentId: "tanvir", roll: 3 }, { chatId: "c9a", studentId: "me", roll: 4 },
+];
+const ymd = (back: number) => { const d = new Date(now - back * 24 * 60 * min); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+export const attendance: AttendanceDay[] = [
+  { chatId: "c9a", day: ymd(5), absent: ["tanvir"] }, { chatId: "c9a", day: ymd(3), absent: ["tanvir"] },
+  { chatId: "c9a", day: ymd(2), absent: ["tanvir", "rafi"] }, { chatId: "c9a", day: ymd(1), absent: ["tanvir"] },
+];
+export const homework: Homework[] = [
+  { id: "hw1", chatId: "c9a", teacherId: "rahman", title: "অনুশীলনী ৩.২ — প্রশ্ন ১ থেকে ৫", details: "খাতায় করে ছবি তুলে পাঠাও। / Do it in your copy and send a photo.", due: ymd(-1), at: now - 20 * 60 * min },
+];
+export const submissions: Submission[] = [{ homeworkId: "hw1", studentId: "nadia", note: "করেছি স্যার", at: now - 2 * 60 * min }];
+export const progress: Progress[] = [
+  { chatId: "c9a", chapterId: "ssc-phy-1", at: now - 30 * 24 * 60 * min },
+  { chatId: "c9a", chapterId: "ssc-phy-2", at: now - 18 * 24 * 60 * min },
+  { chatId: "c9a", chapterId: "ssc-phy-3", at: now - 4 * 24 * 60 * min },
 ];

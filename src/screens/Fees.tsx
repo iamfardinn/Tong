@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useLang } from "../i18n";
 import { useStore } from "../data/store";
 import type { PayMethod, User } from "../data/types";
-import { monthKey, monthName, shiftMonth, studentsIn } from "../data/teacher";
+import { monthKey, monthName, rollOf, shiftMonth, studentsIn } from "../data/teacher";
+import { ExportBar } from "../components/ExportBar";
 import { BatchPicker, NoBatches, TeacherPage, taka, useBatches } from "../components/TeacherKit";
 import { UserPic } from "../components/Avatar";
 
@@ -15,7 +16,7 @@ export const METHODS: { id: PayMethod; bn: string; en: string }[] = [
 /** Fees: a record of who paid each month. No money moves through the app. */
 export default function Fees() {
   const { lang, num } = useLang();
-  const { feePlans, feePayments, myChats, userById, setFeePlan, setPaid, openDirect, send } = useStore();
+  const { feePlans, feePayments, myChats, userById, setFeePlan, setPaid, openDirect, send, rolls } = useStore();
   const batches = useBatches();
   const bn = lang === "bn";
   const [batch, setBatch] = useState(batches[0]?.id ?? "");
@@ -25,7 +26,7 @@ export default function Fees() {
   const plan = feePlans.find((p) => p.chatId === batch);
   const [amount, setAmount] = useState(String(plan?.amount ?? ""));
   const chat = myChats.find((c) => c.id === batch);
-  const students = studentsIn(chat, userById);
+  const students = studentsIn(chat, userById, rolls);
   const paidOf = (u: User) => feePayments.find((p) => p.chatId === batch && p.studentId === u.id && p.month === month);
   const paid = students.filter(paidOf);
   const collected = paid.reduce((a, u) => a + paidOf(u)!.amount, 0);
@@ -77,7 +78,7 @@ export default function Fees() {
                   const done = reminded.includes(`${month}:${u.id}`);
                   return (
                     <li key={u.id} className={p ? "tk-frow paid" : "tk-frow"}>
-                      <span className="tk-who"><UserPic user={u} /><b>{u.name}</b>
+                      <span className="tk-who"><UserPic user={u} /><b>{rollOf(rolls, batch, u.id) ? `${num(rollOf(rolls, batch, u.id)!)}. ` : ""}{u.name}</b>
                         <small>{p ? `✓ ${bn ? "দিয়েছে" : "Paid"} · ${METHODS.find((m) => m.id === p.method)?.[lang] ?? ""} · ${num(new Date(p.at).getDate())}/${num(new Date(p.at).getMonth() + 1)}` : bn ? "বাকি" : "Not paid"}</small>
                       </span>
                       {p ? (
@@ -99,6 +100,11 @@ export default function Fees() {
                 </button>
               )}
               <p className="tk-hint">{bn ? "মনে করালে শিক্ষার্থী আপনার কাছ থেকে একটা ভদ্র ব্যক্তিগত মেসেজ পায়।" : "A reminder sends the student a polite private message from you."}</p>
+              <ExportBar
+                title={`${chat?.name ?? ""} — ${bn ? "বেতন" : "Fees"}`} subtitle={`${monthName(month, lang, num)} · ${bn ? "মাসিক" : "Monthly"} ${taka(plan.amount, String)}`} file={`fees-${chat?.name ?? ""}-${month}`}
+                header={[bn ? "রোল" : "Roll", bn ? "নাম" : "Name", bn ? "অবস্থা" : "Status", bn ? "কীভাবে" : "Paid by", bn ? "টাকা" : "Amount", bn ? "তারিখ" : "Date"]}
+                rows={students.map((u) => { const p = paidOf(u); return [rollOf(rolls, batch, u.id) ?? "", u.name, p ? (bn ? "দিয়েছে" : "Paid") : bn ? "বাকি" : "Not paid", p ? (METHODS.find((m) => m.id === p.method)?.[lang] ?? "") : "", p ? p.amount : "", p ? new Date(p.at).toLocaleDateString("en-GB") : ""]; })}
+              />
             </>
           )}
         </>

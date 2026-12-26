@@ -12,7 +12,7 @@ const isBn = (s: string) => /[\u0980-\u09FF]/.test(s);
 // Teacher's class view (spec §3.6): aggregated counts only, approvals, open requests.
 export default function ClassView() {
   const { t, lang, num } = useLang();
-  const { me, notes, help, userById, approveNote, myChats, classExams, feePlans, feePayments } = useStore();
+  const { me, notes, help, userById, approveNote, myChats, classExams, feePlans, feePayments, rolls } = useStore();
   if (me?.role !== "teacher")
     return (
       <main className="page-pad">
@@ -40,7 +40,7 @@ export default function ClassView() {
         return (
           <ul className="tk-list class-batches">
             {batches.map((b) => {
-              const students = studentsIn(b, userById);
+              const students = studentsIn(b, userById, rolls);
               const last = classExams.filter((e) => e.chatId === b.id && e.teacherId === me.id).sort((x, y) => y.date.localeCompare(x.date))[0];
               const done = last ? students.map((s) => resultOf(last, s.id)).filter((r) => r.complete) : [];
               const avg = done.length ? Math.round(done.reduce((a, r) => a + (r.percent ?? 0), 0) / done.length) : null;

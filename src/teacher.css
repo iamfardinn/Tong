@@ -141,3 +141,48 @@ html[data-role="teacher"] .nav a { font-size: 13px; }
 .class-stats { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; text-align: right; }
 .class-stats .due { color: #b3261e; font-weight: 700; }
 @media (min-width: 960px) { .class-batches { padding: 0 28px 8px; max-width: 980px; } }
+
+/* ---------- teacher pack ---------- */
+.tk-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tk-export { display: flex; flex-wrap: wrap; gap: 8px; }
+.tk-export .btn { flex: 1; min-width: 140px; }
+.tk-today { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; border: 2px solid var(--ink); background: color-mix(in srgb, var(--sun) 12%, var(--paper-hi)); }
+.tk-today .tk-h2 { margin: 0; }
+.today-row { gap: 12px; flex-wrap: nowrap; }
+.today-row > span:nth-child(2) { flex: 1; min-width: 0; }
+.today-row b { font-size: 16px; font-weight: 600; }
+.today-ico { font-size: 24px; flex: none; }
+/* attendance: big roll tiles, tap to mark absent */
+.att-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.att { width: 100%; min-height: 64px; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; border: 2px solid #2e7d32; background: color-mix(in srgb, #2e7d32 10%, var(--paper-hi)); color: var(--ink); text-align: left; transition: background .15s, border-color .15s, transform .1s; }
+.att:active { transform: scale(.97); }
+.att.off { border-color: #b3261e; background: color-mix(in srgb, #b3261e 14%, var(--paper-hi)); }
+.att-roll { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: var(--paper-hi); font-weight: 800; font-size: 17px; }
+.att-name { flex: 1; min-width: 0; font-weight: 700; font-size: 16px; overflow-wrap: anywhere; }
+.att-mark { font-size: 24px; font-weight: 800; color: #2e7d32; }
+.att.off .att-mark { color: #b3261e; }
+/* syllabus tracker */
+.sy-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.sy-checks label { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper-hi); font-size: 16px; }
+.sy-checks label.done { background: color-mix(in srgb, #2e7d32 10%, var(--paper-hi)); border-color: #2e7d32; }
+.sy-checks input { width: 26px; height: 26px; accent-color: #2e7d32; flex: none; }
+/* question paper preview */
+.paper-preview { margin: 0; padding: 12px 12px 12px 34px; border-radius: 12px; background: #fff; color: #111; border: 1px solid var(--line); max-height: 260px; overflow: auto; font-size: 14px; line-height: 1.5; }
+/* notice templates */
+.tk-templates button { font-size: 15px; }
+/* voice typing */
+.voice-btn { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.voice-btn .btn.on { background: #b3261e; border-color: #b3261e; color: #fff; animation: voice-pulse 1.2s ease-in-out infinite; }
+.voice-live { color: #b3261e; font-weight: 700; }
+.voice-err { color: #b3261e; }
+@keyframes voice-pulse { 50% { box-shadow: 0 0 0 8px rgba(179, 38, 30, .18); } }
+@media (prefers-reduced-motion: reduce) { .voice-btn .btn.on { animation: none; } }
+/* photos */
+.photo-pick, .hw-photo { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+.photo-pick input, .hw-photo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.sub-photo img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+.hw.done { opacity: .85; }
+
+.tk-frow .tk-who:not(:has(.pic)) small { margin-left: 0; margin-top: 0; }
+.pinned .pin-next { padding: 5px 12px; font-size: 13px; }
+.pinned .pin-next a { color: inherit; font-weight: 700; }

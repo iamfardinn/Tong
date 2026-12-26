@@ -26,6 +26,7 @@ export interface User {
   showLevel?: boolean;  // false hides the level badge from others
   frame?: "none" | "paper" | "ink" | "gold";
   nameColor?: "auto" | "red" | "blue" | "green" | "gold";
+  quietHours?: boolean; // teachers: messages after 10 pm wait until 7 am
 }
 
 export interface School {
@@ -59,6 +60,7 @@ export interface Media {
   size: number;
   secs?: number;  // voice
   path?: string;  // where it is stored online (Supabase Storage), once uploaded
+  bucket?: string; // storage bucket, when not the chat-files one
   w?: number; h?: number; // photo
 }
 
@@ -152,3 +154,13 @@ export interface FeePayment { chatId: string; studentId: string; month: string; 
 export interface Notice { id: string; chatId: string; teacherId: string; text: string; at: number }
 export interface RoutineSlot { day: number; time: string; subject: string; place?: string } // day: 0 = Sunday
 export interface Routine { chatId: string; teacherId: string; slots: RoutineSlot[] }
+
+// ---------- teacher pack (update 12) ----------
+export interface BatchRoll { chatId: string; studentId: string; roll: number }
+/** One day of one batch: who was absent (teachers only). */
+export interface AttendanceDay { chatId: string; day: string; absent: string[] }
+/** A student's own attendance, from my_attendance(). */
+export interface MyAttendance { chatId: string; day: string; present: boolean }
+export interface Homework { id: string; chatId: string; teacherId: string; title: string; details: string; due?: string; at: number }
+export interface Submission { homeworkId: string; studentId: string; note: string; photo?: Media; at: number }
+export interface Progress { chatId: string; chapterId: string; at: number }

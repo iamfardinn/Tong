@@ -29,6 +29,12 @@ const Notices = lazy(() => import("./screens/Notices"));
 const Routine = lazy(() => import("./screens/Routine"));
 const MyResults = lazy(() => import("./screens/MyResults"));
 const Levels = lazy(() => import("./screens/Levels"));
+const Attendance = lazy(() => import("./screens/Attendance"));
+const Rolls = lazy(() => import("./screens/Rolls"));
+const HomeworkPage = lazy(() => import("./screens/Homework"));
+const MyHomework = lazy(() => import("./screens/MyHomework"));
+const BatchSyllabus = lazy(() => import("./screens/BatchSyllabus"));
+const Paper = lazy(() => import("./screens/Paper"));
 const Tutor = lazy(() => import("./screens/Tutor"));
 const Boxes = lazy(() => import("./screens/Boxes"));
 
@@ -73,6 +79,13 @@ export default function App() {
             <Route path="/work/fees" element={<Fees />} />
             <Route path="/work/notices" element={<Notices />} />
             <Route path="/work/routine" element={<Routine />} />
+            <Route path="/work/attendance" element={<Attendance />} />
+            <Route path="/work/rolls" element={<Rolls />} />
+            <Route path="/work/homework" element={<HomeworkPage />} />
+            <Route path="/work/homework/:id" element={<HomeworkPage />} />
+            <Route path="/work/syllabus" element={<BatchSyllabus />} />
+            <Route path="/work/paper" element={<Paper />} />
+            <Route path="/practice/homework" element={<MyHomework />} />
             <Route path="/practice/focus" element={<Focus />} />
             <Route path="/practice/cards" element={<Cards />} />
             <Route path="/practice/quiz" element={<Quiz />} />

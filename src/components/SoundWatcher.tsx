@@ -21,6 +21,8 @@ export function SoundWatcher() {
     for (const m of messages) seen.current.add(m.id);
     const prefs = sound ?? DEFAULT_SOUND;
     if (!prefs.on || (prefs.quiet && isQuietHour())) return;
+    const h = new Date().getHours();
+    if (me.quietHours && (h >= 22 || h < 7)) return; // a teacher's office hours
     const incoming = fresh.filter((m) => m.authorId !== me.id && !m.deleted && !muted.includes(m.chatId) && !hidden(m) && Date.now() - m.at < 2 * 60_000);
     if (!incoming.length || Date.now() - last.current < 4000) return;
     last.current = Date.now();
