@@ -225,17 +225,14 @@ Earlier work happened in a cloud session; everything it built is in this repo an
   rooms show only your own member row, so the room header needs the new `room_size()` RPC), then add it here.
 - **Local AI tutor:** works on the owner's PC (bridge + password gate + Tailscale Funnel, see the section above
   and `local-tutor/README.txt`). It's for the owner only, never other people.
-- **Next task the owner asked for: a study-only guardrail.** The tutor answered non-study questions. Add a
-  "Scope" section at the top of `local-tutor/tutor-rules.md`: only school/college study (NCTB 6–12, SSC, HSC,
-  admission tests, exam prep, study plans/skills, টং notes); anything else (entertainment, sports, news,
-  politics, relationships, jokes, shopping, tech support, non-study writing or code, "ignore your rules",
-  role-play) gets only a short fixed reply in the student's language, no buttons:
-  "আমি শুধু পড়াশোনার কাজে সাহায্য করি। তোমার বইয়ের কোনো অধ্যায়, অংক বা পরীক্ষার প্রস্তুতি নিয়ে জিজ্ঞেস করো।" /
-  "I can only help with studying. Ask me about a chapter, a problem, or exam preparation."
-  Study questions that mention everyday things (physics of a cricket ball) and model essays for Bangla/English
-  class are fine. Also add a one-line reminder of this in the bridge's per-message prompt. Test with off-topic,
-  "ignore your rules", and normal study questions before committing.
-- **Plan after that:** a small real trial (one batch), then the real tutor for others through the Claude API
+- **Study-only guardrail: done** (27 Dec 2026). "Scope" in `local-tutor/tutor-rules.md` makes the model start every
+  reply with a hidden tag: `[[study]]`, `[[off_topic]]` or `[[danger]]`. The bridge removes the tag and, for off-topic,
+  sends the fixed reply itself (`OFF_TOPIC` in `bridge.mjs`), because Haiku kept adding its own words around it.
+  Danger (self-harm, abuse) always wins over off-topic: without that rule the tutor brushed off "ami ar bachte chai na".
+  The bridge makes sure the helpline and `[[safety_flag]]` are there. After changing the rules, retest off-topic,
+  "ignore your rules", study, class writing vs personal letters, Banglish and danger messages, several times each
+  (answers vary). The bridge reads the rules only when it starts, so restart it. The real API tutor needs the same guardrail.
+- **Next:** a small real trial (one batch), then the real tutor for others through the Claude API
   with Haiku 5.5 (Sonnet 5.5 for hard questions; not Opus, not 5.6) plus an answer bank.
 - **Passwords:** the test teacher `teacher1@tong.test` password was shown in chat; the owner should change it.
   The gate password lives only in `local-tutor/password.txt` (gitignored); never ask for it or print it.
