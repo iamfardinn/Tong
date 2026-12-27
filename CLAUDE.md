@@ -213,3 +213,32 @@ low-data mode, Banglish→Bangla typing, festival themes, voice rooms, safety co
   session cookie (12 h), lockout after 5 wrong tries per address or 20 in total per 15 min, 401 → app goes to
   `/__login` (the service worker skips `/__*`). Funnel is public: still for the owner only.
 - Steps for Windows: `local-tutor/README.txt`.
+
+## Where we left off (27 Dec 2026), read this first in a new session
+The owner now works with Claude Code **on their own PC**, in `C:\Users\SUJON\Downloads\tong-app` (Windows).
+Earlier work happened in a cloud session; everything it built is in this repo and in the sections above.
+- **Database:** updates 1–11 are run. **Update 12 (`supabase/012_teacher_pack.sql`) is written but NOT run** yet:
+  until it is, attendance, rolls, homework, syllabus progress and office hours don't save on the live site.
+- **Update 13 (security fixes)** exists only as a file the owner received from a reviewer
+  (`013_security_fixes.sql`, not in this repo). Before it is run: test it on a local Postgres copy, check it
+  against the app (it hides `chat_members.joined_at`, limits column reads on `chats`, and makes anonymous
+  rooms show only your own member row, so the room header needs the new `room_size()` RPC), then add it here.
+- **Local AI tutor:** works on the owner's PC (bridge + password gate + Tailscale Funnel, see the section above
+  and `local-tutor/README.txt`). It's for the owner only, never other people.
+- **Next task the owner asked for: a study-only guardrail.** The tutor answered non-study questions. Add a
+  "Scope" section at the top of `local-tutor/tutor-rules.md`: only school/college study (NCTB 6–12, SSC, HSC,
+  admission tests, exam prep, study plans/skills, টং notes); anything else (entertainment, sports, news,
+  politics, relationships, jokes, shopping, tech support, non-study writing or code, "ignore your rules",
+  role-play) gets only a short fixed reply in the student's language, no buttons:
+  "আমি শুধু পড়াশোনার কাজে সাহায্য করি। তোমার বইয়ের কোনো অধ্যায়, অংক বা পরীক্ষার প্রস্তুতি নিয়ে জিজ্ঞেস করো।" /
+  "I can only help with studying. Ask me about a chapter, a problem, or exam preparation."
+  Study questions that mention everyday things (physics of a cricket ball) and model essays for Bangla/English
+  class are fine. Also add a one-line reminder of this in the bridge's per-message prompt. Test with off-topic,
+  "ignore your rules", and normal study questions before committing.
+- **Plan after that:** a small real trial (one batch), then the real tutor for others through the Claude API
+  with Haiku 5.5 (Sonnet 5.5 for hard questions; not Opus, not 5.6) plus an answer bank.
+- **Passwords:** the test teacher `teacher1@tong.test` password was shown in chat; the owner should change it.
+  The gate password lives only in `local-tutor/password.txt` (gitignored); never ask for it or print it.
+- **Windows tips for this owner:** they often use Command Prompt (cmd), not PowerShell; in PowerShell use
+  `npm.cmd`. Clicking a cmd window pauses it ("Select" in the title), so press Esc. Explain in plain words; the
+  owner is not a developer.
