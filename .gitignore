@@ -10,3 +10,5 @@ dev-dist
 .env.*
 !.env.example
 !.env.demo
+# the local tutor's password (local-tutor/gateway.mjs)
+local-tutor/password.txt

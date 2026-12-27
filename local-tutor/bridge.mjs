@@ -93,12 +93,17 @@ function askClaude(prompt, onText) {
   });
 }
 
+// Which language to answer in, from the student's own words (as the app does).
+const BANGLISH = /\b(ami|tumi|ki|keno|kivabe|bujhi|bujhina|na|ta|er|ekta|korte|parchi|dao|bolo|hoy)\b/i;
+const replyIn = (q) => (/[\u0980-\u09FF]/.test(q) || BANGLISH.test(q) ? "Bangla (Bangla script)" : "English");
+
 function buildPrompt({ question, history = [], classLabel = "", subject = "" }) {
   const past = history.slice(-8).map((t) => `${t.role === "tutor" ? "Tutor" : "Student"}: ${t.text}`).join("\n\n");
   return [
     `Student's class: ${classLabel || "not set"}${subject ? `\nSubject: ${subject}` : ""}`,
     past ? `Conversation so far:\n${past}` : "",
     `Student: ${question}`,
+    `Reply in: ${replyIn(question.replace(/^\[button pressed: [a-z_]+\]\s*/, ""))}`,
     "Reply as the tutor, following your rules.",
   ].filter(Boolean).join("\n\n");
 }

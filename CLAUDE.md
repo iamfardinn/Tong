@@ -206,4 +206,10 @@ low-data mode, Banglish→Bangla typing, festival themes, voice rooms, safety co
   otherwise the practice replies (demo, GitHub Pages). Never set it in the Pages workflow.
 - Personal use only: the owner's subscription must not answer other people. A student-facing tutor
   needs the Claude API (Haiku 5.5 / Sonnet 5.5 chosen, not Opus, not 5.6) through a Supabase Edge Function.
+- `VITE_LOCAL_TUTOR=/local-tutor`: the dev server (vite.config.ts proxy) or the password gate passes
+  `/local-tutor/*` to the bridge, so the bridge never faces the network.
+- `local-tutor/gateway.mjs`: password gate for the owner's Tailscale Funnel use. Serves `dist/` only (never the
+  dev server), password from `local-tutor/password.txt` (gitignored, 16+ chars), HttpOnly Secure SameSite=Strict
+  session cookie (12 h), lockout after 5 wrong tries per address or 20 in total per 15 min, 401 → app goes to
+  `/__login` (the service worker skips `/__*`). Funnel is public: still for the owner only.
 - Steps for Windows: `local-tutor/README.txt`.

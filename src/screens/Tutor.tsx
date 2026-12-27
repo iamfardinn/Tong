@@ -91,6 +91,8 @@ export default function Tutor() {
       if (!reply) reply = soFar;
       if (!reply) throw new Error("empty answer");
     } catch (e) {
+      // the password gate (local-tutor/gateway.mjs) wants a fresh sign-in
+      if (e instanceof Error && e.message === "signin") { window.location.href = "/__login"; return; }
       reply = (bn ? "লোকাল টিউটরের সাথে যোগাযোগ হলো না। ব্রিজটা চালু আছে তো? " : "Couldn't reach the local tutor. Is the bridge running? ") + (e instanceof Error ? e.message : String(e));
     }
     setWaiting(null);

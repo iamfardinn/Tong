@@ -7,6 +7,17 @@ export default defineConfig({
   base: process.env.BASE_PATH ?? "/",
   // shown in the profile menu, so anyone can tell which version they have
   define: { __BUILD__: JSON.stringify(`${new Date().toISOString().slice(0, 16).replace("T", " ")} · ${(process.env.GITHUB_SHA ?? "local").slice(0, 7)}`) },
+  // Local AI tutor pilot: with VITE_LOCAL_TUTOR=/local-tutor, the dev server passes AI questions
+  // to the bridge on this PC (local-tutor/bridge.mjs). Does nothing for the public builds.
+  server: {
+    proxy: {
+      "/local-tutor": {
+        target: "http://127.0.0.1:8787",
+        rewrite: (p) => p.replace(/^\/local-tutor/, ""),
+        configure: (proxy) => proxy.on("proxyReq", (req) => req.removeHeader("origin")),
+      },
+    },
+  },
   plugins: [
     react(),
     VitePWA({
@@ -31,6 +42,8 @@ export default defineConfig({
       workbox: {
         // App shell and fonts are cached so the app opens offline.
         globPatterns: ["**/*.{js,css,html,svg,woff2}"],
+        // the local tutor's sign-in pages (local-tutor/gateway.mjs) must reach the server
+        navigateFallbackDenylist: [/^\/__/],
         // Scenery is cached the first time it is seen, so installing stays light on data.
         runtimeCaching: [{ urlPattern: /\.webp$/, handler: "CacheFirst", options: { cacheName: "scenery", expiration: { maxEntries: 20 } } }],
       },
