@@ -196,3 +196,14 @@ low-data mode, Banglish→Bangla typing, festival themes, voice rooms, safety co
   rooms, themes, profile; live mode: two real users signing up and chatting on the live site).
   Worth re-creating under `tests/` if this continues.
 - Check phone (390px), tablet (768px) and laptop (1440px), light and dark, Bangla and English.
+
+## Local AI tutor pilot (owner's own testing only)
+- `local-tutor/bridge.mjs` + `local-tutor/tutor-rules.md`: a bridge on 127.0.0.1:8787 that answers the AI tab
+  by running Claude Code (`claude -p`, Haiku 5.5, low effort, no tools) with the owner's own Claude login.
+  It streams NDJSON (`{text}` pieces, then `{done, reply}`), keeps one Claude copy started ahead
+  (`--input-format stream-json`), and only accepts requests from localhost origins.
+- The AI tab (`src/screens/Tutor.tsx`) uses it only when `VITE_LOCAL_TUTOR` is set in `.env.local`;
+  otherwise the practice replies (demo, GitHub Pages). Never set it in the Pages workflow.
+- Personal use only: the owner's subscription must not answer other people. A student-facing tutor
+  needs the Claude API (Haiku 5.5 / Sonnet 5.5 chosen, not Opus, not 5.6) through a Supabase Edge Function.
+- Steps for Windows: `local-tutor/README.txt`.

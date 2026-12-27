@@ -9,6 +9,10 @@ import { Composer } from "../components/Composer";
 import { ChaGuru, type GuruMood } from "../components/ChaGuru";
 
 // "I understood / thanks" makes the cup cheer. Careful: বুঝিয়ে ("explain") must not match.
+// Local pilot only: when VITE_LOCAL_TUTOR is set (in .env.local), answers come from the
+// bridge on this PC (local-tutor/bridge.mjs). Not in the GitHub version.
+const LOCAL_TUTOR = import.meta.env.VITE_LOCAL_TUTOR as string | undefined;
+
 const THANKS = /বুঝেছি|বুঝলাম|বুঝতে পেরেছি|bujhechi|bujhlam|bujhte perechi|got it|understood|thank|ধন্যবাদ|পেরেছি|perechi/i;
 
 /** The AI tutor: its own tab, with a cup of cha that listens, thinks, talks and cheers. */
@@ -28,6 +32,8 @@ export default function Tutor() {
   const [shown, setShown] = useState(Infinity); // words of the newest answer shown so far
   const [draft, setDraft] = useState<{ text: string; n: number }>({ text: location.state?.question ?? "", n: 0 });
   const timers = useRef<number[]>([]);
+  const [waiting, setWaiting] = useState<string | null>(null); // local tutor: question sent, answer not back yet
+  const [partial, setPartial] = useState(""); // local tutor: the answer so far, as it is written
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   const later = (fn: () => void, ms: number) => { timers.current.push(window.setTimeout(fn, ms)); };
 
@@ -51,6 +57,49 @@ export default function Tutor() {
     later(() => setThinking(false), 1200);
     if (THANKS.test(q)) cheer();
   }
+  async function askLocal(q: string, shownQ = q) {
+    setTyping(false);
+    setWaiting(shownQ);
+    setThinking(true);
+    setPartial("");
+    let reply = "";
+    try {
+      const res = await fetch(`${LOCAL_TUTOR}/ask`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ question: q, history: tutor, classLabel: level }),
+      });
+      if (!res.body) throw new Error(String(res.status));
+      // the bridge sends one JSON line per piece of text, then the whole answer
+      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+      let buf = "", soFar = "";
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += value;
+        let i;
+        while ((i = buf.indexOf("\n")) >= 0) {
+          const line = buf.slice(0, i);
+          buf = buf.slice(i + 1);
+          if (!line.trim()) continue;
+          const j = JSON.parse(line) as { text?: string; done?: boolean; reply?: string; error?: string };
+          if (j.error) throw new Error(j.error);
+          if (j.text) { soFar += j.text; setPartial(soFar); }
+          if (j.done) reply = j.reply ?? soFar;
+        }
+      }
+      if (!reply) reply = soFar;
+      if (!reply) throw new Error("empty answer");
+    } catch (e) {
+      reply = (bn ? "লোকাল টিউটরের সাথে যোগাযোগ হলো না। ব্রিজটা চালু আছে তো? " : "Couldn't reach the local tutor. Is the bridge running? ") + (e instanceof Error ? e.message : String(e));
+    }
+    setWaiting(null);
+    setPartial("");
+    tutorSay(shownQ, reply);
+    setShown(Infinity); // already shown word by word while it arrived
+    setThinking(false);
+    if (THANKS.test(shownQ)) cheer();
+  }
   function cheer() {
     setHappy(true);
     later(() => setHappy(false), 1900);
@@ -60,21 +109,22 @@ export default function Tutor() {
     const el = scroller.current;
     if (!el) return;
     el.scrollTop = tutor.length ? el.scrollHeight : 0; // the welcome starts at the top
-  }, [tutor.length, thinking, shown]);
+  }, [tutor.length, thinking, shown, waiting, partial]);
 
   const lastQuestion = [...tutor].reverse().find((x) => x.role === "student")?.text ?? "";
   function pressChip(code: string) {
     if (code === "ask_classmate" || code === "ask_teacher") return navigate("/help");
     const label = hasKey(`chip_${code}`) ? t(`chip_${code}` as Parameters<typeof t>[0]) : code;
     if (code === "try") cheer();
+    if (LOCAL_TUTOR) return void askLocal(`[button pressed: ${code}] ${label}`, label);
     say(label, demoTutorReply(lastQuestion, code));
   }
-  const ask = (q: string) => say(q, forClass(demoTutorReply(q), level, q));
+  const ask = (q: string) => (LOCAL_TUTOR ? void askLocal(q) : say(q, forClass(demoTutorReply(q), level, q)));
   const prefill = (text: string) => setDraft((d) => ({ text, n: d.n + 1 }));
 
   const mood: GuruMood = happy ? "happy" : thinking ? "think" : revealing ? "answer" : typing ? "listen" : "idle";
   const status = { happy: bn ? "দারুণ! 🎉" : "Brilliant! 🎉", think: t("tutorThinking"), answer: bn ? "বুঝিয়ে বলছি…" : "Explaining…", listen: bn ? "শুনছি…" : "Listening…", idle: bn ? "যেকোনো প্রশ্ন করো" : "Ask me anything" }[mood];
-  const empty = tutor.length === 0;
+  const empty = tutor.length === 0 && waiting === null;
   const starts = [
     { icon: "📖", title: bn ? "অধ্যায় বুঝিয়ে দাও" : "Explain a chapter", sub: bn ? "সহজ কথায়, উদাহরণসহ" : "Simply, with examples", fill: bn ? "এটা সহজ করে বুঝিয়ে দাও: " : "Explain this simply: " },
     { icon: "🧮", title: bn ? "অঙ্ক ধাপে ধাপে" : "Solve step by step", sub: bn ? "শুধু উত্তর না, পদ্ধতি" : "The method, not just the answer", fill: bn ? "এই অঙ্কটা ধাপে ধাপে বোঝাও: " : "Walk me through this problem: " },
@@ -114,14 +164,14 @@ export default function Tutor() {
                 {subjects.map((s) => <button key={s.id} onClick={() => prefill(`${tx(s.name)}: `)}>{tx(s.name)}</button>)}
               </div>
             )}
-            <p className="ai-demo">{t("tutorDemo")}</p>
+            <p className="ai-demo">{LOCAL_TUTOR ? (bn ? "লোকাল পাইলট: তোমার পিসির Claude উত্তর দিচ্ছে।" : "Local pilot: answers come from Claude on your PC.") : t("tutorDemo")}</p>
           </section>
         )}
         {tutor.map((turn, i) => {
           const last = i === tutor.length - 1;
           if (turn.role === "student")
             return <div key={i} className="ai-msg me"><p lang={replyLanguage(turn.text)}>{turn.text}</p></div>;
-          if (last && thinking)
+          if (last && thinking && waiting === null)
             return <div key="thinking" className="ai-msg guru thinking" role="status"><span className="dots" aria-label={t("tutorThinking")}><i /><i /><i /></span></div>;
           const r = parseTutorReply(turn.text);
           const text = last && revealing ? newestWords.slice(0, shown).join("") : r.text;
@@ -138,6 +188,20 @@ export default function Tutor() {
             </div>
           );
         })}
+        {waiting !== null && (
+          <>
+            <div className="ai-msg me"><p lang={replyLanguage(waiting)}>{waiting}</p></div>
+            {partial ? (
+              <div className="ai-msg guru newest">
+                <div className="ai-lines" lang={replyLanguage(partial)}>
+                  {parseTutorReply(partial.replace(/\[\[[^\]]*$/, "")).text.split("\n").filter((l) => l.trim()).map((line, k) => <p key={k}>{line}</p>)}
+                </div>
+              </div>
+            ) : (
+              <div className="ai-msg guru thinking" role="status"><span className="dots" aria-label={t("tutorThinking")}><i /><i /><i /></span></div>
+            )}
+          </>
+        )}
       </div>
 
       {/* the cup leans in only while something is being typed */}
