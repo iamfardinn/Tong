@@ -4,7 +4,7 @@
 import type { User } from "./types";
 import { IS_LIVE } from "./store";
 
-export type AuthError = "bad-login" | "not-teacher" | "email-taken" | "weak-password" | "confirm-email" | "network";
+export type AuthError = "bad-login" | "not-teacher" | "email-taken" | "weak-password" | "confirm-email" | "network" | "wrong-password" | "same-password" | "link-expired" | "too-many";
 
 /** The two test accounts in the demo. The live ones are made in Supabase (see supabase/006). */
 export const DEMO_ACCOUNTS = {
@@ -13,6 +13,7 @@ export const DEMO_ACCOUNTS = {
 };
 
 const KEY = "tong-demo-accounts";
+const CURRENT = "tong-demo-current"; // demo: which account is signed in, for "Change password"
 type Saved = Record<string, { password: string; user: User }>;
 const seeded: Saved = {
   [DEMO_ACCOUNTS.student.email]: { password: DEMO_ACCOUNTS.student.password, user: { id: "me", name: "Mithila", role: "student", schoolId: "shapla", className: "Class 9", birthYear: 2006, classLevel: "9-10", group: "science" , chaPoints: 180} },
@@ -32,6 +33,7 @@ export async function signUpStudent(p: { name: string; birthYear: number; email:
     const user: User = { id: "me", name: p.name, role: "student", schoolId: "shapla", className: "Class 9", birthYear: p.birthYear, classLevel: p.classLevel, group: p.group };
     const mine = JSON.parse(localStorage.getItem(KEY) ?? "{}");
     localStorage.setItem(KEY, JSON.stringify({ ...mine, [email]: { password: p.password, user } }));
+    localStorage.setItem(CURRENT, email);
     return user;
   }
   const L = await import("./live");
@@ -45,10 +47,62 @@ export async function logIn(emailRaw: string, password: string, portal: "student
     const a = demoAccounts()[email];
     if (!a || a.password !== password) fail("bad-login");
     if (portal === "teacher" && a!.user.role !== "teacher") fail("not-teacher");
+    localStorage.setItem(CURRENT, email);
     return a!.user;
   }
   const L = await import("./live");
   return L.logInWithEmail(email, password, portal);
+}
+
+// ---- Passwords ----
+
+/** Read once, before anything else touches the address: did the person just open a reset-password email link?
+ *  "ok" with the link's tokens, "expired" if Supabase says the link is old or used, or null. */
+export const RECOVERY: { state: "ok"; tokens: { access_token: string; refresh_token: string } } | { state: "expired" } | null = (() => {
+  if (typeof location === "undefined" || !location.hash) return null;
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("type") === "recovery" && h.get("access_token") && h.get("refresh_token")) {
+    history.replaceState(null, "", location.pathname + location.search); // keep the tokens out of the address bar
+    return { state: "ok", tokens: { access_token: h.get("access_token")!, refresh_token: h.get("refresh_token")! } };
+  }
+  if (h.get("error_code") === "otp_expired" || (h.get("error") && /expired|invalid/i.test(h.get("error_description") ?? ""))) {
+    history.replaceState(null, "", location.pathname + location.search);
+    return { state: "expired" };
+  }
+  return null;
+})();
+
+/** "Forgot password?": email a reset link. In the demo nothing is sent. */
+export async function sendResetLink(emailRaw: string): Promise<void> {
+  const email = emailRaw.trim().toLowerCase();
+  if (!IS_LIVE) return;
+  const L = await import("./live");
+  // the link comes back to the app's main page, which then asks for the new password
+  return L.sendResetLink(email, location.origin + import.meta.env.BASE_URL);
+}
+
+/** The page opened from the email: save the new password and sign the person in. */
+export async function setPasswordFromLink(password: string): Promise<User> {
+  if (password.length < 8) fail("weak-password");
+  if (RECOVERY?.state !== "ok") fail("link-expired");
+  const L = await import("./live");
+  return L.setPasswordFromLink((RECOVERY as { tokens: { access_token: string; refresh_token: string } }).tokens, password);
+}
+
+/** Profile → Change password: the old one first, then the new one. */
+export async function changePassword(current: string, next: string): Promise<void> {
+  if (next.length < 8) fail("weak-password");
+  if (next === current) fail("same-password");
+  if (!IS_LIVE) {
+    const email = localStorage.getItem(CURRENT) ?? "";
+    const a = demoAccounts()[email];
+    if (!a || a.password !== current) fail("wrong-password");
+    const mine = JSON.parse(localStorage.getItem(KEY) ?? "{}");
+    localStorage.setItem(KEY, JSON.stringify({ ...mine, [email]: { ...a!, password: next } }));
+    return;
+  }
+  const L = await import("./live");
+  return L.changePassword(current, next);
 }
 
 export function authMessage(code: unknown, bn: boolean): string {
@@ -58,6 +112,10 @@ export function authMessage(code: unknown, bn: boolean): string {
     "email-taken": ["এই ইমেইলে আগেই অ্যাকাউন্ট আছে। লগইন করো।", "There's already an account with this email. Log in instead."],
     "weak-password": ["পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।", "Use a password of at least 8 characters."],
     "confirm-email": ["ইমেইলে একটা লিংক পাঠানো হয়েছে। সেটায় চাপ দিয়ে তারপর লগইন করো।", "We sent you an email. Tap the link in it, then log in."],
+    "wrong-password": ["এখনকার পাসওয়ার্ডটা ঠিক হয়নি।", "Your current password isn't right."],
+    "same-password": ["নতুন পাসওয়ার্ড আগেরটা থেকে আলাদা হতে হবে।", "The new password must be different from the old one."],
+    "link-expired": ["এই লিংকের মেয়াদ শেষ বা আগেই ব্যবহার হয়েছে। আবার \"পাসওয়ার্ড ভুলে গেছ?\" চাপো।", "This link has expired or was already used. Tap \"Forgot password?\" again."],
+    "too-many": ["একটু আগেই লিংক পাঠানো হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করো।", "A link was sent a moment ago. Wait a little and try again."],
     network: ["কাজ হলো না। ইন্টারনেট দেখে আবার চেষ্টা করো।", "That didn't work. Check your internet and try again."],
   };
   const pair = m[(typeof code === "string" && code in m ? code : "network") as AuthError];

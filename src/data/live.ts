@@ -79,6 +79,36 @@ export async function logInWithEmail(email: string, password: string, portal: "s
   return me;
 }
 
+/** Email a link to choose a new password. Supabase sends nothing (and says nothing) for an unknown email. */
+export async function sendResetLink(email: string, back: string) {
+  const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: back });
+  if (error) throw /rate|security purposes/i.test(error.message) ? "too-many" : "network";
+}
+
+/** Opened from the reset email: sign in with the tokens from the link, set the new password, return the user. */
+export async function setPasswordFromLink(tokens: { access_token: string; refresh_token: string }, password: string): Promise<User> {
+  const got = await db.auth.setSession(tokens);
+  if (got.error || !got.data.user) throw "link-expired";
+  await setPassword(password);
+  const meta = got.data.user.user_metadata as { name?: string; birth_year?: number };
+  return ensureProfile(got.data.user.id, meta.name ?? (got.data.user.email ?? "").split("@")[0], meta.birth_year ?? 0);
+}
+
+/** Signed in already: check the old password, then save the new one. */
+export async function changePassword(current: string, next: string) {
+  const { data } = await db.auth.getUser();
+  const email = data.user?.email;
+  if (!email) throw "network";
+  const check = await db.auth.signInWithPassword({ email, password: current });
+  if (check.error) throw /invalid|credentials/i.test(check.error.message) ? "wrong-password" : "network";
+  await setPassword(next);
+}
+
+async function setPassword(password: string) {
+  const { error } = await db.auth.updateUser({ password });
+  if (error) throw /different|same/i.test(error.message) ? "same-password" : /weak|password/i.test(error.message) ? "weak-password" : "network";
+}
+
 /** The profile row, made on first log-in (always as a student; only the owner makes teachers). */
 async function ensureProfile(id: string, name: string, birthYear: number): Promise<User> {
   const got = await db.from("profiles").select("*").eq("id", id).maybeSingle();

@@ -1,11 +1,12 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SoundWatcher } from "./components/SoundWatcher";
 import { loadTheme, themeOf } from "./themes";
 import { useStore } from "./data/store";
 import { Nav } from "./components/Nav";
-import SignIn from "./screens/SignIn";
+import SignIn, { NewPassword } from "./screens/SignIn";
+import { RECOVERY } from "./data/auth";
 import ChatsSplit from "./screens/ChatsSplit";
 
 // Everything past sign-in and the chat list loads on demand, to keep the first download small.
@@ -40,6 +41,8 @@ const Boxes = lazy(() => import("./screens/Boxes"));
 
 export default function App() {
   const { me, welcomed } = useStore();
+  // opened from a "Forgot password?" email: ask for the new password first
+  const [recovering, setRecovering] = useState(RECOVERY?.state === "ok");
   const { pathname } = useLocation();
   // my theme dresses the whole app
   const theme = themeOf(me?.theme).id;
@@ -48,6 +51,9 @@ export default function App() {
   useEffect(() => { document.documentElement.dataset.role = me?.role ?? ""; }, [me?.role]);
   const teacher = me?.role === "teacher";
   const inChat = pathname.startsWith("/chats/") || pathname.startsWith("/anon/");
+  const before = useRef(me);
+  useEffect(() => { if (recovering && me && me !== before.current) setRecovering(false); }, [me, recovering]);
+  if (recovering) return <NewPassword />;
   if (!me) return <SignIn portal={pathname.replace(/\/$/, "").endsWith("/teacher") ? "teacher" : "student"} />;
   if (!welcomed)
     return (

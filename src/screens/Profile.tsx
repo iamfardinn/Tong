@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import { authMessage, changePassword } from "../data/auth";
 import { Link } from "react-router-dom";
 import { AVATARS, BATCHES, CITIES, INTERESTS, MAX_INTERESTS, STATUSES } from "../data/profile";
 import { useBi, useLang } from "../i18n";
@@ -35,6 +36,7 @@ export default function Profile() {
       {me.role === "teacher" && <OfficeHours />}
       <MyClass />
       <Personalise />
+      <ChangePassword />
       <h2 className="section-title">{bn ? "থিম বাছো" : "Pick a theme"}</h2>
       <ul className="theme-grid">
         {THEMES.map((t) => (
@@ -186,6 +188,52 @@ function OfficeHours() {
         <label className="cha-toggle"><input type="checkbox" checked={!!me?.quietHours} onChange={(e) => updateProfile({ quietHours: e.target.checked })} /> {bn ? "রাত ১০টা থেকে সকাল ৭টা মেসেজ দেখব না" : "I don't read messages from 10 pm to 7 am"}</label>
         <p className="hint" style={{ margin: 0 }}>{bn ? "এই সময়ে মেসেজের শব্দ হবে না। শিক্ষার্থীরা আপনার সাথে চ্যাটে দেখবে যে সকালে উত্তর পাবে। আপনার ফোন নম্বর কাউকে দেখানো হয় না।" : "No message sounds in those hours. Students see in your chat that you'll reply in the morning. Your phone number is never shown to anyone."}</p>
       </div>
+    </section>
+  );
+}
+
+/** Change password: the current one, then the new one twice. */
+function ChangePassword() {
+  const { lang } = useLang();
+  const bn = lang === "bn";
+  const [open, setOpen] = useState(false);
+  const [d, setD] = useState({ now: "", next: "", again: "" });
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const set = (patch: Partial<typeof d>) => { setD({ ...d, ...patch }); setError(null); setDone(false); };
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!d.now) return setError(bn ? "এখনকার পাসওয়ার্ড দাও।" : "Enter your current password.");
+    if (d.next.length < 8) return setError(authMessage("weak-password", bn));
+    if (d.next !== d.again) return setError(bn ? "নতুন পাসওয়ার্ড দুইবার একই লেখো।" : "Type the new password the same way twice.");
+    setBusy(true);
+    changePassword(d.now, d.next).then(
+      () => { setBusy(false); setDone(true); setOpen(false); setD({ now: "", next: "", again: "" }); },
+      (code) => { setBusy(false); setError(authMessage(code, bn)); },
+    );
+  }
+
+  return (
+    <section className="personal">
+      <h2 className="section-title">🔑 {bn ? "পাসওয়ার্ড" : "Password"}</h2>
+      {!open ? (
+        <div className="form">
+          {done && <p className="note" role="status">{bn ? "✓ নতুন পাসওয়ার্ড সেভ হয়েছে। এরপর থেকে এটা দিয়ে লগইন করবে।" : "✓ Your new password is saved. Use it next time you log in."}</p>}
+          <button className="btn btn-block btn-ghost" type="button" onClick={() => { setOpen(true); setDone(false); }}>{bn ? "পাসওয়ার্ড বদলাও" : "Change password"}</button>
+        </div>
+      ) : (
+        <form className="form" onSubmit={(e) => { submit(e); }} noValidate>
+          <label>{bn ? "এখনকার পাসওয়ার্ড" : "Current password"}<input className="field" type="password" value={d.now} onChange={(e) => set({ now: e.target.value })} autoComplete="current-password" /></label>
+          <label>{bn ? "নতুন পাসওয়ার্ড" : "New password"}<input className="field" type="password" value={d.next} onChange={(e) => set({ next: e.target.value })} autoComplete="new-password" placeholder={bn ? "কমপক্ষে ৮ অক্ষর" : "At least 8 characters"} /></label>
+          <label>{bn ? "নতুনটা আরেকবার" : "New password again"}<input className="field" type="password" value={d.again} onChange={(e) => set({ again: e.target.value })} autoComplete="new-password" /></label>
+          {error && <p className="error" role="alert">{error}</p>}
+          <button className="btn btn-block" type="submit" disabled={busy}>{busy ? (bn ? "একটু দাঁড়াও…" : "Just a moment…") : bn ? "নতুন পাসওয়ার্ড সেভ করো" : "Save new password"}</button>
+          <button className="linkish" type="button" onClick={() => { setOpen(false); setD({ now: "", next: "", again: "" }); setError(null); }}>{bn ? "বাদ দাও" : "Cancel"}</button>
+          <p className="hint" style={{ margin: 0 }}>{bn ? "এখনকার পাসওয়ার্ড মনে নেই? লগআউট করে লগইন পেজে \"পাসওয়ার্ড ভুলে গেছ?\" চাপো।" : "Don't remember your current one? Log out and tap \"Forgot password?\" on the log-in page."}</p>
+        </form>
+      )}
     </section>
   );
 }

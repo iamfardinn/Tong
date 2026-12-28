@@ -32,6 +32,12 @@ can pick up without the earlier conversation.
   New profiles are always students (**17+, enforced by the database too**). Only the owner makes
   teachers: add the user in Supabase (Authentication → Users → Add user, auto-confirm), then run
   `select private.make_teacher('email', 'Name');` in the SQL Editor (update 6).
+  **Passwords:** "Forgot password?" on the log-in page emails a reset link (`sendResetLink`); the link opens the
+  app with `#…type=recovery`, `RECOVERY` in `auth.ts` reads it first and `NewPassword` (SignIn.tsx) asks for the
+  new one. Needs Supabase → Authentication → URL Configuration: Site URL and Redirect URLs must include
+  https://iamfardinn.github.io/Tong/ (and the Vercel address). Until a real email service (SMTP) is set up,
+  Supabase's own mailer only sends to the owner's team addresses, so students can't use it yet.
+  Profile → 🔑 Password → "Change password" (old one, then new one twice) works now.
   "Confirm email" should stay **off** until a real email service (SMTP) is set up, or students
   can't finish signing up. Phone SMS codes need a paid provider: not done.
 - Row-level security on everything. Anonymous messages are stored **without a sender**; who sent
