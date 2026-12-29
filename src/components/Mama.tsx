@@ -1,0 +1,112 @@
+// টং-এর মামা: the stall owner's face (original art, SVG) and his one-line card on the Chats screen.
+import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useBi, useLang } from "../i18n";
+import { useStore } from "../data/store";
+import { levelOf } from "../data/karma";
+import { mamaTips, type MamaTip } from "../data/mama";
+
+/** Mama: round face, big moustache, a checked gamcha on his shoulder. Blinks; steam rises from his kettle. */
+export function MamaFace({ size = 56 }: { size?: number }) {
+  return (
+    <span className="mama-face" style={{ width: size, height: size }} aria-hidden="true">
+      <svg viewBox="0 0 100 100" width={size} height={size}>
+        <g className="mama-steam" fill="none" strokeLinecap="round" strokeWidth="2.4">
+          <path d="M84 30 C80 24 88 20 84 13" />
+          <path d="M91 32 C87 26 95 22 91 15" />
+        </g>
+        {/* shoulders, kurta and gamcha */}
+        <path d="M14 100 Q16 78 50 76 Q84 78 86 100 Z" fill="#f3efe6" stroke="#2a2420" strokeWidth="2.5" />
+        <path d="M22 100 Q24 80 44 77 L52 100 Z" className="mama-gamcha" stroke="#2a2420" strokeWidth="2.5" />
+        <path d="M27 92 L46 86 M25 84 L42 80" stroke="#fff" strokeWidth="2" opacity=".7" />
+        {/* head */}
+        <path d="M44 72 h12 v6 h-12z" fill="#c98b5b" />
+        <ellipse cx="50" cy="46" rx="25" ry="28" fill="#c98b5b" stroke="#2a2420" strokeWidth="2.5" />
+        <ellipse cx="25" cy="48" rx="4" ry="6" fill="#c98b5b" stroke="#2a2420" strokeWidth="2.2" />
+        <ellipse cx="75" cy="48" rx="4" ry="6" fill="#c98b5b" stroke="#2a2420" strokeWidth="2.2" />
+        {/* grey hair at the sides, a little bald on top */}
+        <path d="M27 38 Q28 22 42 19 M73 38 Q72 22 58 19" fill="none" stroke="#8d8a85" strokeWidth="5" strokeLinecap="round" />
+        {/* eyes and brows */}
+        <path d="M35 36 Q40 33 45 36 M55 36 Q60 33 65 36" fill="none" stroke="#2a2420" strokeWidth="2.4" strokeLinecap="round" />
+        <g className="mama-eyes">
+          <ellipse cx="40" cy="43" rx="2.8" ry="3.4" fill="#2a2420" />
+          <ellipse cx="60" cy="43" rx="2.8" ry="3.4" fill="#2a2420" />
+        </g>
+        <ellipse cx="33" cy="54" rx="4" ry="2.4" fill="#e0675a" opacity=".45" />
+        <ellipse cx="67" cy="54" rx="4" ry="2.4" fill="#e0675a" opacity=".45" />
+        <path d="M47 46 Q50 53 53 46" fill="none" stroke="#2a2420" strokeWidth="2" strokeLinecap="round" />
+        {/* the moustache and a smile under it */}
+        <path d="M50 57 Q41 52 31 58 Q38 63 50 60 Q62 63 69 58 Q59 52 50 57 Z" fill="#3a3330" stroke="#2a2420" strokeWidth="1.5" />
+        <path d="M43 65 Q50 70 57 65" fill="none" stroke="#2a2420" strokeWidth="2.2" strokeLinecap="round" />
+        {/* his kettle */}
+        <path d="M78 52 h14 l-2 14 h-10z" fill="#b9bcc0" stroke="#2a2420" strokeWidth="2" />
+        <path d="M80 52 q5 -6 10 0" fill="none" stroke="#2a2420" strokeWidth="2" />
+        <path d="M78 56 l-6 -5" stroke="#2a2420" strokeWidth="2.4" strokeLinecap="round" />
+      </svg>
+    </span>
+  );
+}
+
+const keyFor = (id: string) => `tong-mama-${id}`;
+type Saved = { off?: boolean; seen: string[]; day?: string; shown?: number; level?: number };
+const load = (id: string): Saved => { try { return { seen: [], ...JSON.parse(localStorage.getItem(keyFor(id)) ?? "{}") }; } catch { return { seen: [] }; } };
+const save = (id: string, v: Saved) => localStorage.setItem(keyFor(id), JSON.stringify({ ...v, seen: v.seen.slice(-200) }));
+const todayKey = () => new Date().toDateString();
+/** Mama says at most this many things a day. */
+const PER_DAY = 3;
+
+/** Is Mama switched on for me? (Profile → টং-এর মামা) */
+export function useMamaOn(): [boolean, (on: boolean) => void] {
+  const { me } = useStore();
+  const [v, setV] = useState(() => (me ? !load(me.id).off : true));
+  return [v, (on) => { if (!me) return; save(me.id, { ...load(me.id), off: !on }); setV(on); }];
+}
+
+/** Mama's card at the top of the Chats list: one thing at a time, a few a day, easy to wave away. */
+export function MamaCard() {
+  const { lang } = useLang();
+  const tx = useBi();
+  const bn = lang === "bn";
+  const nav = useNavigate();
+  const { me, myChats, messages, exams, send } = useStore();
+  const [saved, setSaved] = useState<Saved>(() => {
+    if (!me) return { seen: [] };
+    const s = load(me.id);
+    // first visit: start counting levels from now, so he doesn't congratulate old news
+    if (s.level === undefined) { s.level = levelOf(me.chaPoints).n; save(me.id, s); }
+    if (s.day !== todayKey()) { s.day = todayKey(); s.shown = 0; save(me.id, s); }
+    return s;
+  });
+  const tip: MamaTip | undefined = useMemo(() => {
+    if (!me || saved.off || (saved.shown ?? 0) >= PER_DAY) return undefined;
+    return mamaTips({ meId: me.id, myChats, messages, exams, chaPoints: me.chaPoints, seenLevel: saved.level }).find((t) => !saved.seen.includes(t.id));
+  }, [me, myChats, messages, exams, saved]);
+  if (!me || me.role !== "student" || !tip) return null;
+
+  const done = () => {
+    const next: Saved = { ...saved, seen: [...saved.seen, tip.id], shown: (saved.shown ?? 0) + 1 };
+    if (tip.id.startsWith("level-")) next.level = levelOf(me.chaPoints).n;
+    save(me.id, next);
+    setSaved(next);
+  };
+  const act = () => {
+    const a = tip.action!;
+    if (a.send) { send(a.send.chatId, tx(a.send.text)); nav(`/chats/${a.send.chatId}`); }
+    else if (a.to) nav(a.to);
+    done();
+  };
+
+  return (
+    <aside className="mama-card" aria-label={bn ? "টং-এর মামা" : "Mama at the stall"}>
+      <MamaFace />
+      <div className="mama-talk">
+        <b>{bn ? "মামা" : "Mama"}</b>
+        <p>{tx(tip.say)}</p>
+        <div className="mama-acts">
+          {tip.action && <button className="btn mama-go" onClick={act}>{tx(tip.action.label)}</button>}
+          <button className="linkish" onClick={done}>{bn ? "ঠিক আছে মামা" : "Okay, Mama"}</button>
+        </div>
+      </div>
+    </aside>
+  );
+}

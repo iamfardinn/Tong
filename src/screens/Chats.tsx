@@ -10,6 +10,7 @@ import { Sheet } from "../components/Sheet";
 import { Mask } from "../components/Bubble";
 
 import { levelOf } from "../data/karma";
+import { MamaCard } from "../components/Mama";
 const ChaIntro = lazy(() => import("./Levels").then((m) => ({ default: m.ChaIntro })));
 
 export default function Chats({ anon = false }: { anon?: boolean }) {
@@ -41,6 +42,7 @@ export default function Chats({ anon = false }: { anon?: boolean }) {
           </div>
         )}
       </div>
+      {!anon && !query && me?.role === "student" && chaIntroSeen && <MamaCard />}
       <ChatRows query={query} filter={anon ? "all" : filter} anon={anon} />
       {!me?.schoolId && <p className="rows-none">{t("noSchoolNote")}</p>}
       {me?.schoolId && (

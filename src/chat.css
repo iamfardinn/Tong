@@ -354,3 +354,23 @@
 @keyframes ai-line { from { opacity: .2; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ai-starts li, .ai-msg, .ai-msg.guru.newest p, .ai-msg.guru .tutor-chips { animation: none; } }
 @media (min-width: 960px) { .ai-scroll { padding: 20px 28px; } .ai-top { padding: 12px 28px; } }
+
+/* টং-এর মামা */
+.mama-face { display: inline-grid; place-items: center; flex: none; }
+.mama-face svg { overflow: visible; display: block; }
+.mama-gamcha { fill: #d62d2d; }
+.mama-eyes { transform-box: fill-box; transform-origin: center; animation: mama-blink 5s infinite; }
+.mama-steam path { stroke: #9a948c; opacity: .7; animation: mama-steam 3s ease-in-out infinite; }
+.mama-steam path + path { animation-delay: 1.2s; }
+@keyframes mama-blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes mama-steam { 0% { transform: translateY(4px); opacity: 0; } 40% { opacity: .7; } 100% { transform: translateY(-6px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mama-eyes, .mama-steam path { animation: none; } }
+.mama-card { display: flex; gap: 12px; align-items: flex-start; margin: 4px 16px 10px; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 12px; background: color-mix(in srgb, #e0a458 20%, var(--paper-hi, #fffaf2)); box-shadow: 3px 3px 0 var(--ink); animation: mama-in .35s ease-out; }
+.mama-talk { flex: 1; min-width: 0; }
+.mama-talk b { font-size: .85em; text-transform: uppercase; letter-spacing: .04em; color: var(--rust-text, #b01c25); }
+.mama-talk p { margin: 2px 0 8px; line-height: 1.45; }
+.mama-acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.mama-go { padding: 6px 14px; min-height: 0; }
+.mama-title { display: flex; align-items: center; gap: 8px; }
+@keyframes mama-in { from { transform: translateY(-6px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mama-card { animation: none; } }

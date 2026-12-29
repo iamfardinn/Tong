@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { authMessage, changePassword } from "../data/auth";
+import { MamaFace, useMamaOn } from "../components/Mama";
 import { Link } from "react-router-dom";
 import { AVATARS, BATCHES, CITIES, INTERESTS, MAX_INTERESTS, STATUSES } from "../data/profile";
 import { useBi, useLang } from "../i18n";
@@ -33,6 +34,7 @@ export default function Profile() {
         <Link to="/levels" className="cha-link"><span aria-hidden="true">{l.icon}</span><span><b>{bn ? "চা-পয়েন্ট ও লেভেল" : "Cha points & levels"}</b><small>{bn ? `${tx(l.name)} · ফ্রেম আর নামের রং` : `${tx(l.name)} · frames and name colours`}</small></span><span aria-hidden="true">›</span></Link>
       ); })()}
       <SoundSettings />
+      {me.role === "student" && <MamaSetting />}
       {me.role === "teacher" && <OfficeHours />}
       <MyClass />
       <Personalise />
@@ -234,6 +236,22 @@ function ChangePassword() {
           <p className="hint" style={{ margin: 0 }}>{bn ? "এখনকার পাসওয়ার্ড মনে নেই? লগআউট করে লগইন পেজে \"পাসওয়ার্ড ভুলে গেছ?\" চাপো।" : "Don't remember your current one? Log out and tap \"Forgot password?\" on the log-in page."}</p>
         </form>
       )}
+    </section>
+  );
+}
+
+/** টং-এর মামা: on or off. */
+function MamaSetting() {
+  const { lang } = useLang();
+  const bn = lang === "bn";
+  const [on, setOn] = useMamaOn();
+  return (
+    <section className="personal">
+      <h2 className="section-title mama-title"><MamaFace size={36} /> {bn ? "টং-এর মামা" : "Mama at the stall"}</h2>
+      <div className="form">
+        <label className="cha-toggle"><input type="checkbox" checked={on} onChange={(e) => setOn(e.target.checked)} /> {bn ? "চ্যাটের উপরে মামার কথা দেখাও" : "Show Mama's little notes above my chats"}</label>
+        <p className="hint" style={{ margin: 0 }}>{bn ? "মামা দিনে বড়জোর ৩টা কথা বলে: পুরনো বন্ধুর খোঁজ, পরীক্ষার আগে দোয়া, বিশেষ দিন। সে শুধু তোমার নিজের চ্যাট আর প্ল্যানার দেখে, কাউকে কিছু বলে না, নিজে থেকে কিছু পাঠায় না।" : "Mama says at most 3 things a day: an old friend to check on, good wishes before an exam, special days. He only looks at your own chats and planner, tells nobody anything, and never sends anything by himself."}</p>
+      </div>
     </section>
   );
 }

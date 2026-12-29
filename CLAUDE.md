@@ -151,6 +151,22 @@ can pick up without the earlier conversation.
   answer), the student's subjects as chips, "New question" clears. Replies are still demo samples
   (`src/data/tutorDemo.ts`) until the real Claude API is connected (costs money; owner to decide).
 
+## টং-এর মামা (Mama, the stall owner)
+- An original character (`MamaFace` in `src/components/Mama.tsx`: moustache, grey hair, red gamcha, kettle; blinks,
+  steam; respects reduced motion). Students only. A one-line card above the Chats list (`MamaCard`), never in Anonymous.
+- What he says (`src/data/mama.ts`, order of priority): kind words the day before and on the day of an exam in the
+  student's own planner · congratulations on a new cha level (button → /levels) · fixed-date special days (1 Jan,
+  21 Feb, 26 Mar, 14 Apr, 16 Dec, 31 Dec; **Eid/Puja are not guessed**, their dates move) · friend chats gone cold
+  (10+ days, only direct chats and friends/study groups where the student has written; never coaching/class/teacher
+  groups, the lounge or anonymous rooms) with "☕ Send tea", which sends a ready line **only when tapped** · a
+  time-of-day line (late night: go to sleep).
+- Privacy rule: Mama uses only what the student already sees on their own phone, tells nobody, sends nothing by
+  himself. No study nagging (that's Cha Guru). At most 3 a day; "ঠিক আছে মামা" hides one for good. Settings are per
+  phone (`localStorage` `tong-mama-<user id>`); Profile → টং-এর মামা turns him off.
+- Owner's original idea also had birthdays and "Rafi hasn't been here for two weeks" based on activity: birthdays
+  need a new opt-in day/month field (ask the owner first: it changes who can see things); activity is used only
+  through the student's own one-to-one chat.
+
 ## Message sound
 - `src/sound.ts`: three soft sounds made with Web Audio (no files): ☕ চায়ের কাপ (default), 🌧️ বৃষ্টির ফোঁটা,
   🎶 বাঁশি. Gentle on purpose (soft attack, slow fade, pentatonic notes, faint echo).
