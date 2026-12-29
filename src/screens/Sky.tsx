@@ -56,7 +56,10 @@ export default function Sky() {
     setStep("sending");
     postSky(f, me.id, me.city).then(
       () => { setStep(""); setNote({ text: bn ? "তোমার আকাশ ফিডে উঠছে! ☁️" : "Your sky is in the feed! ☁️" }); void refresh(); },
-      (e) => { setStep(""); setNote({ bad: true, text: e === "enough" ? (bn ? `আজ ${num(PER_DAY)}টা আকাশ দিছো, কাল আবার!` : `That's ${PER_DAY} skies today. More tomorrow!`) : bn ? "ছবি পাঠানো গেল না। ইন্টারনেট দেখো।" : "Couldn't send the photo. Check your internet." }); },
+      (e) => { setStep(""); setNote({ bad: true, text: e === "enough" ? (bn ? `আজ ${num(PER_DAY)}টা আকাশ দিছো, কাল আবার!` : `That's ${PER_DAY} skies today. More tomorrow!`)
+        // the database still has the old morning/sunset times (update 18 not run yet)
+        : e === "closed" ? (bn ? "এখন আকাশ দেওয়া যাইতেছে না: টং-এর সার্ভারে এখনো শুধু সকাল ৬টা-৯টা আর সন্ধ্যা ৫টা-৭টা খোলা। একটু পরে আবার চেষ্টা করো।" : "Sky posts aren't open right now: the server still only allows 6–9 am and 5–7 pm. Try again later.")
+        : bn ? "ছবি পাঠানো গেল না। ইন্টারনেট দেখো।" : "Couldn't send the photo. Check your internet." }); },
     );
   }
   const like = (s: SkyT) => {
