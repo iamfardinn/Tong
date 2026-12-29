@@ -1,6 +1,6 @@
 // ধার-বাকি খাতা (/khata): the tea stall's IOU notebook, between friends. Fun things only, no money.
 // "They owe me" waits for their yes. Only the person who is owed crosses it out ("got it") or lets it go.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useBi, useLang } from "../i18n";
 import { useStore } from "../data/store";
@@ -13,8 +13,12 @@ export default function Khata() {
 
   const bn = lang === "bn";
   const { me, userById, khata, khataAnswer, khataSettle, khataRemove } = useStore();
-  const [params] = useSearchParams();
-  const [adding, setAdding] = useState(!!params.get("with"));
+  const [params, setParams] = useSearchParams();
+  // opened from a chat's 📒 button: the form opens once with that friend picked; "?with=" is then dropped,
+  // so going back or reloading doesn't pop it open again
+  const [first] = useState(() => params.get("with") ?? "");
+  const [adding, setAdding] = useState(!!first);
+  useEffect(() => { if (params.get("with")) setParams({}, { replace: true }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [justSettled, setJustSettled] = useState<string | null>(null);
   if (!me) return null;
   const name = (id: string) => userById(id)?.name ?? (bn ? "কেউ একজন" : "Someone");
@@ -89,7 +93,7 @@ export default function Khata() {
       </div>
 
       <button className="fab" onClick={() => setAdding(true)} aria-label={bn ? "খাতায় লেখো" : "Write in the book"}>✍️</button>
-      {adding && <AddEntry first={params.get("with") ?? ""} onClose={() => setAdding(false)} />}
+      {adding && <AddEntry first={first} onClose={() => setAdding(false)} />}
     </main>
   );
 }
