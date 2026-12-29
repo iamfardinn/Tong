@@ -26,6 +26,7 @@ export default function Sky() {
   const [step, setStep] = useState<"" | "checking" | "sending">("");
   const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null);
   const [menu, setMenu] = useState<SkyT | null>(null);
+  const [open, setOpen] = useState<number | null>(null); // the photo shown full screen (its place in the feed)
   const pick = useRef<HTMLInputElement>(null);
 
   const refresh = () => loadWall().then(setFeed, () => setFeed([]));
@@ -96,7 +97,9 @@ export default function Sky() {
               <span className="sky-who"><SkyWindow size={28} slot={s.slot} /> <b>{place(s.division)}</b>{s.mine && <i className="sky-mine">{bn ? "আমার" : "Mine"}</i>}</span>
               <button className="linkish" onClick={() => setMenu(s)} aria-label={bn ? "আরো" : "More"}>⋯</button>
             </div>
-            <img src={s.url} alt={`${tx(SLOT[s.slot] ?? SLOT.day)}, ${place(s.division)}`} loading="lazy" onDoubleClick={() => !s.liked && like(s)} />
+            <button className="sky-open" onClick={() => setOpen(feed.indexOf(s))} aria-label={bn ? "পুরো আকাশ দেখো" : "See the whole sky"}>
+              <img src={s.url} alt={`${tx(SLOT[s.slot] ?? SLOT.day)}, ${place(s.division)}`} loading="lazy" />
+            </button>
             <div className="sky-foot">
               <button className={`sky-like${s.liked ? " on" : ""}`} aria-pressed={s.liked} onClick={() => like(s)} aria-label={bn ? "ভালো লাগছে" : "Like"}>{s.liked ? "❤️" : "🤍"} {num(s.likes)}</button>
               <small>{tx(SLOT[s.slot] ?? SLOT.day)} · {ago(s.at)}</small>
@@ -104,6 +107,10 @@ export default function Sky() {
           </li>
         ))}
       </ul>
+
+      {open !== null && feed?.[open] && (
+        <SkyViewer feed={feed} at={open} onMove={setOpen} onClose={() => setOpen(null)} onLike={like} place={place} ago={ago} />
+      )}
 
       {menu && (
         <div className="sheet-backdrop" onClick={() => setMenu(null)}>
@@ -116,5 +123,48 @@ export default function Sky() {
         </div>
       )}
     </main>
+  );
+}
+
+/** Tap a photo: it pops up full screen, whole. Swipe or ←/→ for the next one; swipe down, ✕ or Esc to close; double-tap to ❤️. */
+function SkyViewer({ feed, at, onMove, onClose, onLike, place, ago }: {
+  feed: SkyT[]; at: number; onMove: (i: number) => void; onClose: () => void; onLike: (s: SkyT) => void;
+  place: (d?: string) => string; ago: (at: number) => string;
+}) {
+  const { lang, num } = useLang();
+  const tx = useBi();
+  const bn = lang === "bn";
+  const s = feed[at];
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const lastTap = useRef(0);
+  const go = (d: number) => { const i = at + d; if (i >= 0 && i < feed.length) onMove(i); };
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); else if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); };
+    document.addEventListener("keydown", key);
+    const old = document.body.style.overflow; document.body.style.overflow = "hidden"; // the feed behind doesn't scroll
+    return () => { document.removeEventListener("keydown", key); document.body.style.overflow = old; };
+  });
+  return (
+    <div className="sky-viewer" role="dialog" aria-modal="true" aria-label={`${place(s.division)}, ${ago(s.at)}`}
+      onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
+      onTouchEnd={(e) => {
+        const t = touch.current; touch.current = null; if (!t) return;
+        const dx = e.changedTouches[0].clientX - t.x, dy = e.changedTouches[0].clientY - t.y;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
+        else if (dy > 80) onClose();
+      }}>
+      <div className="sv-top">
+        <span className="sky-who"><SkyWindow size={30} slot={s.slot} /> <b>{place(s.division)}</b> · {ago(s.at)}</span>
+        <button className="sv-close" onClick={onClose} aria-label={bn ? "বন্ধ করো" : "Close"}>✕</button>
+      </div>
+      <img key={s.id} className="sv-img" src={s.url} alt={`${tx(SLOT[s.slot] ?? SLOT.day)}, ${place(s.division)}`}
+        onClick={() => { const n = Date.now(); if (n - lastTap.current < 300 && !s.liked) onLike(s); lastTap.current = n; }} />
+      {at > 0 && <button className="sv-nav prev" onClick={() => go(-1)} aria-label={bn ? "আগেরটা" : "Previous"}>‹</button>}
+      {at < feed.length - 1 && <button className="sv-nav next" onClick={() => go(1)} aria-label={bn ? "পরেরটা" : "Next"}>›</button>}
+      <div className="sv-bottom">
+        <button className={`sky-like${s.liked ? " on" : ""}`} aria-pressed={s.liked} onClick={() => onLike(s)}>{s.liked ? "❤️" : "🤍"} {num(s.likes)}</button>
+        <small>{num(at + 1)} / {num(feed.length)} · {bn ? "পাশে সরাও: পরের আকাশ" : "swipe for the next sky"}</small>
+      </div>
+    </div>
   );
 }

@@ -214,7 +214,8 @@ can pick up without the earlier conversation.
 - **আকাশ দেখো** (`/sky`, `src/screens/Sky.tsx`, `src/data/sky.ts`, updates 16 + 18). **Changed by the owner (29 Dec):
   open all day, for everyone (teachers too), as an Instagram-style feed**: up to 5 photos a day each, last 7 days,
   ❤️ likes (count only; `private.sky_likes`, `sky_like()`), labelled morning/day/sunset/night. Photos are shown whole
-  (not cropped). **Its sign is `SkyWindow`** (`src/components/SkyWindow.tsx`, owner asked for something unique, not an
+  (not cropped). **Tap a photo → it pops open full screen** (`SkyViewer` in Sky.tsx): whole photo on black, swipe
+  sideways or ←/→ for the next, swipe down/✕/Esc to close, double-tap to ❤️. **Its sign is `SkyWindow`** (`src/components/SkyWindow.tsx`, owner asked for something unique, not an
   emoji): a round barred window showing the sky as it is now in Bangladesh (morning/day/sunset/night, sun or moon and
   stars, drifting cloud, bird, rooftops and a palm), as a glowing button next to the Chats search box, with a red dot
   when others posted since your last look (`freshSkies`, checked at most every 5 min). Filter pills size by the list
