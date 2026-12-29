@@ -64,8 +64,8 @@ export default function MamaChat() {
           return (
             <div key={l.id + i} className={`msg${l.who === "me" ? " mine" : " from-mama"} first`}>
               <div className="bub">
-                <span className="body" style={{ whiteSpace: "pre-line" }}>{l.text ?? (l.say ? tx(l.say) : "")}</span>
-                {l.care && <span className="body mama-care">{tx(CARE)}</span>}
+                <span className="body" style={{ whiteSpace: "pre-line" }}>{l.text ?? (l.say ? (l.lang ? l.say[l.lang] : tx(l.say)) : "")}</span>
+                {l.care && <span className="body mama-care">{l.lang ? CARE[l.lang] : tx(CARE)}</span>}
                 {q && l.a === undefined && (
                   <span className="mama-choices" role="group" aria-label={bn ? "তোমার উত্তর" : "Your answer"}>
                     {q.choices.map((c, k) => <button key={k} onClick={() => reply(q.id, k)}>{tx(c.label)}</button>)}

@@ -90,6 +90,7 @@ export interface MamaLine {
   care?: boolean;
   q?: string;                                               // a daily question (answer buttons come from it)
   a?: number;                                               // its answer (-1: "later")
+  lang?: "bn" | "en";                                       // shown in this language (the one the student wrote in)
 }
 
 /** Messages this person reported, or sent by someone they blocked. */

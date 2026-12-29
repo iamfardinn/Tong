@@ -3,6 +3,7 @@
 // (A real AI Mama can replace mamaReply later; the screen stays the same.)
 // Order: danger → someone bothering me → reminders → feelings → app help → small talk → "didn't get that".
 import type { Bi } from "./types";
+import { RIDDLES, nextRiddle, smallTalk } from "./mamaSmallTalk";
 
 export interface MamaChip { label: Bi; value: string }
 export interface MamaAnswer {
@@ -14,6 +15,7 @@ export interface MamaAnswer {
   cancel?: string;                     // cancel a reminder (id)
   pending?: string | null;             // remember what to remind about while asking "when?"
   checkIn?: boolean;                   // show today's question
+  lang?: "bn" | "en";                  // answer in the student's own language (set by the chat)
 }
 export interface Reminder { id: string; text: string; at: number; done?: boolean }
 
@@ -169,8 +171,6 @@ export const whenText = (at: number, bn: boolean, now = Date.now()) => {
 const DANGER = ["bachte chai na", "bachte chaina", "বাঁচতে চাই না", "বাচতে চাই না", "মরে যেতে", "মরতে চাই", "more jete", "morte chai", "suicide", "আত্মহত্যা", "attohotta", "kill myself", "nijeke sesh", "নিজেকে শেষ", "want to die", "end my life", "শেষ করে দিব"];
 const SAFETY = ["bully", "harass", "disturb", "birokto", "বিরক্ত", "jalay", "jalai", "জ্বালা", "blackmail", "ব্ল্যাকমেইল", "threat", "হুমকি", "humki", "nude", "ছবি চায়", "chobi chay", "pic chay", "stalk", "kharap kotha", "খারাপ কথা", "gali", "গালি", "উত্যক্ত", "teasing", "tease", "bothering", "bother", "ভয় দেখা", "bhoy dekha"];
 const MOOD = ["mon kharap", "মন খারাপ", "sad", "upset", "একা", "eka lage", "lonely", "tension", "টেনশন", "stress", "depress", "kanna", "কান্না", "ভালো লাগে না", "bhalo lage na", "bhalo lagena", "কষ্ট", "kosto", "hopeless"];
-const GREET = ["hi", "hello", "hey", "salam", "সালাম", "আসসালামু", "assalamu", "kemon acho", "কেমন আছ", "ki khobor", "কী খবর", "কি খবর", "nomoskar", "নমস্কার", "mama"];
-const THANKS = ["thank", "ধন্যবাদ", "dhonnobad", "thx", "tnx", "shukria", "শুকরিয়া"];
 const WHO = ["ke tumi", "কে তুমি", "who are you", "ki korte paro", "কী করতে পারো", "কি করতে পারো", "what can you do", "help", "সাহায্য", "menu", "মেনু"];
 const CHECKIN = ["ajker proshno", "আজকের প্রশ্ন", "question", "প্রশ্ন কর", "check in", "চেক ইন"];
 const LIST = ["amar reminder", "আমার রিমাইন্ডার", "reminder dekhao", "রিমাইন্ডার দেখাও", "my reminders", "reminders", "রিমাইন্ডারগুলা"];
@@ -203,16 +203,20 @@ export function mamaReply(input: string, ctx: { reminders: Reminder[]; pending?:
     say: { bn: `কী হইছে ${name ? name + ", " : ""}মামা? মন খারাপ হইলে চাইপা রাইখো না। কাছের কারো সাথে কথা বলো, বা এখানে আমারে বলো। একটু হাঁটো, এক গ্লাস পানি খাও, তারপর দেখো একটু হালকা লাগে কি না।`, en: `What's wrong${name ? ", " + name : ""}? Don't keep it bottled up. Talk to someone close, or tell me here. Take a short walk and a glass of water, and see if it feels a little lighter.` },
     care: true, chips: [{ label: { bn: "একটা কৌতুক শুনাও", en: "Tell me a joke" }, value: "joke" }, ...MENU.slice(0, 1)],
   };
-  // app help: the topic with the most matching words
-  const best = TOPICS.map((tp) => ({ tp, n: tp.words.filter((w) => hit(t, w)).length })).sort((a, b) => b.n - a.n)[0];
-  if (best.n > 0) return topicAnswer(best.tp.id)!;
   if (has(t, CHECKIN)) return { say: { bn: "এই নাও আজকের প্রশ্ন:", en: "Here's today's question:" }, checkIn: true };
-  if (has(t, ["joke", "কৌতুক", "hasao", "হাসাও", "funny", "মজার"])) return { say: JOKE(), chips: [{ label: { bn: "আরেকটা!", en: "Another!" }, value: "joke" }] };
-  if (has(t, THANKS)) return { say: { bn: "আরে কী যে বলো! মামা তো আছেই। ☕", en: "Don't mention it! Mama's always here. ☕" } };
-  if (has(t, WHO)) return { say: { bn: "আমি টং-এর মামা। তোমার নিজের সহকারী: অ্যাপের সব কিছু শিখায় দেই, মনে করায় দেই, রোজ খোঁজ নেই, আর বিপদে পাশে থাকি। আমাদের কথা শুধু তুমি দেখো।", en: "I'm Mama from the stall, your own assistant: I explain the app, remind you of things, check in every day and stand by you if anything's wrong. Only you see our chat." }, chips: MENU };
-  if (has(t, ["cha", "চা", "tea"])) return { say: { bn: "এই নাও, কড়া লিকার, গরম গরম! ☕ আর কিছু লাগবে?", en: "Here you go, strong and hot! ☕ Anything else?" }, chips: MENU.slice(0, 3) };
-  if (has(t, GREET)) return { say: { bn: `আরে ${name || "মামা"}, আসো আসো! কী লাগবে বলো।`, en: `Hey ${name || "there"}, come on in! What can I do for you?` }, chips: MENU };
-  return { say: { bn: "বুঝি নাই, মামা। আমি এখনো শিখতেছি। এইগুলাতে সাহায্য করতে পারি:", en: "Sorry, I didn't catch that. I'm still learning. I can help with these:" }, chips: MENU };
+  if (has(t, WHO)) return { say: { bn: "আমি টং-এর মামা। তোমার নিজের সহকারী: অ্যাপের সব কিছু শিখায় দেই, মনে করায় দেই, রোজ খোঁজ নেই, গল্প করি, আর বিপদে পাশে থাকি। আমাদের কথা শুধু তুমি দেখো।", en: "I'm Mama from the stall, your own assistant: I explain the app, remind you of things, check in every day, chat with you and stand by you if anything's wrong. Only you see our chat." }, chips: MENU };
+  // app help ("how do I…", "where is…") or everyday talk: whichever matches more strongly
+  const best = TOPICS.map((tp) => ({ tp, n: tp.words.filter((w) => hit(t, w)).length })).sort((a, b) => b.n - a.n)[0];
+  const talk = smallTalk(input, { name, now });
+  const asksHow = has(t, ["kivabe", "kibhabe", "কিভাবে", "কীভাবে", "kothay", "কোথায়", "how do i", "how to", "how can i", "where is", "where do i", "korbo kivabe", "kemne", "কেমনে"]);
+  const topicWins = best.n > 0 && (asksHow ? talk.score <= best.n + 1 : talk.score < best.n);
+  if (topicWins) return topicAnswer(best.tp.id)!;
+  if (talk.score > 0 && talk.say) {
+    if (talk.id === "riddle") return riddleAsk();
+    return { say: talk.say, chips: talk.chips, link: talk.link, care: talk.id === "lonely2" ? false : undefined };
+  }
+  if (best.n > 0) return topicAnswer(best.tp.id)!;
+  return { say: { bn: "এইটা ঠিক বুঝি নাই, মামা। আমি এখনো শিখতেছি। আমারে জিজ্ঞাসা করতে পারো: কেমন আছো, কয়টা বাজে, একটা কৌতুক বা ধাঁধা, বাংলাদেশের মজার তথ্য, ছোট হিসাব (১২ গুণ ৫), বা অ্যাপের যেকোনো কিছু।", en: "I didn't quite get that. I'm still learning. You can ask me: how are you, what time is it, a joke or a riddle, a fun fact about Bangladesh, a small sum (12 x 5), or anything about the app." }, chips: MENU };
 }
 
 let jokeN = Math.floor(Math.random() * 100);
@@ -227,6 +231,12 @@ const JOKE = (): Bi => {
   ];
   return list[jokeN++ % list.length];
 };
+
+/** Mama asks a riddle; the button shows the answer. */
+function riddleAsk(): MamaAnswer {
+  const { i, q } = nextRiddle();
+  return { say: { bn: `🧩 ধাঁধা: ${q.bn}`, en: `🧩 Riddle: ${q.en}` }, chips: [{ label: { bn: "উত্তর বলো", en: "Tell me" }, value: `riddle:${i}` }] };
+}
 
 export function topicAnswer(id: string): MamaAnswer | undefined {
   const tp = TOPICS.find((x) => x.id === id);
@@ -275,7 +285,10 @@ export function mamaChip(value: string, ctx: { reminders: Reminder[]; pending?: 
   }
   if (value === "q") return { say: { bn: "এই নাও আজকের প্রশ্ন:", en: "Here's today's question:" }, checkIn: true };
   if (value === "safety") return safetyAnswer();
-  if (value === "joke") return { say: JOKE(), chips: [{ label: { bn: "আরেকটা!", en: "Another!" }, value: "joke" }] };
+  if (value === "joke") { const j = smallTalk("joke", { name: "", now }); return { say: j.say ?? JOKE(), chips: [{ label: { bn: "আরেকটা!", en: "Another!" }, value: "joke" }] }; }
+  if (value === "riddle") return riddleAsk();
+  if (value.startsWith("riddle:")) { const r = RIDDLES[Number(value.slice(7))]; return r ? { say: r.a, chips: [{ label: { bn: "🧩 আরেকটা ধাঁধা", en: "🧩 Another riddle" }, value: "riddle" }] } : riddleAsk(); }
+  if (value.startsWith("say:")) return mamaReply(value.slice(4), { reminders: ctx.reminders, pending: ctx.pending, now });
   if (value === "talk") return { say: { bn: "আমি আছি, মামা। যা মনে আসে লিখো। আর মনে রাইখো, একজন মানুষের সাথে কথা বলা সবচেয়ে বেশি কাজে দেয়: কান পেতে রই 09612 119911।", en: "I'm here. Write whatever comes to mind. And remember, talking to a person helps most: Kaan Pete Roi 09612 119911." } };
   return { say: { bn: "কী লাগবে বলো:", en: "What do you need?" }, chips: MENU };
 }

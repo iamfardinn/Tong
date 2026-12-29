@@ -4,6 +4,7 @@ import type { MamaLine, MamaMemory } from "./store";
 import { afterAnswer, todaysQuestion } from "./mama";
 import { CARE, questionById, type MamaQuestion } from "./mamaQuestions";
 import { mamaChip, mamaReply, type MamaAnswer } from "./mamaBrain";
+import { langOf } from "./mamaSmallTalk";
 
 const KEEP = 150; // lines kept in his chat
 const id = () => Math.random().toString(36).slice(2, 10);
@@ -17,7 +18,7 @@ function apply(m: MamaMemory, a: MamaAnswer, meId: string, now: number): MamaMem
   if (a.cancel) next.reminders = (m.reminders ?? []).filter((r) => r.id !== a.cancel);
   if (a.pending !== undefined) next.pending = a.pending;
   const lines: MamaLine[] = [];
-  if (a.say.bn) lines.push({ id: id(), at: now, who: "mama", say: a.say, chips: a.chips, link: a.link, care: a.care });
+  if (a.say.bn) lines.push({ id: id(), at: now, who: "mama", say: a.say, chips: a.chips, link: a.link, care: a.care, ...(a.lang ? { lang: a.lang } : {}) });
   if (a.checkIn) {
     const q = todaysQuestion(next, meId, new Date(now));
     const already = (m.log ?? []).some((l) => l.q && l.a === undefined && questionById(l.q) && new Date(l.at).toDateString() === new Date(now).toDateString());
@@ -30,7 +31,8 @@ function apply(m: MamaMemory, a: MamaAnswer, meId: string, now: number): MamaMem
 /** The student typed something. */
 export function talk(m: MamaMemory, text: string, meId: string, name: string, now = Date.now()): MamaMemory {
   const mine = withLines(m, [{ id: id(), at: now, who: "me", text }]);
-  return apply(mine, mamaReply(text, { reminders: m.reminders ?? [], pending: m.pending, name, now: new Date(now) }), meId, now);
+  // he answers in the language the student wrote in (Bangla or Banglish → Bangla, English → English)
+  return apply(mine, { ...mamaReply(text, { reminders: m.reminders ?? [], pending: m.pending, name, now: new Date(now) }), lang: langOf(text) }, meId, now);
 }
 
 /** The student tapped one of Mama's buttons. */

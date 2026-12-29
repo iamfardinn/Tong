@@ -185,6 +185,16 @@ can pick up without the earlier conversation.
   Order: danger (helpline + 999) → someone bothering me (block/report steps, never send photos, tell an adult, 999) →
   reminders → feelings (care line) → app help (`TOPICS`, ~22 topics with a button to the right screen) → small talk →
   "didn't get that" + menu. Owner chose "free now, AI later": a Claude-API Mama can replace `mamaReply` later.
+- **Everyday talk** (owner: "Mama can't answer easy English or Bangla questions"): `src/data/mamaSmallTalk.ts`, ~75
+  topics with several replies each (he doesn't repeat the last one): hello/salam/good morning/night, how are you, his
+  name/age/home/family/"are you a bot", tea and food, feelings (sleepy, happy, angry, scared, crush, breakup, parents),
+  light study (→ AI tutor / Study Mode / planner), weather by month, traffic, load-shedding, internet, cricket, songs,
+  films, games, **the time and date in Bangladesh**, jokes, **riddles with an "answer" button**, short stories, **checked
+  facts about Bangladesh** (no politics), advice, money (→ udhar book), ok/hmm/haha/yes/no, rude words (calm reply) and
+  **a small calculator** ("12 x 5", "১২ গুণ ৫ কত", "15% of 200"). App-help questions ("kivabe", "how do I", "where")
+  still go to `TOPICS` first. **He answers in the language the student wrote in** (`langOf`: Bangla script or Banglish →
+  Bangla, English → English, unclear → app language; `MamaLine.lang`). Tested on 86 everyday messages: 85 understood
+  (the miss was gibberish). To add more: append `T(id, words, replies)`; phrases with a space count double.
 - **Reminders**: "kal sokal 8tay porte bosha mone koraio", "remind me to call Rafi in 30 minutes" (`parseWhen`), asks
   "when?" with buttons if no time. `MamaWatcher` (in App) checks every 15 s while the app is open, shows a pop-up with
   the message sound, "In 10 minutes" snooze; missed ones show on the next open ("a bit late"). No push yet.
