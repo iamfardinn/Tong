@@ -27,6 +27,9 @@ export interface User {
   frame?: "none" | "paper" | "ink" | "gold";
   nameColor?: "auto" | "red" | "blue" | "green" | "gold";
   quietHours?: boolean; // teachers: messages after 10 pm wait until 7 am
+  // birthday (update 14): day and month only, never the year. Others get it only if it's shared with friends.
+  birthday?: { day: number; month: number };
+  birthdayShared?: boolean; // my own: friends may see it
 }
 
 export interface School {

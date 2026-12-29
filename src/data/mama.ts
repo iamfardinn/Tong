@@ -3,7 +3,7 @@
 // friends, their own planner, their own cha level, today's date. He never reveals anything new
 // about anyone, never looks at anonymous rooms, teacher groups or the open lounge, and never
 // sends anything by himself: a button only fills in a message the student chooses to send.
-import type { Bi, Chat, Message } from "./types";
+import type { Bi, Chat, Message, User } from "./types";
 import type { Exam } from "./store";
 import { levelOf } from "./karma";
 
@@ -20,6 +20,8 @@ export interface MamaInput {
   exams: Exam[];
   chaPoints?: number;
   seenLevel?: number;      // the level Mama last congratulated
+  people?: User[];         // with birthdays only where the database (or the demo) lets me see them
+  myBirthday?: { day: number; month: number };
   now?: Date;
 }
 
@@ -46,6 +48,30 @@ export function mamaTips(x: MamaInput): MamaTip[] {
   const today = dateKey(now);
   const tips: MamaTip[] = [];
   const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+
+  // 0. Birthdays: mine, then friends' (only people in a one-to-one chat or friends/study group with me;
+  //    the database already hides everyone else's, this is a second check).
+  const leap = (y: number) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  const isToday = (b?: { day: number; month: number }) => !!b && b.month === now.getMonth() + 1 &&
+    (b.day === now.getDate() || (b.month === 2 && b.day === 29 && !leap(now.getFullYear()) && now.getDate() === 28));
+  const year = now.getFullYear();
+  if (isToday(x.myBirthday)) tips.push({ id: `bday-me-${year}`, say: { bn: "শুভ জন্মদিন, মামা! 🎂 আজকের চা পুরা ফ্রি। অনেক বড় হও।", en: "Happy birthday! 🎂 Today's tea is on the house. Have a wonderful year." } });
+  const friendChats = x.myChats.filter(friendly);
+  for (const p of x.people ?? []) {
+    if (p.id === x.meId || !isToday(p.birthday)) continue;
+    const dm = friendChats.find((c) => c.kind === "direct" && c.memberIds.includes(p.id));
+    const group = dm ? undefined : friendChats.find((c) => c.kind === "group" && c.memberIds.includes(p.id));
+    const where = dm ?? group;
+    if (!where) continue; // not a friend: say nothing
+    tips.push({
+      id: `bday-${p.id}-${year}`,
+      say: { bn: `আজ ${p.name}-এর জন্মদিন 🎂! একটা শুভেচ্ছা পাঠাবা?`, en: `It's ${p.name}'s birthday today 🎂! Send a wish?` },
+      action: {
+        label: { bn: "🎂 শুভেচ্ছা পাঠাও", en: "🎂 Send a wish" },
+        send: { chatId: where.id, text: dm ? { bn: "🎂 শুভ জন্মদিন! আজকের চা আমার পক্ষ থেকে ☕", en: "🎂 Happy birthday! Tea's on me today ☕" } : { bn: `🎂 শুভ জন্মদিন, ${p.name}!`, en: `🎂 Happy birthday, ${p.name}!` } },
+      },
+    });
+  }
 
   // 1. Exams in the student's own planner: kind words the day before and on the day.
   for (const e of x.exams) {

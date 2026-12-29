@@ -29,7 +29,8 @@ export const classCodes: Record<string, { schoolId: string; className: string; r
 
 export const users: User[] = [
   { id: "rafi", name: "Rafi", role: "student", schoolId: "shapla", className: "Class 9", theme: "street", chaPoints: 230 },
-  { id: "nadia", name: "Nadia", role: "student", schoolId: "shapla", className: "Class 9", theme: "zine", chaPoints: 620, frame: "ink", nameColor: "green" },
+  // demo: Nadia's birthday is always today, so Mama has a birthday to show
+  { id: "nadia", name: "Nadia", role: "student", schoolId: "shapla", className: "Class 9", theme: "zine", chaPoints: 620, frame: "ink", nameColor: "green", birthday: { day: new Date().getDate(), month: new Date().getMonth() + 1 } },
   { id: "tanvir", name: "Tanvir", role: "student", schoolId: "shapla", className: "Class 9", theme: "powerup", chaPoints: 60 },
   { id: "mitu", name: "Mitu", role: "student", schoolId: "kadam", className: "Class 10", chaPoints: 20 },
   { id: "rahman", name: "Mr. Rahman", role: "teacher", schoolId: "shapla", theme: "pitwall" },

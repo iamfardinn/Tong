@@ -159,10 +159,18 @@ export async function load(me: string): Promise<Snapshot> {
   const messages = (rows.data as Row[]).map((r) => toMessage(r, me, mineSet, reacts.data as Reaction[]));
   // contacts and teachers' notes need update 8; before it, leave them out rather than fail
   const teacher = users.find((u) => u.id === me)?.role === "teacher";
-  const [cons, notes] = await Promise.all([
+  const [cons, notes, bdays] = await Promise.all([
     db.from("contacts").select("contact_id"),
     teacher ? db.from("teacher_notes").select("*").order("updated_at", { ascending: false }) : db.rpc("public_teacher_notes"),
+    // update 14; the database returns only my own and friends' shared birthdays. Before it, none.
+    db.from("birthdays").select("user_id,day,month,share"),
   ]);
+  if (!bdays.error) for (const b of bdays.data as { user_id: string; day: number; month: number; share: boolean }[]) {
+    const u = users.find((x) => x.id === b.user_id);
+    if (!u) continue;
+    u.birthday = { day: b.day, month: b.month };
+    if (u.id === me) u.birthdayShared = b.share;
+  }
   return {
     people: users, chats: list, messages,
     contacts: cons.error ? undefined : (cons.data as { contact_id: string }[]).map((x) => x.contact_id),
@@ -269,6 +277,14 @@ export async function updateProfile(patch: Partial<Pick<User, "name" | "avatar" 
   if (classLevel !== undefined) row.class_level = classLevel || null;
   if (group !== undefined) row.study_group = group || null;
   await db.from("profiles").update(row).eq("id", me);
+}
+/** My birthday (update 14): day and month, and whether friends may see it. null removes it. */
+export async function setBirthday(b: { day: number; month: number } | null, share: boolean) {
+  const { data } = await db.auth.getSession();
+  const me = data.session?.user.id;
+  if (!me) return;
+  if (!b) return must(db.from("birthdays").delete().eq("user_id", me));
+  return must(db.from("birthdays").upsert({ user_id: me, day: b.day, month: b.month, share }));
 }
 export async function report(messageId: string) {
   // a second report of the same message is fine to ignore

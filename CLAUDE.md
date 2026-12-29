@@ -25,8 +25,8 @@ can pick up without the earlier conversation.
 - SQL in `supabase/`, run by hand in the Supabase SQL Editor, in order:
   `schema.sql` → `002_anonymous_rooms.sql` → `003_profile_themes.sql` →
   `004_scrapbook_default.sql` → `005_personal_profiles.sql` → `006_logins_and_teachers.sql` →
-  `007_class_and_syllabus.sql` → `008_contacts_teachers_files.sql` → `009_teacher_tools.sql` → `010_study_data.sql` → `011_cha_points.sql` → `012_teacher_pack.sql`.
-  1–11 are confirmed run. Check 12 before relying on it (the app copes without it: it just skips those parts).
+  `007_class_and_syllabus.sql` → `008_contacts_teachers_files.sql` → `009_teacher_tools.sql` → `010_study_data.sql` → `011_cha_points.sql` → `012_teacher_pack.sql` → (13: the reviewer's security file, not in the repo yet) → `014_birthdays.sql`.
+  1–11 are confirmed run. Check 12 and 14 before relying on them (the app copes without them: it just skips those parts).
 - Accounts = **email + password** (`src/data/auth.ts`, `live.ts`). Two portals: students sign up or
   log in on the main page; **teachers log in at `/teacher`**, which turns away non-teachers.
   New profiles are always students (**17+, enforced by the database too**). Only the owner makes
@@ -163,9 +163,12 @@ can pick up without the earlier conversation.
 - Privacy rule: Mama uses only what the student already sees on their own phone, tells nobody, sends nothing by
   himself. No study nagging (that's Cha Guru). At most 3 a day; "ঠিক আছে মামা" hides one for good. Settings are per
   phone (`localStorage` `tong-mama-<user id>`); Profile → টং-এর মামা turns him off.
-- Owner's original idea also had birthdays and "Rafi hasn't been here for two weeks" based on activity: birthdays
-  need a new opt-in day/month field (ask the owner first: it changes who can see things); activity is used only
-  through the student's own one-to-one chat.
+- **Birthdays** (owner approved, update 14, table `birthdays`): Profile → 🎂 জন্মদিন, day and month only (never the
+  year), **off unless "Let my friends know" is ticked**. Friends = a one-to-one chat or a friends/study group together
+  (`private.friends_with`); never the lounge, anonymous rooms, coaching/class/teacher groups. The database enforces it
+  (tested on a local Postgres). Mama wishes the student on their own birthday and offers "🎂 Send a wish" for friends'
+  (one-to-one chat first, else the shared friends group); the profile card shows 🎂 day month. Demo: Nadia's birthday
+  is always today. "Rafi hasn't been here for two weeks" is only through the student's own one-to-one chat.
 
 ## Message sound
 - `src/sound.ts`: three soft sounds made with Web Audio (no files): ☕ চায়ের কাপ (default), 🌧️ বৃষ্টির ফোঁটা,

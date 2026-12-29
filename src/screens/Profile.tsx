@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { authMessage, changePassword } from "../data/auth";
 import { MamaFace, useMamaOn } from "../components/Mama";
 import { Link } from "react-router-dom";
-import { AVATARS, BATCHES, CITIES, INTERESTS, MAX_INTERESTS, STATUSES } from "../data/profile";
+import { AVATARS, BATCHES, CITIES, INTERESTS, MAX_INTERESTS, MONTHS, STATUSES, daysIn } from "../data/profile";
 import { useBi, useLang } from "../i18n";
 import { sample, useStore } from "../data/store";
 import { THEMES, loadTheme, themeOf } from "../themes";
@@ -38,6 +38,7 @@ export default function Profile() {
       {me.role === "teacher" && <OfficeHours />}
       <MyClass />
       <Personalise />
+      {me.role === "student" && <Birthday />}
       <ChangePassword />
       <h2 className="section-title">{bn ? "থিম বাছো" : "Pick a theme"}</h2>
       <ul className="theme-grid">
@@ -251,6 +252,49 @@ function MamaSetting() {
       <div className="form">
         <label className="cha-toggle"><input type="checkbox" checked={on} onChange={(e) => setOn(e.target.checked)} /> {bn ? "চ্যাটের উপরে মামার কথা দেখাও" : "Show Mama's little notes above my chats"}</label>
         <p className="hint" style={{ margin: 0 }}>{bn ? "মামা দিনে বড়জোর ৩টা কথা বলে: পুরনো বন্ধুর খোঁজ, পরীক্ষার আগে দোয়া, বিশেষ দিন। সে শুধু তোমার নিজের চ্যাট আর প্ল্যানার দেখে, কাউকে কিছু বলে না, নিজে থেকে কিছু পাঠায় না।" : "Mama says at most 3 things a day: an old friend to check on, good wishes before an exam, special days. He only looks at your own chats and planner, tells nobody anything, and never sends anything by himself."}</p>
+      </div>
+    </section>
+  );
+}
+
+/** Birthday: day and month only, off unless the student switches sharing on. */
+function Birthday() {
+  const { lang, num } = useLang();
+  const tx = useBi();
+  const { me, setBirthday } = useStore();
+  const bn = lang === "bn";
+  const [day, setDay] = useState(me?.birthday?.day ?? 0);
+  const [month, setMonth] = useState(me?.birthday?.month ?? 0);
+  const [share, setShare] = useState(!!me?.birthdayShared);
+  const [saved, setSaved] = useState(false);
+  const ready = day > 0 && month > 0 && day <= daysIn(month);
+  const changed = day !== (me?.birthday?.day ?? 0) || month !== (me?.birthday?.month ?? 0) || share !== !!me?.birthdayShared;
+  const touch = () => setSaved(false);
+  return (
+    <section className="personal">
+      <h2 className="section-title">🎂 {bn ? "জন্মদিন" : "Birthday"}</h2>
+      <div className="form">
+        <p className="hint" style={{ margin: 0 }}>{bn ? "শুধু দিন আর মাস, বছর না। চাইলে বন্ধুরা জানবে, আর মামা তাদের মনে করিয়ে দেবে।" : "Day and month only, never the year. If you like, friends get to know, and Mama reminds them."}</p>
+        <div className="two-up">
+          <label>{bn ? "দিন" : "Day"}
+            <select className="field" value={day} onChange={(e) => { setDay(Number(e.target.value)); touch(); }}>
+              <option value={0}>{bn ? "বেছে নাও" : "Choose"}</option>
+              {Array.from({ length: month ? daysIn(month) : 31 }, (_, i) => i + 1).map((d) => <option key={d} value={d}>{num(d)}</option>)}
+            </select>
+          </label>
+          <label>{bn ? "মাস" : "Month"}
+            <select className="field" value={month} onChange={(e) => { const m = Number(e.target.value); setMonth(m); if (m && day > daysIn(m)) setDay(0); touch(); }}>
+              <option value={0}>{bn ? "বেছে নাও" : "Choose"}</option>
+              {MONTHS.map((m, i) => <option key={m.en} value={i + 1}>{tx(m)}</option>)}
+            </select>
+          </label>
+        </div>
+        <label className="cha-toggle"><input type="checkbox" checked={share} onChange={(e) => { setShare(e.target.checked); touch(); }} /> {bn ? "বন্ধুরা আমার জন্মদিন জানুক" : "Let my friends know my birthday"}</label>
+        <p className="hint" style={{ margin: 0 }}>{bn ? "বন্ধু মানে যাদের সাথে তোমার আলাদা চ্যাট বা বন্ধু/পড়ার গ্রুপ আছে। আড্ডাখানা, বেনামি রুম বা কোচিং গ্রুপের কেউ দেখবে না।" : "Friends means people you have a one-to-one chat or a friends/study group with. Nobody from the open room, anonymous rooms or coaching groups sees it."}</p>
+        <button className="btn btn-block" type="button" disabled={!ready || (!changed && !saved)} onClick={() => { setBirthday({ day, month }, share); setSaved(true); }}>
+          {saved && !changed ? (bn ? "✓ সেভ হয়েছে" : "✓ Saved") : bn ? "জন্মদিন সেভ করো" : "Save birthday"}
+        </button>
+        {me?.birthday && <button className="linkish" type="button" onClick={() => { setBirthday(null, false); setDay(0); setMonth(0); setShare(false); setSaved(false); }}>{bn ? "জন্মদিন মুছে দাও" : "Remove my birthday"}</button>}
       </div>
     </section>
   );

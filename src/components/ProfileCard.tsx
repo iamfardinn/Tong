@@ -2,13 +2,13 @@ import { useEffect } from "react";
 import { classLabel, useBi, useLang } from "../i18n";
 import { loadTheme, themeOf } from "../themes";
 import type { User } from "../data/types";
-import { CITIES, INTERESTS } from "../data/profile";
+import { CITIES, INTERESTS, MONTHS } from "../data/profile";
 import { useClassLabel } from "./ClassPicker";
 import { badgeOf } from "../data/karma";
 
 /** Someone's profile card, dressed in their theme. */
 export function ProfileCard({ user, school }: { user: User; school?: string }) {
-  const { lang } = useLang();
+  const { lang, num } = useLang();
   const tx = useBi();
   const theme = themeOf(user.theme);
   const clsLabel = useClassLabel();
@@ -23,6 +23,7 @@ export function ProfileCard({ user, school }: { user: User; school?: string }) {
         <h2 className="pc-name" lang={/[\u0980-\u09FF]/.test(user.name) ? "bn" : undefined}>{user.name}</h2>
         {badgeOf(user) && <span className="pc-level">{badgeOf(user)!.icon} {tx(badgeOf(user)!.name)}</span>}
         <p className="pc-meta">{[role, clsLabel(user.classLevel, user.group) || undefined, user.batch, CITIES.find((c) => c.id === user.city) && tx(CITIES.find((c) => c.id === user.city)!.label), school, user.className && classLabel(user.className, lang)].filter(Boolean).join(" · ")}</p>
+        {user.birthday && <p className="pc-bday">🎂 {lang === "bn" ? `${num(user.birthday.day)} ${MONTHS[user.birthday.month - 1].bn}` : `${user.birthday.day} ${MONTHS[user.birthday.month - 1].en}`}</p>}
         {user.bio && <p className="pc-bio">{user.bio}</p>}
         {!!user.interests?.length && (
           <ul className="pc-tags">{user.interests.map((i) => { const x = INTERESTS.find((y) => y.id === i); return x ? <li key={i}>{tx(x.label)}</li> : null; })}</ul>

@@ -68,7 +68,7 @@ export function MamaCard() {
   const tx = useBi();
   const bn = lang === "bn";
   const nav = useNavigate();
-  const { me, myChats, messages, exams, send } = useStore();
+  const { me, myChats, messages, exams, people, send } = useStore();
   const [saved, setSaved] = useState<Saved>(() => {
     if (!me) return { seen: [] };
     const s = load(me.id);
@@ -79,8 +79,8 @@ export function MamaCard() {
   });
   const tip: MamaTip | undefined = useMemo(() => {
     if (!me || saved.off || (saved.shown ?? 0) >= PER_DAY) return undefined;
-    return mamaTips({ meId: me.id, myChats, messages, exams, chaPoints: me.chaPoints, seenLevel: saved.level }).find((t) => !saved.seen.includes(t.id));
-  }, [me, myChats, messages, exams, saved]);
+    return mamaTips({ meId: me.id, myChats, messages, exams, chaPoints: me.chaPoints, seenLevel: saved.level, people, myBirthday: me.birthday }).find((t) => !saved.seen.includes(t.id));
+  }, [me, myChats, messages, exams, people, saved]);
   if (!me || me.role !== "student" || !tip) return null;
 
   const done = () => {

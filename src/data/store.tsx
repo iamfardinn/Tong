@@ -269,7 +269,11 @@ function useStoreState() {
         ...p,
         people: snap.people,
         // my cha points are counted by the database
-        me: p.me ? { ...p.me, chaPoints: snap.people.find((u) => u.id === me)?.chaPoints ?? p.me.chaPoints } : p.me,
+        me: p.me ? (() => {
+          const mine = snap.people.find((u) => u.id === me);
+          // my cha points come from the database; so does my birthday (update 14)
+          return { ...p.me, chaPoints: mine?.chaPoints ?? p.me.chaPoints, birthday: mine?.birthday, birthdayShared: mine?.birthdayShared };
+        })() : p.me,
         contacts: snap.contacts ?? p.contacts,
         teacherNotes: snap.teacherNotes ?? p.teacherNotes,
         classExams: snap.classExams ?? p.classExams,
@@ -761,6 +765,12 @@ function useStoreState() {
       if (!s.me) return;
       setS((p) => (p.me ? { ...p, me: { ...p.me, ...patch } } : p));
       if (IS_LIVE) void live().then((L) => L.updateProfile(patch)).catch(() => {});
+    },
+    /** My birthday (day and month) and whether friends may see it; null removes it. */
+    setBirthday(birthday: { day: number; month: number } | null, share: boolean) {
+      if (!s.me) return;
+      setS((p) => (p.me ? { ...p, me: { ...p.me, birthday: birthday ?? undefined, birthdayShared: birthday ? share : undefined } } : p));
+      if (IS_LIVE) void live().then((L) => L.setBirthday(birthday, share)).catch(() => {});
     },
     /** Pick a profile theme: re-skins the app here and shows on my profile card. */
     setTheme(theme: string) {
