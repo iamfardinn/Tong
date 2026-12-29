@@ -308,3 +308,48 @@
 .vol input { flex: 1; accent-color: var(--rust); }
 .forgot-link { margin-top: -6px; font-size: 0.92em; }
 .pc-bday { margin: 2px 0 0; font-weight: 600; }
+
+/* ধার-বাকি খাতা: a tea-stall notebook */
+.khata, .sky { padding-bottom: 96px; }
+.khata-ico { font-size: 30px; width: 46px; height: 46px; display: inline-grid; place-items: center; }
+.khata-page { padding: 12px 14px; max-width: 720px; margin: 0 auto; display: grid; gap: 12px; }
+.khata-ask { padding: 12px 14px; border: 2px solid var(--ink); border-radius: 10px; background: color-mix(in srgb, #e0a458 22%, var(--paper-hi, #fffaf2)); box-shadow: 3px 3px 0 var(--ink); }
+.khata-ask p { margin: 0 0 8px; }
+.khata-sheet { position: relative; padding: 10px 14px 14px 44px; border: 2px solid var(--ink); border-radius: 4px;
+  background: repeating-linear-gradient(#fffdf6 0 33px, #c9d8ef 33px 34px); color: #2a2420; font-family: "Atma", "Hind Siliguri", sans-serif; }
+.khata-sheet::before { content: ""; position: absolute; left: 32px; top: 0; bottom: 0; width: 2px; background: #e5484d; opacity: .7; }
+.khata-sheet h2 { margin: 12px 0 2px; font-size: 1.05em; color: #b01c25; }
+.khata-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; min-height: 34px; font-size: 1.08em; }
+.khata-row.waiting { opacity: .75; }
+.khata-line b { font-weight: 700; }
+.khata-btns { display: flex; gap: 6px; font-family: "Hind Siliguri", sans-serif; }
+.khata-btns button { padding: 3px 10px; border: 1.5px solid #2a2420; border-radius: 999px; background: #fff; font-weight: 600; font-size: .85em; }
+.khata-btns button.soft { border-style: dashed; }
+.khata-hint { font-family: "Hind Siliguri", sans-serif; opacity: .65; font-size: .78em; }
+.khata-none { margin: 2px 0; opacity: .6; }
+.khata-row.settled s { position: relative; text-decoration: none; opacity: .6; }
+.khata-row.settled s::after { content: ""; position: absolute; left: -4px; right: -4px; top: 55%; height: 3px; border-radius: 2px; background: #1f3a93; transform: rotate(-1.5deg); }
+.khata-row.settled.just s::after { animation: khata-strike .6s ease-out; transform-origin: left; }
+@keyframes khata-strike { from { transform: rotate(-1.5deg) scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .khata-row.settled.just s::after { animation: none; } }
+.khata-items button { font-size: .95em; }
+.khata-qty { display: flex; align-items: center; gap: 14px; }
+.khata-qty button { width: 44px; height: 44px; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper-hi); font-size: 1.3em; font-weight: 700; }
+.khata-qty b { font-size: 1.4em; min-width: 2ch; text-align: center; }
+.khata-preview { margin: 0; padding: 8px 12px; border-left: 3px solid #e5484d; background: #fffdf6; color: #2a2420; font-family: "Atma", "Hind Siliguri", sans-serif; }
+.khata-btn { display: inline-grid; place-items: center; width: 42px; height: 42px; margin-left: auto; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper-hi); font-size: 20px; text-decoration: none; }
+.fun-links { display: grid; gap: 8px; }
+
+/* আকাশ দেখো */
+.sky-call { margin: 12px 14px; padding: 14px; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper-hi); display: grid; gap: 8px; max-width: 720px; }
+.sky-call.open { background: linear-gradient(135deg, #ffcf7a 0%, #f6a04d 45%, #c2456b 100%); color: #1d1b26; }
+.sky-call p { margin: 0; }
+.sky-day { padding: 0 14px; max-width: 1100px; }
+.sky-day h2 small { font-size: .7em; opacity: .7; font-weight: 600; margin-left: 6px; }
+.sky-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.sky-pic { display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 2px solid var(--ink); border-radius: 10px; overflow: hidden; background: #ccc; }
+.sky-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sky-meta { display: block; font-size: .8em; opacity: .75; margin-top: 3px; }
+.sky-big { position: fixed; inset: 0; z-index: 70; background: rgba(10, 10, 20, .9); color: #fff; display: grid; place-items: center; align-content: center; gap: 10px; padding: 16px; }
+.sky-big img { max-width: min(92vw, 900px); max-height: 70vh; border-radius: 10px; }
+.sky-big .linkish { color: #fff; }

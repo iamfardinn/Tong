@@ -39,6 +39,8 @@ const BatchSyllabus = lazy(() => import("./screens/BatchSyllabus"));
 const Paper = lazy(() => import("./screens/Paper"));
 const Tutor = lazy(() => import("./screens/Tutor"));
 const MamaChat = lazy(() => import("./screens/MamaChat"));
+const Khata = lazy(() => import("./screens/Khata"));
+const Sky = lazy(() => import("./screens/Sky"));
 const Boxes = lazy(() => import("./screens/Boxes"));
 
 export default function App() {
@@ -104,6 +106,8 @@ export default function App() {
             <Route path="/tutor" element={<Navigate to="/ai" replace />} />
             <Route path="/ai" element={<Tutor />} />
             <Route path="/mama" element={teacher ? <Navigate to="/" replace /> : <MamaChat />} />
+            <Route path="/khata" element={teacher ? <Navigate to="/" replace /> : <Khata />} />
+            <Route path="/sky" element={teacher ? <Navigate to="/" replace /> : <Sky />} />
             <Route path="/class" element={<ClassView />} />
             <Route path="/teachers" element={<TeachersRoom />} />
             <Route path="/boxes" element={<Boxes />} />

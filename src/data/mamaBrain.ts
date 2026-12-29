@@ -83,6 +83,10 @@ export const TOPICS: Topic[] = [
     say: { bn: "বন্ধুদের গ্রুপে '@মামা চা', '@মামা প্রশ্ন', '@মামা কৌতুক' বা '@মামা কে কে আসবা' লিখো, আমি হাজির! আর পড়ার প্রশ্ন হইলে '@AI' লিখো।", en: "In a friends group write '@mama tea', '@mama question', '@mama joke' or '@mama who's coming' and I'll be there! For study questions write '@AI'." } },
   { id: "delete", words: ["delete", "মুছ", "much", "remove message", "unsend"], label: { bn: "মেসেজ মুছা", en: "Delete a message" },
     say: { bn: "নিজের মেসেজের ⌄ চাপো, 'মুছে দাও' পাবা।", en: "Tap ⌄ on your own message and choose Delete." } },
+  { id: "khata", words: ["udhar", "ধার", "বাকি", "baki", "khata", "খাতা", "owe", "debt", "পাওনা", "paona"], label: { bn: "ধার-বাকি খাতা", en: "Udhar book" },
+    say: { bn: "ধার-বাকি খাতায় বন্ধুদের সাথে চা-সিঙ্গারার হিসাব রাখো (টাকা না!)। 'সে আমারে দিবে' লিখলে সে হ্যাঁ বললে খাতায় ওঠে। পাইলে '✓ পাইছি' চাপো, কালির দাগে কাইটা যাবে।", en: "Keep track of who owes whom a tea or a singara (never money!). 'They owe me' goes in once they say yes. Tap '✓ Got it' when you get it and it's crossed out." }, link: go("/khata", "খাতা খোলো", "Open the book") },
+  { id: "sky", words: ["sky", "আকাশ", "akash", "sunset", "সূর্যাস্ত", "sky photo"], label: { bn: "আকাশ দেখো", en: "Same Sky" },
+    say: { bn: "রোজ সকাল ৬টা-৯টা আর সন্ধ্যা ৫টা-৭টায় সবাই নিজের আকাশের একটা ছবি দেয়। সারা দেশের আকাশ এক দেয়ালে, কারো নাম ছাড়া, শুধু বিভাগ দেখায়।", en: "Every day from 6 to 9 am and 5 to 7 pm, everyone shares a photo of their sky. One wall of skies from the whole country, no names, just the division." }, link: go("/sky", "আকাশ দেখো", "Open Same Sky") },
   { id: "mamaoff", words: ["mama bondho", "মামা বন্ধ", "turn off mama", "mama off", "চুপ থাকো", "chup thako"], label: { bn: "মামারে চুপ করানো", en: "Quiet Mama" },
     say: { bn: "ঠিক আছে মামা, মন খারাপ করি নাই! প্রোফাইলে 'টং-এর মামা' থেকে চ্যাটের উপরের কার্ডটা বন্ধ করতে পারো। এই চ্যাটে আমি সবসময় থাকমু।", en: "No hard feelings! Turn off my card above your chats on Profile → Mama at the stall. I'll still be here in this chat." }, link: go("/profile", "প্রোফাইলে যাও", "Open Profile") },
 ];

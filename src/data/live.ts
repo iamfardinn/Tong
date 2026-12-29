@@ -6,6 +6,7 @@
 import { createClient, type RealtimeChannel } from "@supabase/supabase-js";
 import type { AttendanceDay, BatchRoll, Chat, ClassExam, FeePayment, FeePlan, GroupType, Homework, Media, Message, MyAttendance, Notice, Progress, Role, Routine, Submission, TeacherNote, User } from "./types";
 import { loadBlob } from "./media";
+import type { KhataEntry } from "./khata";
 
 const url = import.meta.env.VITE_SUPABASE_URL as string;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
@@ -131,7 +132,7 @@ export async function signOut() {
   await db.auth.signOut();
 }
 
-export interface Snapshot { people: User[]; chats: Chat[]; messages: Message[]; contacts?: string[]; teacherNotes?: TeacherNote[]; classExams?: ClassExam[]; feePlans?: FeePlan[]; feePayments?: FeePayment[]; notices?: Notice[]; routines?: Routine[]; rolls?: BatchRoll[]; attendance?: AttendanceDay[]; myAttendance?: MyAttendance[]; homework?: Homework[]; submissions?: Submission[]; progress?: Progress[] }
+export interface Snapshot { khata?: KhataEntry[]; people: User[]; chats: Chat[]; messages: Message[]; contacts?: string[]; teacherNotes?: TeacherNote[]; classExams?: ClassExam[]; feePlans?: FeePlan[]; feePayments?: FeePayment[]; notices?: Notice[]; routines?: Routine[]; rolls?: BatchRoll[]; attendance?: AttendanceDay[]; myAttendance?: MyAttendance[]; homework?: Homework[]; submissions?: Submission[]; progress?: Progress[] }
 
 /** Everything this person can see, shaped like the sample data. */
 export async function load(me: string): Promise<Snapshot> {
@@ -161,11 +162,12 @@ export async function load(me: string): Promise<Snapshot> {
   const messages = (rows.data as Row[]).map((r) => toMessage(r, me, mineSet, reacts.data as Reaction[]));
   // contacts and teachers' notes need update 8; before it, leave them out rather than fail
   const teacher = users.find((u) => u.id === me)?.role === "teacher";
-  const [cons, notes, bdays] = await Promise.all([
+  const [cons, notes, bdays, book] = await Promise.all([
     db.from("contacts").select("contact_id"),
     teacher ? db.from("teacher_notes").select("*").order("updated_at", { ascending: false }) : db.rpc("public_teacher_notes"),
     // update 14; the database returns only my own and friends' shared birthdays. Before it, none.
     db.from("birthdays").select("user_id,day,month,share"),
+    db.from("khata").select("*").order("created_at"), // update 16
   ]);
   if (!bdays.error) for (const b of bdays.data as { user_id: string; day: number; month: number; share: boolean }[]) {
     const u = users.find((x) => x.id === b.user_id);
@@ -176,6 +178,8 @@ export async function load(me: string): Promise<Snapshot> {
   return {
     people: users, chats: list, messages,
     contacts: cons.error ? undefined : (cons.data as { contact_id: string }[]).map((x) => x.contact_id),
+    khata: book.error ? undefined : (book.data as { id: string; owed_to: string; owes: string; item: KhataEntry["item"]; qty: number; made_by: string; status: KhataEntry["status"]; created_at: string; settled_at: string | null }[])
+      .map((k) => ({ id: k.id, owedTo: k.owed_to, owes: k.owes, item: k.item, qty: k.qty, madeBy: k.made_by, status: k.status, at: Date.parse(k.created_at), ...(k.settled_at ? { settledAt: Date.parse(k.settled_at) } : {}) })),
     teacherNotes: notes.error ? undefined : (notes.data as NoteRow[]).map(toNote),
     ...(await teacherTools()),
     ...(await teacherPack(teacher)),
@@ -288,6 +292,29 @@ export async function setBirthday(b: { day: number; month: number } | null, shar
   if (!b) return must(db.from("birthdays").delete().eq("user_id", me));
   return must(db.from("birthdays").upsert({ user_id: me, day: b.day, month: b.month, share }));
 }
+/** ধার-বাকি খাতা (update 16): every change goes through the database's own functions. */
+export async function khataAdd(other: string, item: string, qty: number, theyOwe: boolean) { return must(db.rpc("khata_add", { other, what: item, how_many: qty, they_owe: theyOwe })); }
+export const khataAnswer = (id: string, yes: boolean) => must(db.rpc("khata_answer", { k: id, yes }));
+export const khataSettle = (id: string) => must(db.rpc("khata_settle", { k: id }));
+export const khataRemove = (id: string) => must(db.rpc("khata_remove", { k: id }));
+
+/** আকাশ দেখো (update 16): the wall, with no names. Photos are public files with random names. */
+export async function skyWall() {
+  const { data, error } = await db.rpc("sky_wall");
+  if (error) throw error;
+  return (data as { id: string; day: string; slot: "morning" | "sunset"; division: string | null; created_at: string; mine: boolean }[])
+    .map((s) => ({ id: s.id, slot: s.slot, division: s.division || undefined, at: Date.parse(s.created_at), mine: s.mine, url: db.storage.from("sky").getPublicUrl(`${s.id}.jpg`).data.publicUrl }));
+}
+export async function skyPost(photo: Blob) {
+  const { data: id, error } = await db.rpc("sky_start");
+  if (error) throw /already/.test(error.message) ? "already" : /not sky time/.test(error.message) ? "closed" : "network";
+  const up = await db.storage.from("sky").upload(`${id}.jpg`, photo, { contentType: "image/jpeg" });
+  if (up.error) throw "network";
+  await must(db.rpc("sky_done", { k: id }));
+}
+export const skyReport = (id: string) => must(db.rpc("sky_report", { k: id }));
+export const skyRemove = (id: string) => must(db.rpc("sky_remove", { k: id }));
+
 /** "@মামা …" in a group (update 15). The database decides whether Mama may answer there. */
 export async function callMama(chatId: string, kind: string) { await db.rpc("call_mama", { chat: chatId, what: kind }); }
 /** Opening a friends/study group: Mama says what's due (hello, welcome, birthdays, a quiet nudge). */

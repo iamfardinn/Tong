@@ -110,6 +110,7 @@ export default function ChatView() {
           </span>
         </button>
         {!on && chat.kind === "group" && <button className="btn study-btn" onClick={() => setStudy(true)}>{bn ? "পড়া শুরু" : "Study"}</button>}
+        {chat.kind === "direct" && me?.role === "student" && userById(chat.memberIds[0])?.role === "student" && <Link className="khata-btn" to={`/khata?with=${chat.memberIds[0]}`} aria-label={bn ? "ধার-বাকি খাতা" : "Udhar book"} title={bn ? "ধার-বাকি খাতা" : "Udhar book"}>📒</Link>}
       </header>
 
       {on && (

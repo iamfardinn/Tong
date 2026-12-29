@@ -7,6 +7,8 @@ import { levelOf } from "../data/karma";
 import { mamaTips, type MamaTip } from "../data/mama";
 import { answer as answerQ, dueReminders } from "../data/mamaTalk";
 import { DEFAULT_SOUND, play } from "../sound";
+import { thing } from "../data/khata";
+import { skyPostedNow, skySlot } from "../data/sky";
 import { CARE, type MamaChoice } from "../data/mamaQuestions";
 
 /** Mama: round face, big moustache, a checked gamcha on his shoulder. Blinks; steam rises from his kettle. */
@@ -67,7 +69,7 @@ export function MamaCard() {
   const tx = useBi();
   const bn = lang === "bn";
   const nav = useNavigate();
-  const { me, myChats, messages, exams, people, send, mama, setMama } = useStore();
+  const { me, myChats, messages, exams, people, send, mama, setMama, khata, userById } = useStore();
   const mem = mama ?? EMPTY;
   const [answer, setAnswer] = useState<{ tip: MamaTip; choice: MamaChoice } | null>(null);
   // a new day: count from zero; first time: start counting levels from now, so he doesn't congratulate old news
@@ -78,9 +80,11 @@ export function MamaCard() {
   }, [me, mem.day, mem.level, setMama]);
   const next: MamaTip | undefined = useMemo(() => {
     if (!me || mem.off || mem.day !== todayKey() || (mem.shown ?? 0) >= PER_DAY) return undefined;
-    return mamaTips({ meId: me.id, myChats, messages, exams, chaPoints: me.chaPoints, seenLevel: mem.level, people, myBirthday: me.birthday, ask: mem })
+    return mamaTips({ meId: me.id, myChats, messages, exams, chaPoints: me.chaPoints, seenLevel: mem.level, people, myBirthday: me.birthday, ask: mem,
+      khataAsks: khata.filter((k) => k.status === "asked" && k.owes === me.id && k.madeBy !== me.id).map((k) => ({ id: k.id, from: userById(k.owedTo)?.name ?? "?", what: { bn: thing(k, "bn"), en: thing(k, "en") } })),
+      skyOpen: !!skySlot() && !skyPostedNow(me.id) })
       .find((t) => !mem.seen.includes(t.id));
-  }, [me, myChats, messages, exams, people, mem]);
+  }, [me, myChats, messages, exams, people, mem, khata, userById]);
   // an answered question stays on screen with his reply until "Okay, Mama"
   const tip = answer?.tip ?? next;
   if (!me || me.role !== "student" || !tip) return null;

@@ -25,8 +25,8 @@ can pick up without the earlier conversation.
 - SQL in `supabase/`, run by hand in the Supabase SQL Editor, in order:
   `schema.sql` → `002_anonymous_rooms.sql` → `003_profile_themes.sql` →
   `004_scrapbook_default.sql` → `005_personal_profiles.sql` → `006_logins_and_teachers.sql` →
-  `007_class_and_syllabus.sql` → `008_contacts_teachers_files.sql` → `009_teacher_tools.sql` → `010_study_data.sql` → `011_cha_points.sql` → `012_teacher_pack.sql` → (13: the reviewer's security file, not in the repo yet) → `014_birthdays.sql` → `015_mama_in_groups.sql`.
-  1–12 and 14 are confirmed run (checked on the live site, 29 Dec 2026). 13 is not in the repo yet. **15 is written, not run yet.**
+  `007_class_and_syllabus.sql` → `008_contacts_teachers_files.sql` → `009_teacher_tools.sql` → `010_study_data.sql` → `011_cha_points.sql` → `012_teacher_pack.sql` → (13: the reviewer's security file, not in the repo yet) → `014_birthdays.sql` → `015_mama_in_groups.sql` → `016_khata_and_sky.sql`.
+  1–12 and 14 are confirmed run (checked on the live site, 29 Dec 2026). 13 is not in the repo yet. **15 and 16 are written, not run yet.**
 - Accounts = **email + password** (`src/data/auth.ts`, `live.ts`). Two portals: students sign up or
   log in on the main page; **teachers log in at `/teacher`**, which turns away non-teachers.
   New profiles are always students (**17+, enforced by the database too**). Only the owner makes
@@ -200,6 +200,26 @@ can pick up without the earlier conversation.
 - **Anonymous rooms**: only a pinned kind note (`MamaAnonNote`: be kind, report/block, helpline). He never reads or
   answers anonymous messages.
 - Demo: the friends group "আড্ডা গ্যাং" (quiet for 12 days, Nadia's birthday) shows him in action.
+
+## ধার-বাকি খাতা and আকাশ দেখো (owner picked these from the "never generated" ideas, 29 Dec 2026)
+- **ধার-বাকি খাতা** (`/khata`, `src/screens/Khata.tsx`, `src/data/khata.ts`, update 16 table `khata`): playful IOUs
+  between friends. Owner chose **fun things only, never money**: চা, সিঙ্গারা, ফুচকা, ঝালমুড়ি, বিরিয়ানি, নোট, ট্রিট,
+  উপকার, 1–20 of each. **"They owe me" waits for their yes** (owner's choice; "not true" removes it); "I owe them" goes in
+  at once. Only friends (`private.friends_with`), only the two people see an entry, only the person owed can cross it
+  out ("✓ পাইছি", ink strike) or let it go. All writes go through `khata_add/answer/settle/remove`; limits 20 a day,
+  30 open per pair. Ways in: 📒 button in one-to-one chats (`/khata?with=<id>`), Profile, Mama's help, and Mama's card
+  ("Nadia wrote that you owe her… true?"). Notebook look (ruled paper, red margin, Atma font).
+- **আকাশ দেখো** (`/sky`, `src/screens/Sky.tsx`, `src/data/sky.ts`, update 16): twice a day, **6–9 am and 5–7 pm
+  Bangladesh time** (owner's choice; checked by the database too, `private.sky_slot`), each student may post one photo
+  of their sky. **Everyone sees the wall, no names** (owner's choice): only division (from the profile) and time;
+  `sky_wall()` never returns who posted, the `skies` table can't be read directly. Photos are redrawn on the phone
+  (removes hidden location data), stored as `<random id>.jpg` in the **public** `sky` bucket (no listing; links are
+  unguessable), shown for 2 days, hidden after 3 reports (`sky_report`), and the poster can remove theirs. Mama's card
+  calls "আকাশ দেখো!" during the windows. Old files stay in storage: clear the `sky` bucket now and then in the dashboard.
+  Demo: painted sample skies; posting works any time.
+- Both tested on a local Postgres with updates 1–16 (friends only, no money items, no direct writes, accept/deny,
+  only the owed person settles, outsiders see nothing; sky window, once per window, upload only under your own new
+  sky's name, no names on the wall, 3 reports hide).
 
 ## Message sound
 - `src/sound.ts`: three soft sounds made with Web Audio (no files): ☕ চায়ের কাপ (default), 🌧️ বৃষ্টির ফোঁটা,

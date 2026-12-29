@@ -54,6 +54,8 @@ export interface MamaInput {
   seenLevel?: number;      // the level Mama last congratulated
   people?: User[];         // with birthdays only where the database (or the demo) lets me see them
   ask?: AskMemory;         // his questions; leave out for none
+  khataAsks?: { id: string; from: string; what: Bi }[]; // friends who wrote "you owe me", waiting for my yes
+  skyOpen?: boolean;       // the আকাশ দেখো window is open and I haven't posted yet
   myBirthday?: { day: number; month: number };
   now?: Date;
 }
@@ -105,6 +107,11 @@ export function mamaTips(x: MamaInput): MamaTip[] {
       },
     });
   }
+
+  // 0b. A friend wrote me in the udhar book: right or not?
+  for (const k of x.khataAsks ?? []) tips.push({ id: `khata-${k.id}`, say: { bn: `${k.from} খাতায় লিখছে: তুমি তারে ${k.what.bn} দিবা। ঠিক নাকি, মামা?`, en: `${k.from} wrote in the udhar book that you owe them ${k.what.en}. True?` }, action: { label: { bn: "📒 খাতা দেখো", en: "📒 Open the book" }, to: "/khata" } });
+  // 0c. Sky time
+  if (x.skyOpen) tips.push({ id: `sky-${dateKey(now)}-${now.getHours() < 12 ? "am" : "pm"}`, say: { bn: "আকাশ দেখো, মামা! এখন সারা দেশ আকাশের ছবি দিতেছে। তোমার জানালার আকাশটা কেমন?", en: "Look up! Right now the whole country is sharing the sky. What does yours look like?" }, action: { label: { bn: "🌅 আকাশ দেখো", en: "🌅 Same Sky" }, to: "/sky" } });
 
   // 1. Exams in the student's own planner: kind words the day before and on the day.
   for (const e of x.exams) {

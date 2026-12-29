@@ -10,6 +10,7 @@ import type { Chat, ClassExam, FeePayment, FeePlan, GroupType, HelpRequest, Mess
 import type { Box } from "./boxes";
 import { DEFAULT_SOUND, type SoundPrefs } from "../sound";
 import { mamaCall, mamaPlace } from "./mamaGroup";
+import { demoKhata, type KhataEntry, type KhataItem } from "./khata";
 import * as sample from "./sample";
 
 /** Connected to the real backend? */
@@ -42,6 +43,7 @@ interface State {
   lastRead: Record<string, number>; // chat id → when it was last open
   muted: string[];                  // chat ids
   contacts: string[];               // people I saved, by user id
+  khata: KhataEntry[];              // ধার-বাকি খাতা: entries I'm part of (update 16)
   teacherNotes: TeacherNote[];      // teachers: all; students: only the public parts
   fileBoxes: Record<string, Box>;   // media id → box I moved it to
   chaIntroSeen?: boolean;           // the one-time cha points pop-up
@@ -137,6 +139,7 @@ function fresh(): State {
     lastRead: {},
     muted: [],
     contacts: [],
+    khata: IS_LIVE ? [] : demoKhata(),
     teacherNotes: IS_LIVE ? [] : sample.teacherNotes,
     fileBoxes: {},
     classExams: IS_LIVE ? [] : sample.classExams,
@@ -302,6 +305,7 @@ function useStoreState() {
           return { ...p.me, chaPoints: mine?.chaPoints ?? p.me.chaPoints, birthday: mine?.birthday, birthdayShared: mine?.birthdayShared };
         })() : p.me,
         contacts: snap.contacts ?? p.contacts,
+        khata: snap.khata ?? p.khata,
         teacherNotes: snap.teacherNotes ?? p.teacherNotes,
         classExams: snap.classExams ?? p.classExams,
         feePlans: snap.feePlans ?? p.feePlans,
@@ -456,6 +460,28 @@ function useStoreState() {
         setAiTyping(null);
         setS((p) => (p.me ? { ...p, messages: [...p.messages, reply] } : p));
       }, 1300);
+    },
+    /** ধার-বাকি খাতা. theyOwe: "they owe me" (waits for their yes); otherwise "I owe them". Errors come back as text codes. */
+    async khataAdd(other: string, item: KhataItem, qty: number, theyOwe: boolean): Promise<void> {
+      if (!s.me) return;
+      const me = s.me.id;
+      if (IS_LIVE) { const L = await live(); await L.khataAdd(other, item, qty, theyOwe); await reload(); return; }
+      const e: KhataEntry = { id: uid(), owedTo: theyOwe ? me : other, owes: theyOwe ? other : me, item, qty, madeBy: me, status: theyOwe ? "asked" : "open", at: Date.now() };
+      setS((p) => ({ ...p, khata: [...p.khata, e] }));
+      // demo: the friend says yes a moment later
+      if (theyOwe) setTimeout(() => setS((p) => ({ ...p, khata: p.khata.map((x) => (x.id === e.id && x.status === "asked" ? { ...x, status: "open" } : x)) })), 4000);
+    },
+    async khataAnswer(id: string, yes: boolean) {
+      setS((p) => ({ ...p, khata: yes ? p.khata.map((x) => (x.id === id ? { ...x, status: "open" } : x)) : p.khata.filter((x) => x.id !== id) }));
+      if (IS_LIVE) { const L = await live(); await L.khataAnswer(id, yes).catch(() => {}); void reload(); }
+    },
+    async khataSettle(id: string) {
+      setS((p) => ({ ...p, khata: p.khata.map((x) => (x.id === id ? { ...x, status: "settled", settledAt: Date.now() } : x)) }));
+      if (IS_LIVE) { const L = await live(); await L.khataSettle(id).catch(() => {}); void reload(); }
+    },
+    async khataRemove(id: string) {
+      setS((p) => ({ ...p, khata: p.khata.filter((x) => x.id !== id) }));
+      if (IS_LIVE) { const L = await live(); await L.khataRemove(id).catch(() => {}); void reload(); }
     },
     /** Opening a friends/study group: Mama says what's due there (once each). */
     mamaDaily(chatId: string) {
