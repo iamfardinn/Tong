@@ -45,6 +45,7 @@ interface State {
   fileBoxes: Record<string, Box>;   // media id → box I moved it to
   chaIntroSeen?: boolean;           // the one-time cha points pop-up
   sound?: SoundPrefs;               // notification sound settings
+  mama?: MamaMemory;                // টং-এর মামা: what he has asked and said (synced with study data)
   rolls: BatchRoll[];
   attendance: AttendanceDay[];      // teachers
   myAttendance: MyAttendance[];     // students: only their own
@@ -62,6 +63,17 @@ interface State {
 export interface Day { min: number; cards: number; quiz: number }
 export interface Task { id: string; text: string; subject: SubjectId; due: string; done: boolean }
 export interface Exam { id: string; name: string; date: string }
+/** টং-এর মামা's memory for one student: kept with the study data, so he never repeats himself on another phone. */
+export interface MamaMemory {
+  off?: boolean;
+  seen: string[];                          // notes already waved away
+  day?: string; shown?: number;            // how many notes today (at most 3)
+  level?: number;                          // the cha level he last congratulated
+  asked: string[];                         // questions asked in this round (never repeated until all are asked)
+  lastTopic?: string; qDay?: string;       // so topics change from day to day, one question a day
+  follow: { id: string; due: number }[];   // questions to come back to ("did you go on that trip?")
+  round?: number;                          // how many times he has gone through every question
+}
 
 /** Messages this person reported, or sent by someone they blocked. */
 export function hides(p: Pick<State, "hiddenIds" | "blocked">, m: Message): boolean {
@@ -200,7 +212,7 @@ function useStoreState() {
   // a moment after each change. Until it has loaded, nothing is written (no overwriting).
   const [studySynced, setStudySynced] = useState(false);
   const studyFor = useRef<string | null>(null);
-  const studyData = { cards: s.cards, days: s.days, goalMin: s.goalMin, tasks: s.tasks, exams: s.exams, savedIds: s.savedIds, helpfulIds: s.helpfulIds, chaIntroSeen: s.chaIntroSeen, sound: s.sound };
+  const studyData = { cards: s.cards, days: s.days, goalMin: s.goalMin, tasks: s.tasks, exams: s.exams, savedIds: s.savedIds, helpfulIds: s.helpfulIds, chaIntroSeen: s.chaIntroSeen, sound: s.sound, mama: s.mama };
   const studyJson = JSON.stringify(studyData);
   useEffect(() => {
     const id = s.me?.id;
@@ -602,6 +614,10 @@ function useStoreState() {
     },
     seeChaIntro() {
       setS((p) => ({ ...p, chaIntroSeen: true }));
+    },
+    /** Change Mama's memory. */
+    setMama(change: (m: MamaMemory) => MamaMemory) {
+      setS((p) => ({ ...p, mama: change(p.mama ?? { seen: [], asked: [], follow: [] }) }));
     },
     /** Move a file into another box (only for me). */
     setFileBox(mediaId: string, box: Box) {

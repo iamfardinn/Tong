@@ -251,7 +251,7 @@ function MamaSetting() {
       <h2 className="section-title mama-title"><MamaFace size={36} /> {bn ? "টং-এর মামা" : "Mama at the stall"}</h2>
       <div className="form">
         <label className="cha-toggle"><input type="checkbox" checked={on} onChange={(e) => setOn(e.target.checked)} /> {bn ? "চ্যাটের উপরে মামার কথা দেখাও" : "Show Mama's little notes above my chats"}</label>
-        <p className="hint" style={{ margin: 0 }}>{bn ? "মামা দিনে বড়জোর ৩টা কথা বলে: পুরনো বন্ধুর খোঁজ, পরীক্ষার আগে দোয়া, বিশেষ দিন। সে শুধু তোমার নিজের চ্যাট আর প্ল্যানার দেখে, কাউকে কিছু বলে না, নিজে থেকে কিছু পাঠায় না।" : "Mama says at most 3 things a day: an old friend to check on, good wishes before an exam, special days. He only looks at your own chats and planner, tells nobody anything, and never sends anything by himself."}</p>
+        <p className="hint" style={{ margin: 0 }}>{bn ? "মামা দিনে বড়জোর ৩টা কথা বলে: দিনে একটা প্রশ্ন (বাসা, ঘোরাঘুরি, বন্ধু, পড়া, মন), পুরনো বন্ধুর খোঁজ, পরীক্ষার আগে শুভকামনা, জন্মদিন। একই প্রশ্ন আবার আসে না। তোমার উত্তর শুধু তোমার কাছে থাকে; সে কাউকে কিছু বলে না, নিজে থেকে কিছু পাঠায় না।" : "Mama says at most 3 things a day: one question (home, trips, friends, study, how you are), an old friend to check on, good wishes before an exam, birthdays. He never asks the same question twice. Your answers stay with you; he tells nobody anything and never sends anything by himself."}</p>
       </div>
     </section>
   );

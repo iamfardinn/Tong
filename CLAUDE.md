@@ -160,6 +160,13 @@ can pick up without the earlier conversation.
   (10+ days, only direct chats and friends/study groups where the student has written; never coaching/class/teacher
   groups, the lounge or anonymous rooms) with "☕ Send tea", which sends a ready line **only when tapped** · a
   time-of-day line (late night: go to sleep).
+- **A question a day** (owner: "someone who checks up on the students, like a real tong mama"): `src/data/mamaQuestions.ts`,
+  99 questions + 5 follow-ups over family, trips, food, friends, dreams, mood, study, life, fun, home; answers are
+  buttons (no typing), Mama replies warmly; some answers link to the AI tutor / planner / Study Mode; low moods add
+  the Kaan Pete Roi line (`care`); some come back later ("did you go on that trip?", `follow`). **Never repeats for a
+  profile** until all 99 are asked (about 100 days), topics change day to day, order differs per student.
+  Memory = `MamaMemory` in the store, saved with study data (`study_data.data.mama`), so it holds on every phone.
+  Only append new questions with new ids; don't reuse ids (asked ones are stored by id).
 - Privacy rule: Mama uses only what the student already sees on their own phone, tells nobody, sends nothing by
   himself. No study nagging (that's Cha Guru). At most 3 a day; "ঠিক আছে মামা" hides one for good. Settings are per
   phone (`localStorage` `tong-mama-<user id>`); Profile → টং-এর মামা turns him off.

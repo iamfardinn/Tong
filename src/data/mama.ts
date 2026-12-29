@@ -6,11 +6,43 @@
 import type { Bi, Chat, Message, User } from "./types";
 import type { Exam } from "./store";
 import { levelOf } from "./karma";
+import { MAMA_QUESTIONS, questionById, type MamaQuestion } from "./mamaQuestions";
 
 export interface MamaTip {
   id: string;              // dismissed tips stay hidden (ids carry the date or the chat)
   say: Bi;
   action?: { label: Bi; to?: string; send?: { chatId: string; text: Bi } };
+  ask?: MamaQuestion;      // a question with answer buttons
+}
+
+/** What Mama remembers about his questions (part of MamaMemory in the store). */
+export interface AskMemory { asked: string[]; lastTopic?: string; qDay?: string; follow: { id: string; due: number }[] }
+
+/** A number from a text, to pick the same question all day without saving anything. */
+const hash = (t: string) => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
+
+/** Today's question: a follow-up that's due, else one not asked yet in this round, on a new topic. None if already asked today. */
+export function todaysQuestion(mem: AskMemory, meId: string, now = new Date()): MamaQuestion | undefined {
+  const today = dateKey(now);
+  if (mem.qDay === today) return undefined;
+  const due = mem.follow.filter((f) => f.due <= now.getTime()).map((f) => questionById(f.id)).find(Boolean);
+  if (due) return due;
+  const fresh = MAMA_QUESTIONS.filter((q) => !q.followOnly && !mem.asked.includes(q.id));
+  const pool = fresh.filter((q) => q.topic !== mem.lastTopic);
+  const list = pool.length ? pool : fresh;
+  return list.length ? list[hash(meId + today) % list.length] : undefined;
+}
+
+/** Mama's memory after the student answers (or skips) a question. */
+export function afterAnswer(mem: AskMemory, q: MamaQuestion, choice: number | null, now = new Date()): AskMemory & { newRound?: boolean } {
+  const c = choice === null ? undefined : q.choices[choice];
+  let asked = mem.asked.includes(q.id) ? mem.asked : [...mem.asked, q.id];
+  let follow = mem.follow.filter((f) => f.id !== q.id);
+  if (c?.follow) follow = [...follow, { id: c.follow.id, due: now.getTime() + c.follow.after * DAY }];
+  // every question asked: start a new round (follow-ups are only asked after their answer)
+  const newRound = MAMA_QUESTIONS.every((x) => x.followOnly || asked.includes(x.id));
+  if (newRound) asked = [];
+  return { ...mem, asked, follow, lastTopic: q.topic, qDay: dateKey(now), newRound };
 }
 
 export interface MamaInput {
@@ -21,6 +53,7 @@ export interface MamaInput {
   chaPoints?: number;
   seenLevel?: number;      // the level Mama last congratulated
   people?: User[];         // with birthdays only where the database (or the demo) lets me see them
+  ask?: AskMemory;         // his questions; leave out for none
   myBirthday?: { day: number; month: number };
   now?: Date;
 }
@@ -89,6 +122,12 @@ export function mamaTips(x: MamaInput): MamaTip[] {
   // 3. Special days.
   const day = DAYS[`${now.getMonth() + 1}-${now.getDate()}`];
   if (day) tips.push({ id: `day-${today}`, say: day });
+
+  // 3b. His question of the day.
+  if (x.ask) {
+    const q = todaysQuestion(x.ask, x.meId, now);
+    if (q) tips.push({ id: `q-${q.id}-${today}`, say: q.q, ask: q });
+  }
 
   // 4. Friend chats gone cold: the student was part of it, and nobody has written for 10+ days.
   const cold = x.myChats.filter(friendly).map((c) => {

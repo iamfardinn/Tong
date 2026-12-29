@@ -1,10 +1,11 @@
 // টং-এর মামা: the stall owner's face (original art, SVG) and his one-line card on the Chats screen.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useBi, useLang } from "../i18n";
-import { useStore } from "../data/store";
+import { useStore, type MamaMemory } from "../data/store";
 import { levelOf } from "../data/karma";
-import { mamaTips, type MamaTip } from "../data/mama";
+import { afterAnswer, mamaTips, type MamaTip } from "../data/mama";
+import { CARE, type MamaChoice } from "../data/mamaQuestions";
 
 /** Mama: round face, big moustache, a checked gamcha on his shoulder. Blinks; steam rises from his kettle. */
 export function MamaFace({ size = 56 }: { size?: number }) {
@@ -47,19 +48,15 @@ export function MamaFace({ size = 56 }: { size?: number }) {
   );
 }
 
-const keyFor = (id: string) => `tong-mama-${id}`;
-type Saved = { off?: boolean; seen: string[]; day?: string; shown?: number; level?: number };
-const load = (id: string): Saved => { try { return { seen: [], ...JSON.parse(localStorage.getItem(keyFor(id)) ?? "{}") }; } catch { return { seen: [] }; } };
-const save = (id: string, v: Saved) => localStorage.setItem(keyFor(id), JSON.stringify({ ...v, seen: v.seen.slice(-200) }));
 const todayKey = () => new Date().toDateString();
 /** Mama says at most this many things a day. */
 const PER_DAY = 3;
+const EMPTY: MamaMemory = { seen: [], asked: [], follow: [] };
 
 /** Is Mama switched on for me? (Profile → টং-এর মামা) */
 export function useMamaOn(): [boolean, (on: boolean) => void] {
-  const { me } = useStore();
-  const [v, setV] = useState(() => (me ? !load(me.id).off : true));
-  return [v, (on) => { if (!me) return; save(me.id, { ...load(me.id), off: !on }); setV(on); }];
+  const { mama, setMama } = useStore();
+  return [!mama?.off, (on) => setMama((m) => ({ ...m, off: !on }))];
 }
 
 /** Mama's card at the top of the Chats list: one thing at a time, a few a day, easy to wave away. */
@@ -68,26 +65,27 @@ export function MamaCard() {
   const tx = useBi();
   const bn = lang === "bn";
   const nav = useNavigate();
-  const { me, myChats, messages, exams, people, send } = useStore();
-  const [saved, setSaved] = useState<Saved>(() => {
-    if (!me) return { seen: [] };
-    const s = load(me.id);
-    // first visit: start counting levels from now, so he doesn't congratulate old news
-    if (s.level === undefined) { s.level = levelOf(me.chaPoints).n; save(me.id, s); }
-    if (s.day !== todayKey()) { s.day = todayKey(); s.shown = 0; save(me.id, s); }
-    return s;
-  });
-  const tip: MamaTip | undefined = useMemo(() => {
-    if (!me || saved.off || (saved.shown ?? 0) >= PER_DAY) return undefined;
-    return mamaTips({ meId: me.id, myChats, messages, exams, chaPoints: me.chaPoints, seenLevel: saved.level, people, myBirthday: me.birthday }).find((t) => !saved.seen.includes(t.id));
-  }, [me, myChats, messages, exams, people, saved]);
+  const { me, myChats, messages, exams, people, send, mama, setMama } = useStore();
+  const mem = mama ?? EMPTY;
+  const [answer, setAnswer] = useState<{ tip: MamaTip; choice: MamaChoice } | null>(null);
+  // a new day: count from zero; first time: start counting levels from now, so he doesn't congratulate old news
+  useEffect(() => {
+    if (!me) return;
+    if (mem.day !== todayKey() || mem.level === undefined)
+      setMama((m) => ({ ...m, day: todayKey(), shown: m.day === todayKey() ? m.shown : 0, level: m.level ?? levelOf(me.chaPoints).n }));
+  }, [me, mem.day, mem.level, setMama]);
+  const next: MamaTip | undefined = useMemo(() => {
+    if (!me || mem.off || mem.day !== todayKey() || (mem.shown ?? 0) >= PER_DAY) return undefined;
+    return mamaTips({ meId: me.id, myChats, messages, exams, chaPoints: me.chaPoints, seenLevel: mem.level, people, myBirthday: me.birthday, ask: mem })
+      .find((t) => !mem.seen.includes(t.id));
+  }, [me, myChats, messages, exams, people, mem]);
+  // an answered question stays on screen with his reply until "Okay, Mama"
+  const tip = answer?.tip ?? next;
   if (!me || me.role !== "student" || !tip) return null;
 
   const done = () => {
-    const next: Saved = { ...saved, seen: [...saved.seen, tip.id], shown: (saved.shown ?? 0) + 1 };
-    if (tip.id.startsWith("level-")) next.level = levelOf(me.chaPoints).n;
-    save(me.id, next);
-    setSaved(next);
+    setAnswer(null);
+    setMama((m) => ({ ...m, seen: [...m.seen, tip.id].slice(-300), shown: (m.shown ?? 0) + 1, ...(tip.id.startsWith("level-") ? { level: levelOf(me.chaPoints).n } : {}) }));
   };
   const act = () => {
     const a = tip.action!;
@@ -95,17 +93,50 @@ export function MamaCard() {
     else if (a.to) nav(a.to);
     done();
   };
+  /** An answer button (or "later", null): remember it, and show his reply until "Okay, Mama". */
+  const reply = (i: number | null) => {
+    const q = tip.ask!;
+    setMama((m) => { const { newRound, ...next } = afterAnswer(m, q, i); return { ...m, ...next, round: (m.round ?? 0) + (newRound ? 1 : 0) }; });
+    if (i === null) return done();
+    setAnswer({ tip, choice: q.choices[i] });
+  };
+  const said = answer?.choice ?? null;
 
   return (
-    <aside className="mama-card" aria-label={bn ? "টং-এর মামা" : "Mama at the stall"}>
+    <aside className="mama-card" aria-label={bn ? "টং-এর মামা" : "Mama at the stall"} aria-live="polite">
       <MamaFace />
       <div className="mama-talk">
         <b>{bn ? "মামা" : "Mama"}</b>
-        <p>{tx(tip.say)}</p>
-        <div className="mama-acts">
-          {tip.action && <button className="btn mama-go" onClick={act}>{tx(tip.action.label)}</button>}
-          <button className="linkish" onClick={done}>{bn ? "ঠিক আছে মামা" : "Okay, Mama"}</button>
-        </div>
+        {said ? (
+          <>
+            <p className="mama-you">“{tx(said.label)}”</p>
+            <p>{tx(said.reply)}</p>
+            {said.care && <p className="mama-care">{tx(CARE)}</p>}
+            <div className="mama-acts">
+              {said.to && <button className="btn mama-go" onClick={() => { nav(said.to!.path); done(); }}>{tx(said.to.label)}</button>}
+              <button className="linkish" onClick={done}>{bn ? "ঠিক আছে মামা" : "Okay, Mama"}</button>
+            </div>
+          </>
+        ) : (
+          <>
+            <p>{tx(tip.say)}</p>
+            <div className="mama-acts">
+              {tip.ask ? (
+                <>
+                  <div className="mama-choices" role="group" aria-label={bn ? "তোমার উত্তর" : "Your answer"}>
+                    {tip.ask.choices.map((c, i) => <button key={i} onClick={() => reply(i)}>{tx(c.label)}</button>)}
+                  </div>
+                  <button className="linkish" onClick={() => reply(null)}>{bn ? "পরে বলব" : "Maybe later"}</button>
+                </>
+              ) : (
+                <>
+                  {tip.action && <button className="btn mama-go" onClick={act}>{tx(tip.action.label)}</button>}
+                  <button className="linkish" onClick={done}>{bn ? "ঠিক আছে মামা" : "Okay, Mama"}</button>
+                </>
+              )}
+            </div>
+          </>
+        )}
       </div>
     </aside>
   );
