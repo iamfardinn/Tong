@@ -8,7 +8,7 @@ import { mamaTips, type MamaTip } from "../data/mama";
 import { answer as answerQ, dueReminders } from "../data/mamaTalk";
 import { DEFAULT_SOUND, play } from "../sound";
 import { thing } from "../data/khata";
-import { skyPostedNow, skySlot } from "../data/sky";
+import { postedToday, skySlot } from "../data/sky";
 import { CARE, type MamaChoice } from "../data/mamaQuestions";
 
 /** Mama: round face, big moustache, a checked gamcha on his shoulder. Blinks; steam rises from his kettle. */
@@ -82,7 +82,7 @@ export function MamaCard() {
     if (!me || mem.off || mem.day !== todayKey() || (mem.shown ?? 0) >= PER_DAY) return undefined;
     return mamaTips({ meId: me.id, myChats, messages, exams, chaPoints: me.chaPoints, seenLevel: mem.level, people, myBirthday: me.birthday, ask: mem,
       khataAsks: khata.filter((k) => k.status === "asked" && k.owes === me.id && k.madeBy !== me.id).map((k) => ({ id: k.id, from: userById(k.owedTo)?.name ?? "?", what: { bn: thing(k, "bn"), en: thing(k, "en") } })),
-      skyOpen: !!skySlot() && !skyPostedNow(me.id) })
+      skyOpen: skySlot() === "sunset" && postedToday(me.id) === 0 })
       .find((t) => !mem.seen.includes(t.id));
   }, [me, myChats, messages, exams, people, mem, khata, userById]);
   // an answered question stays on screen with his reply until "Okay, Mama"

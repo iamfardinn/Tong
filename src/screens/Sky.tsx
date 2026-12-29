@@ -1,99 +1,113 @@
-// আকাশ দেখো (/sky): one wall of skies from all over Bangladesh, morning and sunset. No names, only the division.
+// আকাশ দেখো (/sky): a scrolling feed of skies from all over Bangladesh, any time of day.
+// No names: only the division and the time. The phone checks the photo looks like the sky before it goes up.
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { clockTime, useBi, useLang } from "../i18n";
-import { IS_LIVE, useStore } from "../data/store";
+import { useStore } from "../data/store";
 import { CITIES } from "../data/profile";
-import { loadWall, postSky, removeSky, reportSky, skyPostedNow, skySlot, type Sky as SkyT } from "../data/sky";
+import { PER_DAY, likeSky, loadWall, postSky, postedToday, removeSky, reportSky, type Sky as SkyT, type SkySlot } from "../data/sky";
+import { checkSky } from "../data/skyCheck";
+import { MamaFace } from "../components/Mama";
+
+const SLOT: Record<SkySlot, { bn: string; en: string; icon: string }> = {
+  morning: { bn: "সকালের আকাশ", en: "Morning sky", icon: "🌤️" },
+  day: { bn: "দুপুরের আকাশ", en: "Daytime sky", icon: "☀️" },
+  sunset: { bn: "সন্ধ্যার আকাশ", en: "Sunset", icon: "🌇" },
+  night: { bn: "রাতের আকাশ", en: "Night sky", icon: "🌙" },
+};
 
 export default function Sky() {
   const { lang, num } = useLang();
   const tx = useBi();
   const bn = lang === "bn";
   const { me } = useStore();
-  const [wall, setWall] = useState<SkyT[] | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState("");
-  const [big, setBig] = useState<SkyT | null>(null);
-  const [, tick] = useState(0);
+  const [feed, setFeed] = useState<SkyT[] | null>(null);
+  const [step, setStep] = useState<"" | "checking" | "sending">("");
+  const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null);
+  const [menu, setMenu] = useState<SkyT | null>(null);
   const pick = useRef<HTMLInputElement>(null);
-  const slot = skySlot();
-  const canPost = (slot || !IS_LIVE) && me && !skyPostedNow(me.id);
 
-  const refresh = () => loadWall().then(setWall, () => setWall([]));
-  useEffect(() => { void refresh(); const t = setInterval(() => { tick((n) => n + 1); void refresh(); }, 60_000); return () => clearInterval(t); }, []);
+  const refresh = () => loadWall().then(setFeed, () => setFeed([]));
+  useEffect(() => { void refresh(); const t = setInterval(() => void refresh(), 60_000); return () => clearInterval(t); }, []);
   if (!me) return null;
+  const left = Math.max(0, PER_DAY - postedToday(me.id));
 
   const place = (d?: string) => { const c = CITIES.find((x) => x.id === d); return c ? tx(c.label) : bn ? "বাংলাদেশ" : "Bangladesh"; };
-  const onFile = (f?: File) => {
-    if (!f) return;
-    setBusy(true); setNote("");
-    postSky(f, me.id, me.city).then(
-      () => { setBusy(false); setNote(bn ? "তোমার আকাশ দেয়ালে উঠছে! ☁️" : "Your sky is on the wall! ☁️"); void refresh(); },
-      (e) => { setBusy(false); setNote(e === "closed" ? (bn ? "এখন আকাশ দেখার সময় না। সকাল ৬টা-৯টা বা সন্ধ্যা ৫টা-৭টায় আসো।" : "It's not sky time. Come back 6–9 am or 5–7 pm.") : e === "already" ? (bn ? "এই বেলার আকাশ আগেই দিছো। পরের বেলায় আবার!" : "You've already shared this one. See you next time!") : bn ? "ছবি পাঠানো গেল না। ইন্টারনেট দেখো।" : "Couldn't send the photo. Check your internet."); },
-    );
+  const ago = (at: number) => {
+    const m = Math.round((Date.now() - at) / 60_000);
+    if (m < 1) return bn ? "এইমাত্র" : "just now";
+    if (m < 60) return bn ? `${num(m)} মিনিট আগে` : `${m} min ago`;
+    const h = Math.round(m / 60);
+    if (h < 24) return bn ? `${num(h)} ঘণ্টা আগে` : `${h} h ago`;
+    return new Date(at).toLocaleDateString(bn ? "bn-BD" : "en-GB", { day: "numeric", month: "short" }) + " · " + clockTime(at, lang);
   };
-  // group the wall by day and window: "আজ সন্ধ্যা", "আজ সকাল", "গতকাল সন্ধ্যা"
-  const groups: { key: string; label: string; skies: SkyT[] }[] = [];
-  for (const s of wall ?? []) {
-    const d = new Date(s.at), today = new Date();
-    const yest = new Date(Date.now() - 86_400_000);
-    const day = d.toDateString() === today.toDateString() ? (bn ? "আজ" : "Today") : d.toDateString() === yest.toDateString() ? (bn ? "গতকাল" : "Yesterday") : d.toLocaleDateString(bn ? "bn-BD" : "en-GB", { day: "numeric", month: "short" });
-    const key = d.toDateString() + s.slot;
-    const label = `${day} · ${s.slot === "sunset" ? (bn ? "সন্ধ্যার আকাশ" : "sunset") : bn ? "সকালের আকাশ" : "morning"}`;
-    const g = groups.find((x) => x.key === key);
-    if (g) g.skies.push(s); else groups.push({ key, label, skies: [s] });
+
+  async function onFile(f?: File) {
+    if (!f || !me) return;
+    setNote(null); setStep("checking");
+    const v = await checkSky(f).catch(() => ({ ok: false as const, reason: "not-sky" as const, score: 0 }));
+    if (!v.ok) {
+      setStep("");
+      setNote({ bad: true, text: v.reason === "face" ? (bn ? "এইখানে মানুষের মুখ দেখা যাইতেছে, মামা। আকাশ দেখো-তে শুধু আকাশ। মুখ ছাড়া আকাশের দিকে তাক কইরা তোলো।" : "That looks like a face. Same Sky is for the sky only: point the camera up, no faces.")
+        : v.reason === "blank" ? (bn ? "ছবিটা একদম ফাঁকা লাগতেছে। আরেকবার তোলো।" : "That photo looks blank. Try again.")
+        : bn ? "এইটা আকাশের ছবি মনে হইতেছে না, মামা। ছবির উপরের দিকটা বেশির ভাগ আকাশ রাইখা তোলো (ঘর, খাবার, স্ক্রিনশট বা লেখা না)।" : "That doesn't look like the sky. Keep most of the top of the photo sky (no rooms, food, screenshots or text)." });
+      return;
+    }
+    setStep("sending");
+    postSky(f, me.id, me.city).then(
+      () => { setStep(""); setNote({ text: bn ? "তোমার আকাশ ফিডে উঠছে! ☁️" : "Your sky is in the feed! ☁️" }); void refresh(); },
+      (e) => { setStep(""); setNote({ bad: true, text: e === "enough" ? (bn ? `আজ ${num(PER_DAY)}টা আকাশ দিছো, কাল আবার!` : `That's ${PER_DAY} skies today. More tomorrow!`) : bn ? "ছবি পাঠানো গেল না। ইন্টারনেট দেখো।" : "Couldn't send the photo. Check your internet." }); },
+    );
   }
+  const like = (s: SkyT) => {
+    setFeed((f) => f?.map((x) => (x.id === s.id ? { ...x, liked: !x.liked, likes: x.likes + (x.liked ? -1 : 1) } : x)) ?? f);
+    void likeSky(s).then((n) => setFeed((f) => f?.map((x) => (x.id === s.id ? { ...x, likes: n } : x)) ?? f)).catch(() => {});
+  };
 
   return (
     <main className="sky">
-      <header className="chat-bar">
+      <header className="chat-bar sky-bar">
         <Link to="/" className="back" aria-label={bn ? "ফিরে যাও" : "Back"}>‹</Link>
         <span className="chat-who"><span className="khata-ico" aria-hidden="true">🌅</span>
-          <span><h1>{bn ? "আকাশ দেখো" : "Same Sky"}</h1><small>{bn ? "সারা দেশের আকাশ, একসাথে · কারো নাম দেখায় না" : "The whole country's sky, together · no names shown"}</small></span>
+          <span><h1>{bn ? "আকাশ দেখো" : "Same Sky"}</h1><small>{bn ? "সারা দেশের আকাশ · কারো নাম দেখায় না" : "Skies from all over · no names shown"}</small></span>
         </span>
+        <button className="btn sky-post" disabled={!!step || left === 0} onClick={() => pick.current?.click()}>{step === "checking" ? (bn ? "দেখতেছি…" : "Checking…") : step === "sending" ? (bn ? "পাঠাইতেছি…" : "Sending…") : bn ? "📷 আকাশ দাও" : "📷 Post"}</button>
+        <input ref={pick} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
       </header>
 
-      <section className={`sky-call${canPost ? " open" : ""}`}>
-        {canPost ? (
-          <>
-            <p><b>{slot === "morning" ? (bn ? "সকালের আকাশ দেখো!" : "Look at the morning sky!") : bn ? "সন্ধ্যার আকাশ দেখো!" : "Look at the sunset!"}</b> {bn ? "জানালা দিয়া বা ছাদে গিয়া একটা ছবি তোলো। মানুষের মুখ না, শুধু আকাশ।" : "Take one photo from a window or the roof. Just the sky, no faces."}</p>
-            <button className="btn" disabled={busy} onClick={() => pick.current?.click()}>{busy ? (bn ? "পাঠাইতেছি…" : "Sending…") : bn ? "📷 এখনকার আকাশ" : "📷 My sky now"}</button>
-            <input ref={pick} type="file" accept="image/*" capture="environment" hidden onChange={(e) => onFile(e.target.files?.[0])} />
-          </>
-        ) : (
-          <p>{slot ? (bn ? "এই বেলার আকাশ দিছো, শাবাশ! ☁️" : "You've shared this one, lovely! ☁️") : bn ? "আকাশ দেখার সময়: রোজ সকাল ৬টা-৯টা আর সন্ধ্যা ৫টা-৭টা। তখন সবাই একসাথে আকাশের ছবি দেয়।" : "Sky time: every day 6–9 am and 5–7 pm. Everyone shares the sky together then."}</p>
-        )}
-        {!IS_LIVE && <small className="hint">{bn ? "(ডেমোতে যেকোনো সময় দেওয়া যায়)" : "(In the demo you can post any time)"}</small>}
-        {note && <p className="note" role="status">{note}</p>}
-        <small className="hint">{bn ? "ছবির সাথে শুধু তোমার বিভাগ (প্রোফাইলে দিলে) আর সময় যায়। ছবির ভিতরের লোকেশনের তথ্য মুছে দেওয়া হয়। দুই দিন পর দেয়াল থেকে চলে যায়।" : "Only your division (if it's on your profile) and the time go with the photo. Hidden location data is removed. Photos leave the wall after 2 days."}</small>
-      </section>
+      {note && (
+        <div className={`sky-note${note.bad ? " bad" : ""}`} role="status">
+          <MamaFace size={36} /><p>{note.text}</p>
+          <button className="linkish" onClick={() => setNote(null)} aria-label={bn ? "বন্ধ করো" : "Close"}>✕</button>
+        </div>
+      )}
+      <p className="sky-rules">{bn ? `শুধু আকাশের ছবি · দিনে ${num(PER_DAY)}টা (আজ বাকি ${num(left)}টা) · ছবির সাথে শুধু বিভাগ আর সময় যায়, লোকেশন মুছে দেওয়া হয় · ৭ দিন থাকে` : `Sky photos only · ${PER_DAY} a day (${left} left today) · only your division and the time go with it; location data is removed · stays 7 days`}</p>
 
-      {wall === null && <p className="hint" style={{ textAlign: "center" }}>{bn ? "আকাশ আনতেছি…" : "Fetching the skies…"}</p>}
-      {wall?.length === 0 && <p className="hint" style={{ textAlign: "center" }}>{bn ? "এখনো কেউ আকাশ দেয় নাই। তুমিই প্রথম হও!" : "No skies yet. Be the first!"}</p>}
-      {groups.map((g) => (
-        <section key={g.key} className="sky-day">
-          <h2 className="section-title">{g.label} <small>{bn ? `${num(g.skies.length)}টা আকাশ` : `${g.skies.length} skies`}</small></h2>
-          <ul className="sky-grid">
-            {g.skies.map((s) => (
-              <li key={s.id}>
-                <button className="sky-pic" onClick={() => setBig(s)} aria-label={`${place(s.division)}, ${clockTime(s.at, lang)}`}><img src={s.url} alt="" loading="lazy" /></button>
-                <span className="sky-meta">{s.mine && <b>{bn ? "আমার · " : "Mine · "}</b>}{place(s.division)} · {clockTime(s.at, lang)}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      {feed === null && <p className="hint" style={{ textAlign: "center" }}>{bn ? "আকাশ আনতেছি…" : "Fetching the skies…"}</p>}
+      {feed?.length === 0 && <p className="hint" style={{ textAlign: "center" }}>{bn ? "এখনো কেউ আকাশ দেয় নাই। তুমিই প্রথম হও!" : "No skies yet. Be the first!"}</p>}
+      <ul className="sky-feed">
+        {feed?.map((s) => (
+          <li key={s.id} className="sky-post-card">
+            <div className="sky-head">
+              <span>{SLOT[s.slot]?.icon ?? "☁️"} <b>{place(s.division)}</b>{s.mine && <i className="sky-mine">{bn ? "আমার" : "Mine"}</i>}</span>
+              <button className="linkish" onClick={() => setMenu(s)} aria-label={bn ? "আরো" : "More"}>⋯</button>
+            </div>
+            <img src={s.url} alt={`${tx(SLOT[s.slot] ?? SLOT.day)}, ${place(s.division)}`} loading="lazy" onDoubleClick={() => !s.liked && like(s)} />
+            <div className="sky-foot">
+              <button className={`sky-like${s.liked ? " on" : ""}`} aria-pressed={s.liked} onClick={() => like(s)} aria-label={bn ? "ভালো লাগছে" : "Like"}>{s.liked ? "❤️" : "🤍"} {num(s.likes)}</button>
+              <small>{tx(SLOT[s.slot] ?? SLOT.day)} · {ago(s.at)}</small>
+            </div>
+          </li>
+        ))}
+      </ul>
 
-      {big && (
-        <div className="sky-big" role="dialog" aria-modal="true" onClick={() => setBig(null)}>
-          <img src={big.url} alt="" />
-          <p>{place(big.division)} · {clockTime(big.at, lang)}</p>
-          <div className="mama-acts" onClick={(e) => e.stopPropagation()}>
-            {big.mine
-              ? <button className="linkish" onClick={() => { void removeSky(big.id).then(refresh); setBig(null); }}>{bn ? "আমারটা মুছে দাও" : "Remove mine"}</button>
-              : <button className="linkish" onClick={() => { void reportSky(big.id); setNote(bn ? "রিপোর্ট পাঠানো হইছে, ধন্যবাদ।" : "Reported, thank you."); setBig(null); }}>{bn ? "⚑ এইটা আকাশ না / খারাপ ছবি" : "⚑ Not a sky / bad photo"}</button>}
-            <button className="btn mama-go" onClick={() => setBig(null)}>{bn ? "বন্ধ করো" : "Close"}</button>
+      {menu && (
+        <div className="sheet-backdrop" onClick={() => setMenu(null)}>
+          <div className="sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+            {menu.mine
+              ? <button className="btn btn-ghost btn-block" onClick={() => { void removeSky(menu.id).then(refresh); setMenu(null); }}>{bn ? "আমারটা মুছে দাও" : "Remove mine"}</button>
+              : <button className="btn btn-ghost btn-block" onClick={() => { void reportSky(menu.id); setNote({ text: bn ? "রিপোর্ট পাঠানো হইছে, ধন্যবাদ। ৩ জন রিপোর্ট করলে ছবিটা সরে যায়।" : "Reported, thank you. A photo is hidden after 3 reports." }); setMenu(null); }}>{bn ? "⚑ এইটা আকাশ না / খারাপ ছবি" : "⚑ Not a sky / bad photo"}</button>}
+            <button className="btn btn-block" onClick={() => setMenu(null)}>{bn ? "বন্ধ করো" : "Close"}</button>
           </div>
         </div>
       )}

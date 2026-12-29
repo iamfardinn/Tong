@@ -107,7 +107,7 @@ export default function App() {
             <Route path="/ai" element={<Tutor />} />
             <Route path="/mama" element={teacher ? <Navigate to="/" replace /> : <MamaChat />} />
             <Route path="/khata" element={teacher ? <Navigate to="/" replace /> : <Khata />} />
-            <Route path="/sky" element={teacher ? <Navigate to="/" replace /> : <Sky />} />
+            <Route path="/sky" element={<Sky />} />
             <Route path="/class" element={<ClassView />} />
             <Route path="/teachers" element={<TeachersRoom />} />
             <Route path="/boxes" element={<Boxes />} />

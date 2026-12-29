@@ -38,7 +38,8 @@ export default function Chats({ anon = false }: { anon?: boolean }) {
         {me?.schoolId && !anon && (
           <div className="chats-filter" role="group" aria-label={bn ? "বাছাই" : "Filter"}>
             {filters.map(([k, label]) => <button key={k} aria-pressed={filter === k} onClick={() => setFilter(k)}>{label}</button>)}
-            <Link to="/levels" className="levels-btn" aria-label={bn ? "চা-পয়েন্ট ও লেভেল" : "Cha points & levels"}>{me?.role === "teacher" ? "☕" : levelOf(me?.chaPoints).icon} {bn ? "লেভেল" : "Levels"}</Link>
+            <Link to="/levels" className="levels-btn" aria-label={bn ? "চা-পয়েন্ট ও লেভেল" : "Cha points & levels"}>{me?.role === "teacher" ? "☕" : levelOf(me?.chaPoints).icon}<span className="pill-word"> {bn ? "লেভেল" : "Levels"}</span></Link>
+            <Link to="/sky" className="levels-btn sky-btn" aria-label={bn ? "আকাশ দেখো" : "Same Sky"}>🌅<span className="pill-word"> {bn ? "আকাশ" : "Sky"}</span></Link>
           </div>
         )}
       </div>

@@ -30,10 +30,10 @@ export default function Profile() {
       </header>
       <ProfileCard user={me} school={school} />
       <p className="hint profile-hint">{bn ? "যে থিম বাছবে, পুরো অ্যাপ সেই রূপে সাজবে। তোমার প্রোফাইল খুললে বন্ধুরাও এটা দেখবে।" : "Your theme dresses the whole app for you. Friends see it when they open your profile."}</p>
-      {me.role !== "teacher" && (
+      {(
         <div className="fun-links">
-          <Link to="/khata" className="cha-link"><span aria-hidden="true">📒</span><span><b>{bn ? "ধার-বাকি খাতা" : "The udhar book"}</b><small>{bn ? "বন্ধুদের সাথে চা-সিঙ্গারার হিসাব" : "Who owes whom a tea or a singara"}</small></span><span aria-hidden="true">›</span></Link>
-          <Link to="/sky" className="cha-link"><span aria-hidden="true">🌅</span><span><b>{bn ? "আকাশ দেখো" : "Same Sky"}</b><small>{bn ? "সকাল আর সন্ধ্যায় সারা দেশের আকাশ" : "Skies from all over the country, morning and sunset"}</small></span><span aria-hidden="true">›</span></Link>
+          {me.role !== "teacher" && <Link to="/khata" className="cha-link"><span aria-hidden="true">📒</span><span><b>{bn ? "ধার-বাকি খাতা" : "The udhar book"}</b><small>{bn ? "বন্ধুদের সাথে চা-সিঙ্গারার হিসাব" : "Who owes whom a tea or a singara"}</small></span><span aria-hidden="true">›</span></Link>}
+          <Link to="/sky" className="cha-link"><span aria-hidden="true">🌅</span><span><b>{bn ? "আকাশ দেখো" : "Same Sky"}</b><small>{bn ? "সারা দেশের আকাশের ছবি, যেকোনো সময়" : "Sky photos from all over the country, any time"}</small></span><span aria-hidden="true">›</span></Link>
         </div>
       )}
       {me.role !== "teacher" && (() => { const l = levelOf(me.chaPoints); return (

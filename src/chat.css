@@ -400,3 +400,12 @@
 .mama-toast p { margin: 2px 0 8px; }
 .mama-toast b { color: var(--rust-text, #b01c25); }
 @media (prefers-reduced-motion: reduce) { .mama-toast { animation: none; } }
+/* the filter row on small phones: words stay on one line; Levels and Sky become round icons */
+.chats-filter { align-items: center; }
+.chats-filter button { white-space: nowrap; }
+@media (max-width: 479px) {
+  .chats-filter { gap: 6px; }
+  .chats-filter button { padding: 4px 12px; }
+  .chats-filter .levels-btn { width: 38px; height: 38px; padding: 0; justify-content: center; font-size: 18px; }
+  .chats-filter .pill-word { display: none; }
+}

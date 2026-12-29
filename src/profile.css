@@ -353,3 +353,23 @@
 .sky-big { position: fixed; inset: 0; z-index: 70; background: rgba(10, 10, 20, .9); color: #fff; display: grid; place-items: center; align-content: center; gap: 10px; padding: 16px; }
 .sky-big img { max-width: min(92vw, 900px); max-height: 70vh; border-radius: 10px; }
 .sky-big .linkish { color: #fff; }
+
+/* আকাশ দেখো: the feed */
+.sky-btn { margin-left: 6px; background: linear-gradient(135deg, #ffe3a3, #f7b2a0); }
+.sky-bar .sky-post { margin-left: auto; padding: 8px 14px; min-height: 0; white-space: nowrap; }
+.sky-rules { margin: 8px auto 4px; padding: 0 16px; max-width: 560px; font-size: .8em; opacity: .7; text-align: center; }
+.sky-note { display: flex; gap: 10px; align-items: center; margin: 10px auto 0; max-width: 560px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 12px; background: color-mix(in srgb, #e0a458 20%, var(--paper-hi)); }
+.sky-note.bad { background: color-mix(in srgb, #e5484d 14%, var(--paper-hi)); }
+.sky-note p { margin: 0; flex: 1; }
+.sky-feed { list-style: none; margin: 0 auto; padding: 8px 0 0; max-width: 560px; display: grid; gap: 18px; }
+.sky-post-card { background: var(--paper-hi); border-top: 1.5px solid var(--line, #0002); border-bottom: 1.5px solid var(--line, #0002); }
+@media (min-width: 600px) { .sky-post-card { border: 2px solid var(--ink); border-radius: 14px; overflow: hidden; } }
+.sky-head, .sky-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; }
+.sky-head .linkish { font-size: 1.4em; text-decoration: none; padding: 0 6px; }
+.sky-mine { margin-left: 8px; font-style: normal; font-size: .75em; padding: 1px 8px; border-radius: 99px; background: var(--ink); color: var(--paper-hi); }
+.sky-post-card img { display: block; width: 100%; max-height: 80vh; object-fit: cover; background: #ccd; aspect-ratio: 4 / 5; }
+.sky-like { border: 0; background: none; font-size: 1.1em; font-weight: 700; padding: 4px 2px; }
+.sky-like.on { animation: sky-pop .3s ease-out; }
+@keyframes sky-pop { 50% { transform: scale(1.25); } }
+@media (prefers-reduced-motion: reduce) { .sky-like.on { animation: none; } }
+.sky-foot small { opacity: .7; }

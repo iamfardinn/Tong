@@ -302,17 +302,19 @@ export const khataRemove = (id: string) => must(db.rpc("khata_remove", { k: id }
 export async function skyWall() {
   const { data, error } = await db.rpc("sky_wall");
   if (error) throw error;
-  return (data as { id: string; day: string; slot: "morning" | "sunset"; division: string | null; created_at: string; mine: boolean }[])
-    .map((s) => ({ id: s.id, slot: s.slot, division: s.division || undefined, at: Date.parse(s.created_at), mine: s.mine, url: db.storage.from("sky").getPublicUrl(`${s.id}.jpg`).data.publicUrl }));
+  return (data as { id: string; day: string; slot: "morning" | "day" | "sunset" | "night"; division: string | null; created_at: string; mine: boolean; likes?: number; liked?: boolean }[])
+    .map((s) => ({ id: s.id, slot: s.slot, division: s.division || undefined, at: Date.parse(s.created_at), mine: s.mine, likes: s.likes ?? 0, liked: !!s.liked, url: db.storage.from("sky").getPublicUrl(`${s.id}.jpg`).data.publicUrl }));
 }
 export async function skyPost(photo: Blob) {
   const { data: id, error } = await db.rpc("sky_start");
-  if (error) throw /already/.test(error.message) ? "already" : /not sky time/.test(error.message) ? "closed" : "network";
+  if (error) throw /enough/.test(error.message) ? "enough" : /already/.test(error.message) ? "already" : /not sky time/.test(error.message) ? "closed" : "network";
   const up = await db.storage.from("sky").upload(`${id}.jpg`, photo, { contentType: "image/jpeg" });
   if (up.error) throw "network";
   await must(db.rpc("sky_done", { k: id }));
 }
 export const skyReport = (id: string) => must(db.rpc("sky_report", { k: id }));
+/** ❤️ on or off (update 18); returns the new count. */
+export async function skyLike(id: string) { const { data, error } = await db.rpc("sky_like", { k: id }); if (error) throw error; return data as number; }
 export const skyRemove = (id: string) => must(db.rpc("sky_remove", { k: id }));
 
 /** "@মামা …" in a group (update 15). The database decides whether Mama may answer there. */
