@@ -28,7 +28,7 @@ can pick up without the earlier conversation.
   `007_class_and_syllabus.sql` → `008_contacts_teachers_files.sql` → `009_teacher_tools.sql` → `010_study_data.sql` → `011_cha_points.sql` → `012_teacher_pack.sql` → (13: the reviewer's security file, not in the repo yet) → `014_birthdays.sql` → `015_mama_in_groups.sql` → `016_khata_and_sky.sql` → `017_mama_call_fix.sql` → `018_sky_all_day.sql` → `019_mama_talks_in_groups.sql`.
   1–12 and 14–16 are run (15 and 16 tested on the live site with two test students, 29 Dec 2026). 13 is not in the repo yet.
   18 is run (live test 29 Dec: posting at 4 pm, likes, face refused). 17 was handed over with 18; if "@মামা" right after
-  Mama's own hello in a new group gets no answer, 17 isn't run yet. 18 is safe to run twice. **19 is written, not run yet** (Mama chatting in groups).
+  Mama's own hello in a new group gets no answer, 17 isn't run yet. 18 is safe to run twice. 19 is run (owner's screenshot 29 Dec shows topic replies in a group).
 - Accounts = **email + password** (`src/data/auth.ts`, `live.ts`). Two portals: students sign up or
   log in on the main page; **teachers log in at `/teacher`**, which turns away non-teachers.
   New profiles are always students (**17+, enforced by the database too**). Only the owner makes
@@ -188,8 +188,9 @@ can pick up without the earlier conversation.
 - **Everyday talk** (owner: "Mama can't answer easy English or Bangla questions"): `src/data/mamaSmallTalk.ts`, ~75
   topics with several replies each (he doesn't repeat the last one): hello/salam/good morning/night, how are you, his
   name/age/home/family/"are you a bot", tea and food, feelings (sleepy, happy, angry, scared, crush, breakup, parents),
-  light study (→ AI tutor / Study Mode / planner), weather by month, traffic, load-shedding, internet, cricket, songs,
-  films, games, **the time and date in Bangladesh**, jokes, **riddles with an "answer" button**, short stories, **checked
+  light study (→ AI tutor / Study Mode / planner), weather (**hot / cold / rain follow what the student says**; only a
+  plain "how's the weather" looks at the month), traffic, load-shedding, internet, cricket, songs,
+  films, games, plans (going/coming/reached/meet up), **the time and date in Bangladesh**, jokes, **riddles with an "answer" button**, short stories, **checked
   facts about Bangladesh** (no politics), advice, money (→ udhar book), ok/hmm/haha/yes/no, rude words (calm reply) and
   **a small calculator** ("12 x 5", "১২ গুণ ৫ কত", "15% of 200"). App-help questions ("kivabe", "how do I", "where")
   still go to `TOPICS` first. **He answers in the language the student wrote in** (`langOf`: Bangla script or Banglish →

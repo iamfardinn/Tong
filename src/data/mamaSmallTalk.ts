@@ -242,17 +242,44 @@ export const TALK: Talk[] = [
   ], { link: { path: "/ai", label: { bn: "AI টিউটরে যাও", en: "Open the AI tutor" } } }),
 
   // ---- the world around ----
-  T("weather", ["weather", "আবহাওয়া", "abohawa", "gorom", "গরম", "hot today", "shit lagche", "shit porse", "শীত", "sheet", "cold", "thanda", "ঠান্ডা", "brishti", "বৃষ্টি", "rain", "raining", "kuasha", "কুয়াশা", "fog"], [
+  // weather: what the student SAYS comes first (hot, cold, rain); only a plain "how's the weather" looks at the month
+  T("hot", ["gorom", "গরম", "hot", "onek gorom", "অনেক গরম", "ghamtesi", "ঘামতেছি", "gorom lagche", "gorom lagtese", "heat", "too hot", "rod", "রোদ", "sunny"], [
+    ["গরম লাগতেছে? এক গ্লাস ঠান্ডা পানি খাও, মাথায় একটু পানি দাও, ছায়ায় বসো। আর আমার রং চা-টা একটু ঠান্ডা কইরা দিমু নাকি? 🥵", "Feeling hot? Drink a glass of cold water, splash some on your face and sit in the shade. Shall I cool your tea down a bit? 🥵"],
+    ["রোদে বেশি ঘুরো না, মামা। ছাতা নাও, পানি সাথে রাখো। গরমে লেবুর শরবতই সেরা! 🍋", "Stay out of the hot sun. Take an umbrella and water. Lemon sherbet is the best in this heat! 🍋"],
+  ]),
+  T("cold", ["thanda", "ঠান্ডা", "onek thanda", "অনেক ঠান্ডা", "cold", "freezing", "shit lagche", "shit porse", "shit lagtese", "শীত", "sheet", "kapchi", "কাঁপছি", "kuasha", "কুয়াশা", "fog", "foggy"], [
+    ["শীতের দিন, মামা! গরম চা, চাদর আর ভাপা পিঠা। সকালের কুয়াশায় সাবধানে চলাফেরা কইরো। 🧣", "It's cold! Hot tea, a shawl and bhapa pitha. Careful in the morning fog. 🧣"],
+    ["ঠান্ডা লাগতেছে? গরম কাপড় পরো, আর এই নাও এক কাপ আদা-চা, ঠান্ডা পালাবে! ☕", "Cold? Put on something warm, and here's a ginger tea; the cold will run away! ☕"],
+  ]),
+  T("rain", ["brishti", "বৃষ্টি", "rain", "raining", "it's raining", "brishti hocche", "বৃষ্টি হচ্ছে", "megh", "মেঘ", "cloudy", "jhor", "ঝড়", "storm", "thunder", "বজ্র"], [
+    ["বৃষ্টি! ছাতা সাথে রাখো, আর ভিজলে বাসায় গিয়া গরম চা আর খিচুড়ি। ঝড় হইলে খোলা মাঠে থাইকো না, মামা। ☔", "Rain! Keep an umbrella, and if you get soaked, hot tea and khichuri at home. In a storm, stay out of open fields. ☔"],
+    ["বৃষ্টির শব্দে চা খাওয়ার মজাই আলাদা। জানালা দিয়া আকাশের একটা ছবি দাও না, আকাশ দেখো-তে! 🌧️", "Tea with the sound of rain, nothing better. Share a photo of the sky on Same Sky! 🌧️"],
+  ]),
+  T("weather", ["weather", "আবহাওয়া", "abohawa", "weather kemon", "আবহাওয়া কেমন", "how is the weather", "how's the weather"], [
     (c) => {
       const m = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", month: "numeric" }).format(c.now));
       return m === 12 || m <= 2
-        ? { bn: "শীতের দিন, মামা! গরম চা, চাদর আর ভাপা পিঠা। সকালের কুয়াশায় সাবধানে চলাফেরা কইরো। 🧣", en: "It's winter! Hot tea, a shawl and bhapa pitha. Careful in the morning fog. 🧣" }
+        ? { bn: "এখন শীতকাল, মামা! গরম চা, চাদর আর ভাপা পিঠা। সকালের কুয়াশায় সাবধানে চলাফেরা কইরো। 🧣", en: "It's winter now! Hot tea, a shawl and bhapa pitha. Careful in the morning fog. 🧣" }
         : m >= 6 && m <= 9
-          ? { bn: "বর্ষার দিন! ছাতা সাথে রাখো, আর বৃষ্টিতে ভিজলে গরম চা। ☔", en: "Monsoon days! Keep an umbrella, and hot tea if you get soaked. ☔" }
-          : { bn: "গরম পড়তেছে, মামা! পানি বেশি খাও, দুপুরের রোদ এড়ায়া চলো। 🥵", en: "It's hot! Drink lots of water and avoid the midday sun. 🥵" };
+          ? { bn: "এখন বর্ষাকাল! ছাতা সাথে রাখো, আর বৃষ্টিতে ভিজলে গরম চা। ☔", en: "It's the monsoon! Keep an umbrella, and hot tea if you get soaked. ☔" }
+          : { bn: "গরম পড়তেছে, মামা! পানি বেশি খাও, দুপুরের রোদ এড়ায়া চলো। 🥵", en: "It's the hot season! Drink lots of water and avoid the midday sun. 🥵" };
     },
     ["আমি জানালা দিয়া দেখি, মামা, তুমি আকাশ দেখো-তে ছবি দিয়া দেখাও তোমার এলাকার আকাশ কেমন!", "Show me: post your sky on Same Sky so I can see your weather!"],
   ], { link: { path: "/sky", label: { bn: "আকাশ দেখো", en: "Same Sky" } } }),
+  // plans and comings and goings
+  T("going", ["jabo", "যাবো", "যাব", "jaitesi", "jacchi", "যাচ্ছি", "যাইতেছি", "kalke jabo", "kal jabo", "কাল যাবো", "going to", "i'm going", "im going", "i will go", "ghurte jabo", "ঘুরতে যাবো", "tour", "ট্যুর", "trip", "বেড়াতে"], [
+    ["কোথায় যাবা, মামা? সাবধানে যাইও, পৌঁছায় একটা মেসেজ দিও বাসায়। ফিরে আইসা গল্প শুনাইও! 🚌", "Where are you off to? Travel safe and text home when you get there. Tell me all about it when you're back! 🚌"],
+    ["বাহ, প্ল্যান তো দারুণ! বন্ধুরা কে কে যাইতেছে? গ্রুপে '@মামা কে কে আসবা' লিখো, আমি জিজ্ঞাসা কইরা দিমু। 😄", "Nice plan! Who's going? Write '@mama who's coming' in the group and I'll ask everyone. 😄"],
+  ]),
+  T("coming", ["ashchi", "আসতেছি", "আসছি", "ashtesi", "astesi", "aschi", "on the way", "coming", "i'm coming", "otw", "rastay", "রাস্তায়", "pouchai", "পৌঁছাই"], [
+    ["আসো আসো, চা বসায় দিলাম! রাস্তায় সাবধানে, ফোন দেখতে দেখতে হাঁইটো না। ☕", "Come on over, I've put the tea on! Careful on the road, don't walk while staring at your phone. ☕"],
+  ]),
+  T("reached", ["pouchaisi", "পৌঁছাইছি", "পৌঁছেছি", "reached", "i'm home", "basay ashchi", "বাসায় আসছি", "basay pouchaisi", "arrived", "chole ashchi", "চলে আসছি"], [
+    ["যাক, ভালোভাবে পৌঁছাইছো! এখন একটু বিশ্রাম নাও, মামা। ☕", "Good, you got there safely! Now take a little rest. ☕"],
+  ]),
+  T("meet", ["dekha hobe", "দেখা হবে", "see you tomorrow", "kal dekha", "meet", "dekha korbo", "দেখা করবো", "adda dibo", "আড্ডা দিবো", "hangout", "hang out"], [
+    ["দেখা হইলে আমার টং-এ আইসো, চা আমার পক্ষ থেকে! আর গ্রুপে '@মামা চা' লিখলে সবাইরে চা অর্ডার দিয়া দিমু। ☕", "When you meet, come to my stall, tea's on me! And write '@mama tea' in the group and I'll order tea for everyone. ☕"],
+  ]),
   T("traffic", ["jam", "জ্যাম", "traffic", "ট্রাফিক", "rastay atke", "রাস্তায় আটকে"], [
     ["জ্যামে আটকাইছো? গান শুনো, ফ্ল্যাশকার্ড ঘুরাও, আর মাথা ঠান্ডা রাখো। ঢাকার জ্যাম তো ঢাকারই! 🚗", "Stuck in traffic? Put on music, flip some flashcards and stay calm. Dhaka traffic is Dhaka traffic! 🚗"],
   ]),
@@ -380,6 +407,9 @@ const UNKNOWN: Bi[] = [
   { bn: "আরে বাহ! এই নিয়া সবাই কী বলো?", en: "Oh nice! What does everyone else think?" },
   { bn: "মামা সব শোনে, সব মনে রাখে না, হা হা! আবার বলো তো?", en: "Mama hears everything but remembers little, ha! Say it again?" },
   { bn: "হা হা, তোমরা আছো বইলাই টং জমজমাট! 😄", en: "Ha ha, you lot keep this stall lively! 😄" },
+  { bn: "এইটা তো আমার মাথার উপর দিয়া গেলো, মামা! হা হা। আরেকটু সহজ কইরা বলো?", en: "That went right over my head! Ha. Say it more simply?" },
+  { bn: "হুম! আমি চা-ওয়ালা, সব বুঝি না, তবে শুনতে ভালো লাগে। চলুক! ☕", en: "Hmm! I'm a tea man, I don't get everything, but I love listening. Carry on! ☕" },
+  { bn: "বাহ বাহ! এই খুশিতে সবার জন্য চা? '@মামা চা' লিখলেই হবে! ☕", en: "Oh nice! Tea for everyone to celebrate? Just write '@mama tea'! ☕" },
 ];
 /** "@মামা …" in a group: which of his topics fits. Only the topic's name goes to the database, never words. */
 export function groupTopic(text: string): string {
