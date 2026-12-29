@@ -25,8 +25,9 @@ can pick up without the earlier conversation.
 - SQL in `supabase/`, run by hand in the Supabase SQL Editor, in order:
   `schema.sql` → `002_anonymous_rooms.sql` → `003_profile_themes.sql` →
   `004_scrapbook_default.sql` → `005_personal_profiles.sql` → `006_logins_and_teachers.sql` →
-  `007_class_and_syllabus.sql` → `008_contacts_teachers_files.sql` → `009_teacher_tools.sql` → `010_study_data.sql` → `011_cha_points.sql` → `012_teacher_pack.sql` → (13: the reviewer's security file, not in the repo yet) → `014_birthdays.sql` → `015_mama_in_groups.sql` → `016_khata_and_sky.sql`.
-  1–12 and 14 are confirmed run (checked on the live site, 29 Dec 2026). 13 is not in the repo yet. **15 and 16 are written, not run yet.**
+  `007_class_and_syllabus.sql` → `008_contacts_teachers_files.sql` → `009_teacher_tools.sql` → `010_study_data.sql` → `011_cha_points.sql` → `012_teacher_pack.sql` → (13: the reviewer's security file, not in the repo yet) → `014_birthdays.sql` → `015_mama_in_groups.sql` → `016_khata_and_sky.sql` → `017_mama_call_fix.sql`.
+  1–12 and 14–16 are run (15 and 16 tested on the live site with two test students, 29 Dec 2026). 13 is not in the repo yet.
+  **17 is written, not run yet** (fix: "@মামা" right after his own hello/welcome was skipped by the 10-second limit).
 - Accounts = **email + password** (`src/data/auth.ts`, `live.ts`). Two portals: students sign up or
   log in on the main page; **teachers log in at `/teacher`**, which turns away non-teachers.
   New profiles are always students (**17+, enforced by the database too**). Only the owner makes
