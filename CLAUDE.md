@@ -27,8 +27,8 @@ can pick up without the earlier conversation.
   `004_scrapbook_default.sql` → `005_personal_profiles.sql` → `006_logins_and_teachers.sql` →
   `007_class_and_syllabus.sql` → `008_contacts_teachers_files.sql` → `009_teacher_tools.sql` → `010_study_data.sql` → `011_cha_points.sql` → `012_teacher_pack.sql` → (13: the reviewer's security file, not in the repo yet) → `014_birthdays.sql` → `015_mama_in_groups.sql` → `016_khata_and_sky.sql` → `017_mama_call_fix.sql` → `018_sky_all_day.sql`.
   1–12 and 14–16 are run (15 and 16 tested on the live site with two test students, 29 Dec 2026). 13 is not in the repo yet.
-  **17 and 18 are written, not run yet** (17: "@মামা" right after his own hello was skipped by the 10-second limit;
-  18: আকাশ দেখো open all day, 5 a day, likes, 7-day feed).
+  18 is run (live test 29 Dec: posting at 4 pm, likes, face refused). 17 was handed over with 18; if "@মামা" right after
+  Mama's own hello in a new group gets no answer, 17 isn't run yet. 18 is safe to run twice.
 - Accounts = **email + password** (`src/data/auth.ts`, `live.ts`). Two portals: students sign up or
   log in on the main page; **teachers log in at `/teacher`**, which turns away non-teachers.
   New profiles are always students (**17+, enforced by the database too**). Only the owner makes

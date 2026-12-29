@@ -1,5 +1,5 @@
 -- টং database, update 18: আকাশ দেখো open all day, as a scrolling feed with likes.
--- Run once, after 017: SQL Editor → New query → paste all of this → Run.
+-- Run after 017: SQL Editor → New query → paste all of this → Run. Safe to run again.
 --
 -- Owner's change (29 Dec 2026): no more morning/sunset windows. Anyone signed in may post a sky photo any time,
 -- up to 5 a day. The feed shows the last 7 days. Each photo gets ❤️ likes (only the number is shown, never who).
@@ -31,9 +31,9 @@ begin
 end $$;
 
 -- ❤️: one per person per photo; tap again to take it back. Nobody sees who liked.
-create table private.sky_likes (sky uuid not null references public.skies on delete cascade, liker uuid not null, primary key (sky, liker));
+create table if not exists private.sky_likes (sky uuid not null references public.skies on delete cascade, liker uuid not null, primary key (sky, liker));
 alter table private.sky_likes enable row level security; -- no rules: only the functions here use it
-create function public.sky_like(k uuid) returns integer
+create or replace function public.sky_like(k uuid) returns integer
 language plpgsql security definer set search_path = '' as $$
 declare me uuid := auth.uid();
 begin
