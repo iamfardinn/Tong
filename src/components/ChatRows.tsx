@@ -40,6 +40,8 @@ export function ChatRows({ query = "", filter = "all", anon = false }: { query?:
   const rows = myChats
     .filter((c) => !!c.anonOnly === anon)
     .map((c) => ({ c, last: messages.filter((m) => m.chatId === c.id && !hidden(m)).at(-1), n: unread(c.id) }))
+    // a one-to-one chat that was opened but never used stays out of the list (it would only say "send the first message")
+    .filter(({ c }) => c.kind !== "direct" || messages.some((m) => m.chatId === c.id))
     .filter(({ c, n }) => (filter === "unread" ? n > 0 : filter === "groups" ? c.kind === "group" : true))
     .filter(({ c }) => !q || c.name.toLowerCase().includes(q))
     .sort((a, b) => (b.last?.at ?? Infinity) - (a.last?.at ?? Infinity));
