@@ -80,6 +80,7 @@ create table public.skies (
 alter table public.skies enable row level security;
 -- nobody reads this table directly (it holds who posted); the wall comes from sky_wall()
 create table private.sky_reports (sky uuid not null references public.skies on delete cascade, reporter uuid not null, primary key (sky, reporter));
+alter table private.sky_reports enable row level security; -- no rules: only sky_report() (below) uses it
 
 -- Which sky window is open now (Bangladesh time), or null.
 create function private.sky_slot() returns text
