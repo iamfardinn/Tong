@@ -380,3 +380,23 @@
 .mama-choices button:hover { background: color-mix(in srgb, #e0a458 30%, var(--paper-hi, #fffaf2)); }
 .mama-you { margin: 2px 0 4px !important; font-style: italic; opacity: .75; }
 .mama-care { padding: 8px 10px; border-radius: 8px; background: var(--paper-hi, #fffaf2); font-size: .95em; }
+/* Mama in group chats */
+.from-mama .bub { background: color-mix(in srgb, #e0a458 22%, var(--paper-hi, #fffaf2)); border-color: var(--ink); }
+.mama-who { display: inline-flex; align-items: center; gap: 4px; color: var(--rust-text, #b01c25); font-weight: 700; }
+.mama-anon { display: flex; gap: 10px; align-items: center; margin: 6px 12px 0; padding: 8px 12px; border: 1.5px dashed var(--ink); border-radius: 10px; background: color-mix(in srgb, #e0a458 14%, var(--paper-hi, #fffaf2)); font-size: .92em; }
+.mama-anon p { margin: 0; flex: 1; line-height: 1.4; }
+.mama-anon.small { padding: 4px 10px; }
+/* Mama's private chat and reminders */
+.pic-mama { display: inline-grid; place-items: center; background: color-mix(in srgb, #e0a458 30%, var(--paper-hi, #fffaf2)); overflow: hidden; }
+.mama-chat .mama-choices { margin-top: 8px; }
+.mama-chat .bub .mama-go { margin-top: 8px; display: inline-block; }
+.mama-chat .mama-care { margin-top: 6px; display: block; }
+.mama-typing { letter-spacing: .2em; animation: mama-dots 1s infinite; }
+@keyframes mama-dots { 50% { opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { .mama-typing { animation: none; } }
+.mama-quick { display: flex; gap: 6px; overflow-x: auto; padding: 6px 12px 0; scrollbar-width: none; }
+.mama-quick button { flex: none; padding: 5px 11px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--paper-hi, #fffaf2); font-size: .9em; font-weight: 600; }
+.mama-toast { position: fixed; z-index: 60; left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); max-width: 460px; margin: 0 auto; display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 12px; background: color-mix(in srgb, #e0a458 24%, var(--paper-hi, #fffaf2)); box-shadow: 4px 4px 0 var(--ink); animation: mama-in .3s ease-out; }
+.mama-toast p { margin: 2px 0 8px; }
+.mama-toast b { color: var(--rust-text, #b01c25); }
+@media (prefers-reduced-motion: reduce) { .mama-toast { animation: none; } }

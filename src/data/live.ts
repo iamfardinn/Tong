@@ -18,6 +18,7 @@ type Row = {
   id: string; chat_id: string; author_id: string | null; anon: boolean; anon_tag: string | null; text: string;
   reply_to: string | null; sticker: string | null; note_id: string | null; quiz_id: string | null;
   answers: Record<string, number>; deleted: boolean; created_at: string; media?: Media | null;
+  by_mama?: boolean; mama?: Message["mama"] | null; // update 15
 };
 type Reaction = { message_id: string; user_id: string; emoji: string };
 type Profile = { id: string; name: string; role: Role; birth_year: number; theme?: string | null; avatar?: string; status?: string; bio?: string; interests?: string[]; city?: string; batch?: string; class_level?: string | null; study_group?: string | null; quiet_hours?: boolean; cha_points?: number; show_level?: boolean; frame?: User["frame"]; name_color?: User["nameColor"] };
@@ -44,8 +45,9 @@ export function toMessage(r: Row, me: string, mine: Set<string>, reactions: Reac
   for (const x of reactions) if (x.message_id === r.id) (by[x.emoji] ??= []).push(x.user_id);
   const m: Message = {
     id: r.id, chatId: r.chat_id, text: r.text, at: Date.parse(r.created_at), status: "sent",
-    authorId: r.anon ? (mine.has(r.id) ? me : `anon:${r.anon_tag}`) : (r.author_id ?? "gone"),
+    authorId: r.by_mama ? "mama" : r.anon ? (mine.has(r.id) ? me : `anon:${r.anon_tag}`) : (r.author_id ?? "gone"),
   };
+  if (r.by_mama && r.mama) m.mama = r.mama;
   if (r.anon) m.anon = true;
   if (r.reply_to) m.replyTo = r.reply_to;
   if (r.sticker) m.sticker = r.sticker;
@@ -286,6 +288,10 @@ export async function setBirthday(b: { day: number; month: number } | null, shar
   if (!b) return must(db.from("birthdays").delete().eq("user_id", me));
   return must(db.from("birthdays").upsert({ user_id: me, day: b.day, month: b.month, share }));
 }
+/** "@মামা …" in a group (update 15). The database decides whether Mama may answer there. */
+export async function callMama(chatId: string, kind: string) { await db.rpc("call_mama", { chat: chatId, what: kind }); }
+/** Opening a friends/study group: Mama says what's due (hello, welcome, birthdays, a quiet nudge). */
+export async function mamaDaily(chatId: string) { await db.rpc("mama_daily", { chat: chatId }); }
 export async function report(messageId: string) {
   // a second report of the same message is fine to ignore
   await db.from("reports").insert({ message_id: messageId });

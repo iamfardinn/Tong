@@ -3,6 +3,8 @@ import { clockTime, useLang } from "../i18n";
 import { useStore } from "../data/store";
 import { dayKey, addDays } from "../data/practice";
 import { AiPic, ChatPic } from "./Avatar";
+import { MamaFace } from "./Mama";
+import { useBi } from "../i18n";
 import { useAuthor, usePreview } from "./Bubble";
 import { classify, matches } from "../data/boxes";
 
@@ -27,7 +29,8 @@ export type Filter = "all" | "unread" | "groups";
 
 export function ChatRows({ query = "", filter = "all", anon = false }: { query?: string; filter?: Filter; anon?: boolean }) {
   const { t, lang, num } = useLang();
-  const { myChats, messages, me, unread, muted, hidden, tutor, aiTyping } = useStore();
+  const { myChats, messages, me, unread, muted, hidden, tutor, aiTyping, mama } = useStore();
+  const tx = useBi();
   const authorOf = useAuthor();
   const preview = usePreview();
   const bn = lang === "bn";
@@ -51,6 +54,9 @@ export function ChatRows({ query = "", filter = "all", anon = false }: { query?:
       }).slice(-20).reverse()
     : [];
   const ai = !anon && filter === "all" && (!q || "ai tutor এআই টিউটর".includes(q));
+  const mamaRow = ai && me?.role === "student" && (!q || "mama মামা".includes(q));
+  const mamaLast = [...(mama?.log ?? [])].reverse().find((l) => l.who === "mama");
+  const mamaDue = (mama?.reminders ?? []).filter((r) => !r.done && r.at > Date.now()).length;
   const cls = ({ isActive }: { isActive: boolean }) => (isActive ? "chat-row active" : "chat-row");
 
   return (
@@ -63,6 +69,17 @@ export function ChatRows({ query = "", filter = "all", anon = false }: { query?:
               <span className="main">
                 <span className="line"><b>{t("tutorTitle")}</b><small>{bn ? "সবসময় আছে" : "Always here"}</small></span>
                 <span className="line"><span className="sub">{tutor.at(-1)?.text.replace(/\[\[.*?\]\]/g, "").trim() || (bn ? "যেকোনো প্রশ্ন করো, ধাপে ধাপে বুঝিয়ে দেব" : "Ask me anything. I'll explain step by step")}</span></span>
+              </span>
+            </NavLink>
+          </li>
+        )}
+        {mamaRow && (
+          <li>
+            <NavLink to="/mama" className={cls}>
+              <span className="pic pic-mama"><MamaFace size={46} /></span>
+              <span className="main">
+                <span className="line"><b>{bn ? "মামা" : "Mama"}</b><small>{mamaDue ? (bn ? `⏰ ${mamaDue}টা রিমাইন্ডার` : `⏰ ${mamaDue} reminder${mamaDue > 1 ? "s" : ""}`) : bn ? "তোমার সহকারী" : "Your assistant"}</small></span>
+                <span className="line"><span className="sub">{mamaLast?.say ? tx(mamaLast.say).split("\n")[0] : bn ? "অ্যাপের সাহায্য, রিমাইন্ডার, গল্প... যা লাগে বলো" : "App help, reminders, a chat... just ask"}</span></span>
               </span>
             </NavLink>
           </li>

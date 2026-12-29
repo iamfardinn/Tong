@@ -9,6 +9,8 @@ import { Mascot, type Mood, type Who } from "./Mascot";
 import { WordSticker, WORDS } from "./Ink";
 import { badgeOf } from "../data/karma";
 import { hue } from "./Avatar";
+import { mamaText, type MamaMsg } from "../data/mamaGroup";
+import { MamaFace } from "./Mama";
 
 const isBn = (s: string) => /[\u0980-\u09FF]/.test(s);
 export const clip = (secs: number) => `${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, "0")}`;
@@ -28,6 +30,7 @@ export function useAuthor() {
   return (m: Message, you = true): string => {
     if (you && m.authorId === me?.id) return t("you");
     if (m.authorId === "ai") return t("tutorTitle");
+    if (m.authorId === "mama") return lang === "bn" ? "মামা" : "Mama";
     if (m.anon) return lang === "bn" ? "বেনামে" : "Anonymous";
     return userById(m.authorId)?.name ?? "";
   };
@@ -39,6 +42,7 @@ export function usePreview() {
   const bn = lang === "bn";
   return (m: Message): string => {
     if (m.deleted) return bn ? "মেসেজ মুছে ফেলা হয়েছে" : "Message deleted";
+    if (m.mama) return mamaText(m.mama as MamaMsg, lang);
     if (m.text) return m.text;
     if (m.media) return { photo: bn ? "📷 ছবি" : "📷 Photo", voice: bn ? "🎤 ভয়েস মেসেজ" : "🎤 Voice message", file: `📄 ${m.media.name}` }[m.media.kind];
     if (m.noteId) return `📒 ${notes.find((n) => n.id === m.noteId)?.title ?? (bn ? "নোট" : "Note")}`;
@@ -49,8 +53,8 @@ export function usePreview() {
 
 /** Message text with links and @AI picked out. */
 function Rich({ text }: { text: string }) {
-  return <>{text.split(/(https?:\/\/[^\s]+|@ai\b)/i).map((s, i) =>
-    /^https?:/i.test(s) ? <a key={i} href={s} target="_blank" rel="noopener noreferrer">{s}</a> : /^@ai$/i.test(s) ? <b key={i} className="at-ai">{s}</b> : s)}</>;
+  return <>{text.split(/(https?:\/\/[^\s]+|@ai\b|@মামা|@mama\b)/i).map((s, i) =>
+    /^https?:/i.test(s) ? <a key={i} href={s} target="_blank" rel="noopener noreferrer">{s}</a> : /^@(ai|মামা|mama)$/i.test(s) ? <b key={i} className="at-ai">{s}</b> : s)}</>;
 }
 
 function MediaView({ m }: { m: Media }) {
@@ -128,12 +132,12 @@ export function Bubble({ m, first, group, onMenu, onQuote }: { m: Message; first
   const [who, mood] = (m.sticker ?? "").split(":");
 
   return (
-    <div id={`m-${m.id}`} className={`msg${m.anon ? " anon" : ""}${mine ? " mine" : ""}${first ? " first" : ""}${m.sticker ? " sticker" : ""}${m.authorId === "ai" ? " from-ai" : ""}`}
+    <div id={`m-${m.id}`} className={`msg${m.anon ? " anon" : ""}${mine ? " mine" : ""}${first ? " first" : ""}${m.sticker ? " sticker" : ""}${m.authorId === "ai" ? " from-ai" : ""}${m.mama ? " from-mama" : ""}`}
       onContextMenu={(e) => { if (m.deleted) return; e.preventDefault(); onMenu(); }}>
       <div className="bub">
         {first && !mine && group && (
-          <span className={m.anon ? "who masked" : author?.nameColor ? `who nc-${author.nameColor}` : `who ink-${hue(m.authorId)}`}>
-            {m.anon && <Mask />}{authorOf(m, false)}
+          <span className={m.mama ? "who mama-who" : m.anon ? "who masked" : author?.nameColor ? `who nc-${author.nameColor}` : `who ink-${hue(m.authorId)}`}>
+            {m.mama && <MamaFace size={26} />}{m.anon && <Mask />}{authorOf(m, false)}
             {!m.anon && badgeOf(author) && <span className="lvl" title={tx(badgeOf(author)!.name)} aria-label={tx(badgeOf(author)!.name)}>{badgeOf(author)!.icon}</span>}
             {author?.role === "teacher" && !m.anon && <span className="tag">{t("teacherBadge")}</span>}
           </span>
@@ -149,7 +153,8 @@ export function Bubble({ m, first, group, onMenu, onQuote }: { m: Message; first
         {m.noteId && <NoteCard id={m.noteId} />}
         {m.quizId && <QuizCard m={m} />}
         {m.sticker && <button className="stick" aria-label={preview(m)} onClick={() => setBig(!big)}>{who === "word" ? <WordSticker key={String(big)} n={Number(mood)} /> : <Mascot key={String(big)} who={who as Who} mood={mood as Mood} size={132} className={big ? "hop" : undefined} />}</button>}
-        {m.text && <span className="body" lang={isBn(m.text) ? "bn" : undefined}><Rich text={m.text} /></span>}
+        {m.mama ? <span className="body" lang={lang === "bn" ? "bn" : undefined}>{mamaText(m.mama as MamaMsg, lang)}</span>
+          : m.text && <span className="body" lang={isBn(m.text) ? "bn" : undefined}><Rich text={m.text} /></span>}
         <span className={`meta${m.status === "queued" ? " queued" : ""}`}>
           {mine && m.anon && <span className="anon-tag"><Mask />{lang === "bn" ? "বেনামে" : "Anonymous"}</span>}
           {m.status === "queued" ? t("queued") : clockTime(m.at, lang)}

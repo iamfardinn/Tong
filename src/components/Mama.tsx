@@ -4,7 +4,9 @@ import { useNavigate } from "react-router-dom";
 import { useBi, useLang } from "../i18n";
 import { useStore, type MamaMemory } from "../data/store";
 import { levelOf } from "../data/karma";
-import { afterAnswer, mamaTips, type MamaTip } from "../data/mama";
+import { mamaTips, type MamaTip } from "../data/mama";
+import { answer as answerQ, dueReminders } from "../data/mamaTalk";
+import { DEFAULT_SOUND, play } from "../sound";
 import { CARE, type MamaChoice } from "../data/mamaQuestions";
 
 /** Mama: round face, big moustache, a checked gamcha on his shoulder. Blinks; steam rises from his kettle. */
@@ -96,7 +98,7 @@ export function MamaCard() {
   /** An answer button (or "later", null): remember it, and show his reply until "Okay, Mama". */
   const reply = (i: number | null) => {
     const q = tip.ask!;
-    setMama((m) => { const { newRound, ...next } = afterAnswer(m, q, i); return { ...m, ...next, round: (m.round ?? 0) + (newRound ? 1 : 0) }; });
+    setMama((m) => answerQ(m, q, i)); // also kept in his private chat
     if (i === null) return done();
     setAnswer({ tip, choice: q.choices[i] });
   };
@@ -137,6 +139,64 @@ export function MamaCard() {
             </div>
           </>
         )}
+      </div>
+    </aside>
+  );
+}
+
+/** Pinned at the top of anonymous rooms. Mama never reads or answers anonymous messages: this is only a kind note. */
+export function MamaAnonNote() {
+  const { lang } = useLang();
+  const bn = lang === "bn";
+  const [open, setOpen] = useState(() => localStorage.getItem("tong-mama-anon-note") !== "small");
+  const toggle = () => { localStorage.setItem("tong-mama-anon-note", open ? "small" : "open"); setOpen(!open); };
+  return (
+    <aside className={`mama-anon${open ? "" : " small"}`} aria-label={bn ? "মামার কথা" : "A note from Mama"}>
+      <MamaFace size={open ? 40 : 26} />
+      {open ? (
+        <p>{bn ? "এখানে কেউ কারো নাম জানে না, তাই একটু বেশি দয়ালু হইও, মামা। কেউ খারাপ ব্যবহার করলে মেসেজের ⌄ চাপো: রিপোর্ট বা ব্লক। মন বেশি খারাপ থাকলে: কান পেতে রই 09612 119911, বিপদে 999।" : "Nobody knows anyone's name here, so be extra kind. If someone is unkind, tap ⌄ on their message to report or block. If you're struggling: Kaan Pete Roi 09612 119911, in danger 999."}</p>
+      ) : <p>{bn ? "দয়ালু হইও। রিপোর্ট/ব্লক: মেসেজের ⌄" : "Be kind. Report/block: ⌄ on a message"}</p>}
+      <button className="linkish" onClick={toggle} aria-expanded={open}>{open ? (bn ? "ছোট করো" : "Hide") : (bn ? "পুরোটা" : "More")}</button>
+    </aside>
+  );
+}
+
+/** Reminders: checked every 15 seconds while the app is open (and on opening it). Shows Mama's note and plays the message sound. */
+export function MamaWatcher() {
+  const { lang } = useLang();
+  const bn = lang === "bn";
+  const nav = useNavigate();
+  const { me, mama, setMama, sound } = useStore();
+  const [shown, setShown] = useState<{ text: string; late: boolean }[]>([]);
+  useEffect(() => {
+    if (!me || me.role !== "student") return;
+    const check = () => {
+      const { due } = dueReminders(mama ?? { seen: [], asked: [], follow: [] });
+      if (!due.length) return;
+      setMama((m) => dueReminders(m).next);
+      setShown((s) => [...s, ...due]);
+      const p = sound ?? DEFAULT_SOUND;
+      if (p.on) play(p.tone, p.volume);
+    };
+    check();
+    const t = setInterval(check, 15_000);
+    return () => clearInterval(t);
+  }, [me, mama, setMama, sound]);
+  const r = shown[0];
+  if (!r) return null;
+  const close = () => setShown((s) => s.slice(1));
+  const snooze = () => { const text = r.text; setMama((m) => ({ ...m, reminders: [...(m.reminders ?? []), { id: Math.random().toString(36).slice(2, 10), text, at: Date.now() + 10 * 60_000 }] })); close(); };
+  return (
+    <aside className="mama-toast" role="alert">
+      <MamaFace size={44} />
+      <div>
+        <b>{bn ? "মামা মনে করাইতেছে ⏰" : "Mama's reminder ⏰"}</b>
+        <p>{r.text === "…" ? (bn ? "যা বলছিলা!" : "The thing you asked!") : r.text}{r.late && <small>{bn ? " (একটু দেরিতে)" : " (a bit late)"}</small>}</p>
+        <div className="mama-acts">
+          <button className="btn mama-go" onClick={close}>{bn ? "দেখলাম" : "Got it"}</button>
+          <button className="linkish" onClick={snooze}>{bn ? "১০ মিনিট পরে" : "In 10 minutes"}</button>
+          <button className="linkish" onClick={() => { close(); nav("/mama"); }}>{bn ? "মামার চ্যাট" : "Open chat"}</button>
+        </div>
       </div>
     </aside>
   );

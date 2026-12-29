@@ -9,6 +9,7 @@ import type { AttendanceDay, BatchRoll, Homework, MyAttendance, Progress, Submis
 import type { Chat, ClassExam, FeePayment, FeePlan, GroupType, HelpRequest, Message, Note, Notice, PayMethod, Routine, RoutineSlot, SubjectId, TeacherNote, TutorTurn, User } from "./types";
 import type { Box } from "./boxes";
 import { DEFAULT_SOUND, type SoundPrefs } from "../sound";
+import { mamaCall, mamaPlace } from "./mamaGroup";
 import * as sample from "./sample";
 
 /** Connected to the real backend? */
@@ -73,6 +74,20 @@ export interface MamaMemory {
   lastTopic?: string; qDay?: string;       // so topics change from day to day, one question a day
   follow: { id: string; due: number }[];   // questions to come back to ("did you go on that trip?")
   round?: number;                          // how many times he has gone through every question
+  log?: MamaLine[];                        // his private chat with this student (only they can see it)
+  reminders?: { id: string; text: string; at: number; done?: boolean }[];
+  pending?: string | null;                 // a reminder waiting for "when?"
+}
+/** One line in Mama's private chat. */
+export interface MamaLine {
+  id: string; at: number; who: "mama" | "me";
+  text?: string;                                            // what the student typed, or tapped
+  say?: { bn: string; en: string };                         // what Mama said
+  chips?: { label: { bn: string; en: string }; value: string }[];
+  link?: { path: string; label: { bn: string; en: string } };
+  care?: boolean;
+  q?: string;                                               // a daily question (answer buttons come from it)
+  a?: number;                                               // its answer (-1: "later")
 }
 
 /** Messages this person reported, or sent by someone they blocked. */
@@ -332,6 +347,8 @@ function useStoreState() {
     void reload();
   }
   const sending = useRef(new Set<string>());
+  const mamaOpened = useRef(new Set<string>()); // groups Mama has looked at this session
+  const userOf = (id: string) => (IS_LIVE ? s.people : sample.users).find((u) => u.id === id) ?? (s.me?.id === id ? s.me : undefined);
   // Anything still waiting is tried again every few seconds, not only when the network returns.
   const waiting = IS_LIVE && s.messages.some((m) => m.status === "queued" && m.id.startsWith("out-"));
   useEffect(() => {
@@ -421,7 +438,15 @@ function useStoreState() {
         if (m.media && m.media.kind !== "voice") pts += 2;
       }
       setS((p) => ({ ...p, messages: [...p.messages, m], me: pts && p.me ? { ...p.me, chaPoints: (p.me.chaPoints ?? 0) + pts } : p.me }));
-      if (IS_LIVE) void flush([m]);
+      // "@মামা …" in a group he may speak in: the database answers live; the demo answers here
+      const call = mamaCall(text);
+      const chat = s.chats.find((c) => c.id === chatId);
+      const place = call && !m.anon ? mamaPlace(chat, !!chat?.memberIds.some((id) => userOf(id)?.role === "teacher")) : null;
+      if (IS_LIVE) void flush([m]).then(() => (place ? live().then((L) => L.callMama(chatId, call!)) : undefined)).catch(() => {});
+      else if (place) {
+        const name = s.me.name;
+        setTimeout(() => setS((p) => ({ ...p, messages: [...p.messages, { id: uid(), chatId, authorId: "mama", text: "", at: Date.now(), status: "sent", mama: { k: call!, n: name, i: Math.floor(Math.random() * 1000) } }] })), 900);
+      }
       if (!asksAi(text) || !navigator.onLine) return;
       // the AI only reads messages that call it by name
       const question = text.replace(/@ai\b/gi, "").trim();
@@ -431,6 +456,24 @@ function useStoreState() {
         setAiTyping(null);
         setS((p) => (p.me ? { ...p, messages: [...p.messages, reply] } : p));
       }, 1300);
+    },
+    /** Opening a friends/study group: Mama says what's due there (once each). */
+    mamaDaily(chatId: string) {
+      if (!s.me || mamaOpened.current.has(chatId)) return;
+      mamaOpened.current.add(chatId);
+      if (IS_LIVE) { void live().then((L) => L.mamaDaily(chatId)).then(() => reload()).catch(() => {}); return; }
+      const chat = s.chats.find((c) => c.id === chatId);
+      if (mamaPlace(chat, !!chat?.memberIds.some((id) => userOf(id)?.role === "teacher")) !== "friends") return;
+      const now = new Date(), today = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+      const add: Message[] = [];
+      const say = (key: string, mama: Message["mama"]) => { const id = `mama-${chatId}-${key}`; if (!s.messages.some((x) => x.id === id)) add.push({ id, chatId, authorId: "mama", text: "", at: Date.now(), status: "sent", mama }); };
+      for (const id of chat!.memberIds) {
+        const u = userOf(id);
+        if (u?.birthday && u.birthday.day === now.getDate() && u.birthday.month === now.getMonth() + 1) say(`bday-${id}-${today}`, { k: "bday", n: u.name });
+      }
+      const last = s.messages.filter((x) => x.chatId === chatId && x.authorId !== "mama" && !x.deleted).at(-1);
+      if (last && Date.now() - last.at > 10 * 86_400_000) say(`quiet-${last.id}`, { k: "quiet" });
+      if (add.length) setS((p) => ({ ...p, messages: [...p.messages, ...add] }));
     },
     react(id: string, emoji: string) {
       if (!s.me) return;

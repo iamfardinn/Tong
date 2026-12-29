@@ -8,6 +8,7 @@ import { Empty } from "../components/Empty";
 import { Ronin } from "../components/Ink";
 import { Sheet } from "../components/Sheet";
 import { AiPic, ChatPic, UserPic } from "../components/Avatar";
+import { MamaAnonNote } from "../components/Mama";
 import { Bubble, useAuthor, usePreview } from "../components/Bubble";
 import { Composer } from "../components/Composer";
 import { groupTypeLabel } from "./Chats";
@@ -51,6 +52,9 @@ export default function ChatView() {
   const fresh = list.filter((m) => m.at > readUpTo && m.at <= openedAt && m.authorId !== me?.id);
   const firstNew = fresh[0]?.id, newCount = fresh.length;
 
+  // Mama looks in when a friends/study group is opened (hello, welcome, birthdays, a quiet nudge)
+  const mamaDaily = s.mamaDaily;
+  useEffect(() => { if (chat?.kind === "group" && !chat.anonOnly) mamaDaily(chat.id); }, [chat?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!toast) return;
     const x = setTimeout(() => setToast(""), 6000);
@@ -116,6 +120,7 @@ export default function ChatView() {
         </div>
       )}
       <Pinned chatId={chat.id} notices={notices} routine={routines.find((r) => r.chatId === chat.id)} />
+      {chat.anonOnly && <MamaAnonNote />}
       {!online && <p className="offline">{t("offlineBanner")}</p>}
 
       <div className="messages" ref={scroller} tabIndex={0} role="log" aria-label={chat.name}>

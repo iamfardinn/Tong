@@ -25,8 +25,8 @@ can pick up without the earlier conversation.
 - SQL in `supabase/`, run by hand in the Supabase SQL Editor, in order:
   `schema.sql` → `002_anonymous_rooms.sql` → `003_profile_themes.sql` →
   `004_scrapbook_default.sql` → `005_personal_profiles.sql` → `006_logins_and_teachers.sql` →
-  `007_class_and_syllabus.sql` → `008_contacts_teachers_files.sql` → `009_teacher_tools.sql` → `010_study_data.sql` → `011_cha_points.sql` → `012_teacher_pack.sql` → (13: the reviewer's security file, not in the repo yet) → `014_birthdays.sql`.
-  1–12 and 14 are confirmed run (checked on the live site, 29 Dec 2026). 13 is not in the repo yet.
+  `007_class_and_syllabus.sql` → `008_contacts_teachers_files.sql` → `009_teacher_tools.sql` → `010_study_data.sql` → `011_cha_points.sql` → `012_teacher_pack.sql` → (13: the reviewer's security file, not in the repo yet) → `014_birthdays.sql` → `015_mama_in_groups.sql`.
+  1–12 and 14 are confirmed run (checked on the live site, 29 Dec 2026). 13 is not in the repo yet. **15 is written, not run yet.**
 - Accounts = **email + password** (`src/data/auth.ts`, `live.ts`). Two portals: students sign up or
   log in on the main page; **teachers log in at `/teacher`**, which turns away non-teachers.
   New profiles are always students (**17+, enforced by the database too**). Only the owner makes
@@ -176,6 +176,30 @@ can pick up without the earlier conversation.
   (tested on a local Postgres). Mama wishes the student on their own birthday and offers "🎂 Send a wish" for friends'
   (one-to-one chat first, else the shared friends group); the profile card shows 🎂 day month. Demo: Nadia's birthday
   is always today. "Rafi hasn't been here for two weeks" is only through the student's own one-to-one chat.
+
+### Mama everywhere (owner, 29 Dec 2026: "someone who takes proper care of the whole app, a private assistant to students")
+- **Private chat** `/mama` (`src/screens/MamaChat.tsx`), a "মামা" row under the AI tutor in the chat list (students only).
+  Free, no AI: `src/data/mamaBrain.ts` matches Bangla, Banglish and English words (short words must be whole words).
+  Order: danger (helpline + 999) → someone bothering me (block/report steps, never send photos, tell an adult, 999) →
+  reminders → feelings (care line) → app help (`TOPICS`, ~22 topics with a button to the right screen) → small talk →
+  "didn't get that" + menu. Owner chose "free now, AI later": a Claude-API Mama can replace `mamaReply` later.
+- **Reminders**: "kal sokal 8tay porte bosha mone koraio", "remind me to call Rafi in 30 minutes" (`parseWhen`), asks
+  "when?" with buttons if no time. `MamaWatcher` (in App) checks every 15 s while the app is open, shows a pop-up with
+  the message sound, "In 10 minutes" snooze; missed ones show on the next open ("a bit late"). No push yet.
+- **Check-in log**: his question of the day also appears in his chat; answers from the card or the chat are both logged
+  (`src/data/mamaTalk.ts`). Memory (`MamaMemory.log`, `reminders`) is saved with study data (only the student can read it).
+- **In groups** (update 15, `src/data/mamaGroup.ts`): "@মামা চা / প্রশ্ন / কৌতুক / কে কে আসবা / help" → `call_mama()`;
+  on his own when a friends/study group is opened → `mama_daily()`: hello (new group), welcome (added later), shared
+  birthdays, quiet-group nudge, each once (`mama_key`). Friends/study groups (and old untyped groups without a teacher)
+  for both; the open lounge only when called; never anonymous rooms, coaching/class/teacher groups or one-to-one chats.
+  **Mama never says free text**: messages hold a code `{k, n, i}` the database made; each phone renders it in its own
+  language. Nobody can post as Mama (`mama_guard` trigger resets `by_mama` unless his own function set `tong.mama`).
+  Limits: one call per 10 s and 40 a day per chat. Mama messages earn nobody points. Tested on a local Postgres with
+  updates 1–15 loaded (fake-Mama insert, outsiders, coaching group, anon room, birthdays, once-only, quiet nudge).
+  If update 13 (security) replaces `private.on_message`, Mama still works: his guard is a separate trigger.
+- **Anonymous rooms**: only a pinned kind note (`MamaAnonNote`: be kind, report/block, helpline). He never reads or
+  answers anonymous messages.
+- Demo: the friends group "আড্ডা গ্যাং" (quiet for 12 days, Nadia's birthday) shows him in action.
 
 ## Message sound
 - `src/sound.ts`: three soft sounds made with Web Audio (no files): ☕ চায়ের কাপ (default), 🌧️ বৃষ্টির ফোঁটা,

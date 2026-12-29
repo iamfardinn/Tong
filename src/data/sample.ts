@@ -52,6 +52,7 @@ export const chats: Chat[] = [
   },
   { id: "dm-nadia", name: "Nadia", kind: "direct", memberIds: ["nadia"], schoolId: "shapla" },
   { id: "dm-rahman", name: "Mr. Rahman", kind: "direct", memberIds: ["rahman"], schoolId: "shapla" },
+  { id: "gang", name: "আড্ডা গ্যাং", kind: "group", groupType: "friends", memberIds: ["rafi", "nadia", "tanvir", "me"], schoolId: "shapla", createdBy: "rafi" },
   { id: "c9a-math", name: "Math doubt corner", kind: "group", memberIds: ["rafi", "tanvir", "nadia"], schoolId: "shapla", pic: "torii" },
   { id: "k10b", name: "Class 10B", kind: "group", memberIds: ["mitu", "arif"], schoolId: "kadam", pic: "garden" },
   // the Anonymous tab: open rooms where nobody's name is shown
@@ -82,6 +83,8 @@ export const messages: Message[] = [
   { id: "a2", chatId: "anon-adda", authorId: "nadia", anon: true, text: "আছি। কাল পরীক্ষা আর আমি সিরিজ দেখছি", at: now - 38 * min, status: "sent", replyTo: "a1" },
   { id: "a3", chatId: "anon-exam", authorId: "rafi", anon: true, text: "Physics e fail korar voy lagtese. keu tips dibe?", at: now - 90 * min, status: "sent" },
   { id: "a4", chatId: "anon-confess", authorId: "nadia", anon: true, text: "Amar best friend ke bolte parchi na je ami onno college e jacchi.", at: now - 3 * 60 * min, status: "sent" },
+  { id: "g1", chatId: "gang", authorId: "rafi", text: "পরীক্ষার পর কক্সবাজার যাবি কে কে?", at: now - 13 * 24 * 60 * min, status: "sent" },
+  { id: "g2", chatId: "gang", authorId: "me", text: "আমি আছি! 🙋", at: now - 12 * 24 * 60 * min, status: "sent" },
   { id: "m6", chatId: "c9a-math", authorId: "rafi", text: "x² − 5x + 6 = 0 কেউ বুঝিয়ে দিবে?", at: now - 130 * min, status: "sent" },
 ];
 

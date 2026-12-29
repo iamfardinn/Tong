@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { SoundWatcher } from "./components/SoundWatcher";
+import { MamaWatcher } from "./components/Mama";
 import { loadTheme, themeOf } from "./themes";
 import { useStore } from "./data/store";
 import { Nav } from "./components/Nav";
@@ -37,6 +38,7 @@ const MyHomework = lazy(() => import("./screens/MyHomework"));
 const BatchSyllabus = lazy(() => import("./screens/BatchSyllabus"));
 const Paper = lazy(() => import("./screens/Paper"));
 const Tutor = lazy(() => import("./screens/Tutor"));
+const MamaChat = lazy(() => import("./screens/MamaChat"));
 const Boxes = lazy(() => import("./screens/Boxes"));
 
 export default function App() {
@@ -50,7 +52,7 @@ export default function App() {
   // teachers get bigger text and buttons
   useEffect(() => { document.documentElement.dataset.role = me?.role ?? ""; }, [me?.role]);
   const teacher = me?.role === "teacher";
-  const inChat = pathname.startsWith("/chats/") || pathname.startsWith("/anon/");
+  const inChat = pathname.startsWith("/chats/") || pathname.startsWith("/anon/") || pathname === "/mama";
   const before = useRef(me);
   useEffect(() => { if (recovering && me && me !== before.current) setRecovering(false); }, [me, recovering]);
   if (recovering) return <NewPassword />;
@@ -101,6 +103,7 @@ export default function App() {
             <Route path="/practice/syllabus/:subject/:chapter" element={<Syllabus />} />
             <Route path="/tutor" element={<Navigate to="/ai" replace />} />
             <Route path="/ai" element={<Tutor />} />
+            <Route path="/mama" element={teacher ? <Navigate to="/" replace /> : <MamaChat />} />
             <Route path="/class" element={<ClassView />} />
             <Route path="/teachers" element={<TeachersRoom />} />
             <Route path="/boxes" element={<Boxes />} />
@@ -109,6 +112,7 @@ export default function App() {
         </Suspense>
       </div>
       <SoundWatcher />
+      {!teacher && <MamaWatcher />}
       <Nav />
     </div>
   );
