@@ -319,6 +319,11 @@ export const skyRemove = (id: string) => must(db.rpc("sky_remove", { k: id }));
 
 /** "@মামা …" in a group (update 15). The database decides whether Mama may answer there. */
 export async function callMama(chatId: string, kind: string) { await db.rpc("call_mama", { chat: chatId, what: kind }); }
+/** "@মামা kemon acho": one of his conversation topics, by name only (update 19). Before update 19, a plain hello. */
+export async function callMamaTalk(chatId: string, topic: string) {
+  const { error } = await db.rpc("call_mama_talk", { chat: chatId, topic });
+  if (error) await callMama(chatId, "hi");
+}
 /** Opening a friends/study group: Mama says what's due (hello, welcome, birthdays, a quiet nudge). */
 export async function mamaDaily(chatId: string) { await db.rpc("mama_daily", { chat: chatId }); }
 export async function report(messageId: string) {

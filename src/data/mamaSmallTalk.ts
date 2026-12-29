@@ -126,7 +126,7 @@ export const TALK: Talk[] = [
     ["শুইনা খুশি হইলাম, মামা! এই খুশিতে আরেক কাপ চা। ☕", "Glad to hear it! Another cup to celebrate. ☕"],
     ["এইতো চাই! এমনই থাকো।", "That's what I like to hear! Stay that way."],
   ]),
-  T("doing", ["ki koro", "ki korteso", "ki korcho", "ki korchen", "কী করো", "কি করো", "কী করতেছো", "কী করছো", "কি করছো", "what are you doing", "what r u doing", "wyd", "what you doing"], [
+  T("doing", ["ki koro", "ki koren", "ki korten", "ki korteso", "ki korcho mama", "কী করেন", "কি করেন", "ki korcho", "ki korchen", "কী করো", "কি করো", "কী করতেছো", "কী করছো", "কি করছো", "what are you doing", "what r u doing", "wyd", "what you doing"], [
     ["চা বানাইতেছি আর তোমার অপেক্ষা করতেছি, মামা! তুমি কী করো?", "Making tea and waiting for you! What are you up to?"],
     ["কেটলিতে পানি ফুটতেছে, রেডিওতে গান বাজতেছে। আর তুমি?", "The kettle's boiling and the radio's on. And you?"],
   ]),
@@ -137,11 +137,15 @@ export const TALK: Talk[] = [
   ], { chips: [{ label: { bn: "🧩 ধাঁধা", en: "🧩 A riddle" }, value: "riddle" }, { label: { bn: "😄 কৌতুক", en: "😄 A joke" }, value: "joke" }] }),
 
   // ---- about Mama ----
-  T("name", ["tomar nam", "apnar nam", "তোমার নাম", "আপনার নাম", "your name", "ur name", "who r u", "nam ki", "নাম কী", "নাম কি"], [
+  T("name", ["tomar nam", "apnar nam", "তোমার নাম", "আপনার নাম", "your name", "ur name", "who r u", "who are you", "who are u", "ke tumi", "কে তুমি", "tumi ke", "তুমি কে", "nam ki", "নাম কী", "নাম কি"], [
     ["আমার নাম? সবাই 'মামা' ডাকে। আসল নাম ভুইলা গেছি, হা হা! তুমি আমারে মামাই ডাইকো।", "My name? Everyone calls me 'Mama'. I've forgotten my real one, ha! Just call me Mama."],
   ]),
   T("age", ["tomar boyosh", "বয়স কত", "boyosh koto", "how old are you", "your age", "boyos koto"], [
     ["বয়স? টং-এর বয়স যত, আমারও তত! চুল পাকছে, কিন্তু মন এখনো কলেজের ছাত্রের মতো। 😄", "My age? As old as the stall! The hair's grey, but my heart's still a college student's. 😄"],
+  ]),
+  T("sawyou", ["dekhlam tomare", "tomare dekhlam", "tomake dekhlam", "তোমারে দেখলাম", "তোমাকে দেখলাম", "saw you", "i saw you", "seen you", "dekhechi tomake"], [
+    ["আমারে দেখছো? হা হা, আমি তো টং ছাইড়া এক পা-ও যাই না! নিশ্চয় আমার মতো গোঁফওয়ালা কোনো মামা। 😄", "You saw me? Ha ha, I never leave the stall! Must have been another moustached Mama. 😄"],
+    ["কোথায় দেখলা? আমি তো সারাদিন কেটলির পাশে! তোমার চোখে চায়ের ধোঁয়া লাগছে মনে হয়, হা হা।", "Where? I'm by my kettle all day! Must have been the tea steam in your eyes, ha."],
   ]),
   T("whomade", ["ke banaise", "কে বানাইছে", "কে বানিয়েছে", "who made you", "who created you", "who built you", "tomake ke"], [
     ["আমারে বানাইছে টং-এর টিম, তোমাদের জন্য। আমি এই অ্যাপের মামা!", "The টং team made me, for all of you. I'm this app's Mama!"],
@@ -364,6 +368,36 @@ export function smallTalk(raw: string, ctx: Ctx): { score: number; id?: string; 
   if (!best) return { score: 0 };
   const s = choose(best.talk);
   return { score: best.score, id: best.talk.id, say: typeof s === "function" ? s(ctx) : s, chips: best.talk.chips, link: best.talk.link };
+}
+
+// ---------- in group chats ----------
+/** Everyday talk Mama would rather have in private (sad, scared, someone bothering them): he invites them to his chat. */
+const PRIVATE = ["mon kharap", "মন খারাপ", "sad", "depress", "lonely", "একা", "kanna", "কান্না", "bachte chai na", "বাঁচতে চাই না", "suicide", "আত্মহত্যা",
+  "birokto", "বিরক্ত", "blackmail", "ব্ল্যাকমেইল", "harass", "humki", "হুমকি", "bully", "breakup", "ব্রেকআপ", "bokse", "বকছে"];
+const UNKNOWN: Bi[] = [
+  { bn: "তাই নাকি, মামা! হা হা। আরো বলো, শুনতেছি। ☕", en: "Is that so! Ha ha. Tell me more, I'm listening. ☕" },
+  { bn: "হুম হুম, বুঝছি। গল্প জমুক, আমি চা বানাইতেছি! ☕", en: "Mm-hmm, I see. Keep chatting, I'll make the tea! ☕" },
+  { bn: "আরে বাহ! এই নিয়া সবাই কী বলো?", en: "Oh nice! What does everyone else think?" },
+  { bn: "মামা সব শোনে, সব মনে রাখে না, হা হা! আবার বলো তো?", en: "Mama hears everything but remembers little, ha! Say it again?" },
+  { bn: "হা হা, তোমরা আছো বইলাই টং জমজমাট! 😄", en: "Ha ha, you lot keep this stall lively! 😄" },
+];
+/** "@মামা …" in a group: which of his topics fits. Only the topic's name goes to the database, never words. */
+export function groupTopic(text: string): string {
+  const raw = text.replace(/@(মামা|mama)/gi, " ");
+  const t = normTalk(raw);
+  if (PRIVATE.some((w) => hit(t, w))) return "private";
+  const r = smallTalk(raw, { name: "", now: new Date() });
+  return r.score > 0 && r.id && r.id !== "calc" ? r.id : "unknown";
+}
+/** A group message of kind "talk", in the reader's language (the same topic reads the same way on every phone). */
+export function talkInGroup(topic: string, i: number, name: string, lang: "bn" | "en", at = Date.now()): string {
+  const bn = lang === "bn";
+  if (topic === "private") return bn ? `${name || "মামা"}, এইটা নিয়া আমার সাথে আলাদা কইরা কথা বলো, শুধু তুমি আর আমি। চ্যাটে "মামা" খুইলা লিখো। ☕` : `${name || "Friend"}, let's talk about that just between us: open "Mama" in your chats and write to me. ☕`;
+  if (topic === "riddle") { const q = RIDDLES[i % RIDDLES.length]; return `🧩 ${q.q[lang]}\n\n${bn ? "উত্তর" : "Answer"}: ${q.a[lang]}`; }
+  const talk = TALK.find((x) => x.id === topic);
+  if (!talk) return UNKNOWN[i % UNKNOWN.length][lang];
+  const s = talk.says[i % talk.says.length];
+  return (typeof s === "function" ? s({ name, now: new Date(at) }) : s)[lang]; // the time/date as it was when he said it
 }
 
 let riddleN = Math.floor(Math.random() * 100);

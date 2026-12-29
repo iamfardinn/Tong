@@ -10,6 +10,7 @@ import type { Chat, ClassExam, FeePayment, FeePlan, GroupType, HelpRequest, Mess
 import type { Box } from "./boxes";
 import { DEFAULT_SOUND, type SoundPrefs } from "../sound";
 import { mamaCall, mamaPlace } from "./mamaGroup";
+import { groupTopic } from "./mamaSmallTalk";
 import { demoKhata, type KhataEntry, type KhataItem } from "./khata";
 import * as sample from "./sample";
 
@@ -444,13 +445,17 @@ function useStoreState() {
       }
       setS((p) => ({ ...p, messages: [...p.messages, m], me: pts && p.me ? { ...p.me, chaPoints: (p.me.chaPoints ?? 0) + pts } : p.me }));
       // "@মামা …" in a group he may speak in: the database answers live; the demo answers here
-      const call = mamaCall(text);
+      let call = mamaCall(text);
+      // a plain "@মামা kemon acho": one of his conversation topics (only its name goes to the database)
+      const topic = call ? groupTopic(text) : "";
+      if (call && topic === "private") call = "hi";
       const chat = s.chats.find((c) => c.id === chatId);
       const place = call && !m.anon ? mamaPlace(chat, !!chat?.memberIds.some((id) => userOf(id)?.role === "teacher")) : null;
-      if (IS_LIVE) void flush([m]).then(() => (place ? live().then((L) => L.callMama(chatId, call!)) : undefined)).catch(() => {});
+      const talk = call === "hi";
+      if (IS_LIVE) void flush([m]).then(() => (place ? live().then((L) => (talk ? L.callMamaTalk(chatId, topic) : L.callMama(chatId, call!))) : undefined)).catch(() => {});
       else if (place) {
         const name = s.me.name;
-        setTimeout(() => setS((p) => ({ ...p, messages: [...p.messages, { id: uid(), chatId, authorId: "mama", text: "", at: Date.now(), status: "sent", mama: { k: call!, n: name, i: Math.floor(Math.random() * 1000) } }] })), 900);
+        setTimeout(() => setS((p) => ({ ...p, messages: [...p.messages, { id: uid(), chatId, authorId: "mama", text: "", at: Date.now(), status: "sent", mama: talk ? { k: "talk", t: topic, n: name, i: Math.floor(Math.random() * 1000) } : { k: call!, n: name, i: Math.floor(Math.random() * 1000) } }] })), 900);
       }
       if (!asksAi(text) || !navigator.onLine) return;
       // the AI only reads messages that call it by name

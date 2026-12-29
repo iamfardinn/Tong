@@ -4,9 +4,10 @@
 // Where: friends/study groups (he also posts on his own there) and the open lounge (only when called).
 // Never in anonymous rooms, coaching/class/teacher groups or one-to-one chats.
 import type { Bi, Chat } from "./types";
+import { talkInGroup } from "./mamaSmallTalk";
 
-export type MamaKind = "hello" | "hi" | "tea" | "question" | "joke" | "who" | "help" | "welcome" | "bday" | "quiet";
-export interface MamaMsg { k: MamaKind; n?: string; i?: number }
+export type MamaKind = "hello" | "hi" | "tea" | "question" | "joke" | "who" | "help" | "welcome" | "bday" | "quiet" | "talk";
+export interface MamaMsg { k: MamaKind; n?: string; i?: number; t?: string } // t: a conversation topic (talk)
 
 /** Kinds anyone can ask for with "@মামা …". */
 export const CALLS: MamaKind[] = ["hi", "tea", "question", "joke", "who", "help"];
@@ -55,11 +56,12 @@ const JOKES: Bi[] = [
 const pick = <T,>(list: T[], i = 0) => list[Math.abs(i) % list.length];
 
 /** Mama's words for a group message, in one language. */
-export function mamaText(m: MamaMsg, lang: "bn" | "en"): string {
+export function mamaText(m: MamaMsg, lang: "bn" | "en", at = Date.now()): string {
   const bn = lang === "bn";
   const n = m.n ?? (bn ? "কেউ একজন" : "Someone");
   switch (m.k) {
     case "hello": return bn ? "নতুন আড্ডা! আমি মামা, এই টং-এর মালিক। কিছু লাগলে \"@মামা\" লিখো: চা, প্রশ্ন, কৌতুক, কে কে আসবা... সব আছে। ☕" : "A new hangout! I'm Mama, I run this stall. Write \"@mama\" any time: tea, a question, a joke, who's coming... ☕";
+    case "talk": return talkInGroup(m.t ?? "", m.i ?? 0, m.n ?? "", lang, at);
     case "hi": return bn ? `কী খবর ${n}? মামা হাজির! চা দিমু? ☕` : `Hey ${n}! Mama's here. Tea? ☕`;
     case "tea": return bn ? `☕☕☕ ${n} সবার জন্য চা অর্ডার দিছে! কড়া লিকার, গরম গরম। আড্ডা জমুক!` : `☕☕☕ ${n} ordered tea for everyone! Strong and hot. Let the adda begin!`;
     case "question": return (bn ? "মামার প্রশ্ন: " : "Mama's question: ") + pick(GROUP_QUESTIONS, m.i)[lang];
@@ -77,10 +79,10 @@ export function mamaCall(text: string): MamaKind | null {
   const t = text.toLowerCase();
   if (!/@(মামা|mama)\b|@মামা/.test(t)) return null;
   const rest = t.replace(/@(মামা|mama)/g, " ");
-  if (/চা|cha\b|tea|chai/.test(rest)) return "tea";
+  if (/(^|\s)(চা|cha|tea|chai)(\s|$|\?|!)|চা দাও|cha dao|tea for/.test(rest) && !/\b(chai na|cha na)\b/.test(rest)) return "tea";
   if (/প্রশ্ন|proshno|question|q\b|quiz/.test(rest)) return "question";
   if (/কৌতুক|জোক|হাসা|koutuk|joke|funny|hasao/.test(rest)) return "joke";
-  if (/কে কে|কারা|আসবা|আসবে|যাবা|ke ke|kara|asba|jaba|who|coming|plan/.test(rest)) return "who";
+  if (/কে কে|কারা|আসবা|আসবে|যাবা|ke ke|kara|asba|jaba|who'?s coming|who is coming|who all|who will come|who wants|coming\b|plan\b/.test(rest)) return "who";
   if (/সাহায্য|কী পারো|কি পারো|help|ki paro|what can/.test(rest)) return "help";
   return "hi";
 }

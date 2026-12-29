@@ -53,7 +53,7 @@ export interface Message {
   quizId?: string;                       // an MCQ dropped in the chat
   answers?: Record<string, number>;      // quiz: user id → option index
   anon?: boolean;                        // sent anonymously: everyone sees "Anonymous"
-  mama?: { k: string; n?: string; i?: number }; // from টং-এর মামা (authorId "mama"): words come from data/mamaGroup.ts
+  mama?: { k: string; n?: string; i?: number; t?: string }; // from টং-এর মামা (authorId "mama"): words come from data/mamaGroup.ts
 }
 
 /** The file itself lives in the media store (data/media.ts); messages only point to it. */

@@ -42,7 +42,7 @@ export function usePreview() {
   const bn = lang === "bn";
   return (m: Message): string => {
     if (m.deleted) return bn ? "মেসেজ মুছে ফেলা হয়েছে" : "Message deleted";
-    if (m.mama) return mamaText(m.mama as MamaMsg, lang);
+    if (m.mama) return mamaText(m.mama as MamaMsg, lang, m.at);
     if (m.text) return m.text;
     if (m.media) return { photo: bn ? "📷 ছবি" : "📷 Photo", voice: bn ? "🎤 ভয়েস মেসেজ" : "🎤 Voice message", file: `📄 ${m.media.name}` }[m.media.kind];
     if (m.noteId) return `📒 ${notes.find((n) => n.id === m.noteId)?.title ?? (bn ? "নোট" : "Note")}`;
@@ -153,7 +153,7 @@ export function Bubble({ m, first, group, onMenu, onQuote }: { m: Message; first
         {m.noteId && <NoteCard id={m.noteId} />}
         {m.quizId && <QuizCard m={m} />}
         {m.sticker && <button className="stick" aria-label={preview(m)} onClick={() => setBig(!big)}>{who === "word" ? <WordSticker key={String(big)} n={Number(mood)} /> : <Mascot key={String(big)} who={who as Who} mood={mood as Mood} size={132} className={big ? "hop" : undefined} />}</button>}
-        {m.mama ? <span className="body" lang={lang === "bn" ? "bn" : undefined}>{mamaText(m.mama as MamaMsg, lang)}</span>
+        {m.mama ? <span className="body" lang={lang === "bn" ? "bn" : undefined}>{mamaText(m.mama as MamaMsg, lang, m.at)}</span>
           : m.text && <span className="body" lang={isBn(m.text) ? "bn" : undefined}><Rich text={m.text} /></span>}
         <span className={`meta${m.status === "queued" ? " queued" : ""}`}>
           {mine && m.anon && <span className="anon-tag"><Mask />{lang === "bn" ? "বেনামে" : "Anonymous"}</span>}

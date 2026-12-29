@@ -25,10 +25,10 @@ can pick up without the earlier conversation.
 - SQL in `supabase/`, run by hand in the Supabase SQL Editor, in order:
   `schema.sql` → `002_anonymous_rooms.sql` → `003_profile_themes.sql` →
   `004_scrapbook_default.sql` → `005_personal_profiles.sql` → `006_logins_and_teachers.sql` →
-  `007_class_and_syllabus.sql` → `008_contacts_teachers_files.sql` → `009_teacher_tools.sql` → `010_study_data.sql` → `011_cha_points.sql` → `012_teacher_pack.sql` → (13: the reviewer's security file, not in the repo yet) → `014_birthdays.sql` → `015_mama_in_groups.sql` → `016_khata_and_sky.sql` → `017_mama_call_fix.sql` → `018_sky_all_day.sql`.
+  `007_class_and_syllabus.sql` → `008_contacts_teachers_files.sql` → `009_teacher_tools.sql` → `010_study_data.sql` → `011_cha_points.sql` → `012_teacher_pack.sql` → (13: the reviewer's security file, not in the repo yet) → `014_birthdays.sql` → `015_mama_in_groups.sql` → `016_khata_and_sky.sql` → `017_mama_call_fix.sql` → `018_sky_all_day.sql` → `019_mama_talks_in_groups.sql`.
   1–12 and 14–16 are run (15 and 16 tested on the live site with two test students, 29 Dec 2026). 13 is not in the repo yet.
   18 is run (live test 29 Dec: posting at 4 pm, likes, face refused). 17 was handed over with 18; if "@মামা" right after
-  Mama's own hello in a new group gets no answer, 17 isn't run yet. 18 is safe to run twice.
+  Mama's own hello in a new group gets no answer, 17 isn't run yet. 18 is safe to run twice. **19 is written, not run yet** (Mama chatting in groups).
 - Accounts = **email + password** (`src/data/auth.ts`, `live.ts`). Two portals: students sign up or
   log in on the main page; **teachers log in at `/teacher`**, which turns away non-teachers.
   New profiles are always students (**17+, enforced by the database too**). Only the owner makes
@@ -209,6 +209,13 @@ can pick up without the earlier conversation.
   Limits: one call per 10 s and 40 a day per chat. Mama messages earn nobody points. Tested on a local Postgres with
   updates 1–15 loaded (fake-Mama insert, outsiders, coaching group, anon room, birthdays, once-only, quiet nudge).
   If update 13 (security) replaces `private.on_message`, Mama still works: his guard is a separate trigger.
+- **He chats in groups too** (update 19, owner's screenshot: every "@mama …" got the same hello): "@মামা kemon acho / ki
+  koren / tumi ki biye korso / koyta baje / ekta dhadha" → the phone picks one of his everyday-talk topics
+  (`groupTopic`) and calls `call_mama_talk(chat, topic)` with **only the topic's name** (checked `^[a-z0-9]{1,24}$`);
+  the message is `{k:"talk", t, n, i}` and every phone renders it from `mamaSmallTalk.ts` in its own language, with the
+  time/date as of the message. Sad/scared/"someone bothers me" words → topic "private": he invites them to his private
+  chat instead of answering in front of the group. Unknown → a few friendly varied replies. 4-second limit for talk.
+  Before update 19 the app falls back to the plain hello. Fixed actions (tea, question, joke, who's coming, help) unchanged.
 - **Anonymous rooms**: only a pinned kind note (`MamaAnonNote`: be kind, report/block, helpline). He never reads or
   answers anonymous messages.
 - Demo: the friends group "আড্ডা গ্যাং" (quiet for 12 days, Nadia's birthday) shows him in action.
