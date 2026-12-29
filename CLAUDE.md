@@ -26,7 +26,7 @@ can pick up without the earlier conversation.
   `schema.sql` → `002_anonymous_rooms.sql` → `003_profile_themes.sql` →
   `004_scrapbook_default.sql` → `005_personal_profiles.sql` → `006_logins_and_teachers.sql` →
   `007_class_and_syllabus.sql` → `008_contacts_teachers_files.sql` → `009_teacher_tools.sql` → `010_study_data.sql` → `011_cha_points.sql` → `012_teacher_pack.sql` → (13: the reviewer's security file, not in the repo yet) → `014_birthdays.sql`.
-  1–11 are confirmed run. Check 12 and 14 before relying on them (the app copes without them: it just skips those parts).
+  1–12 and 14 are confirmed run (checked on the live site, 29 Dec 2026). 13 is not in the repo yet.
 - Accounts = **email + password** (`src/data/auth.ts`, `live.ts`). Two portals: students sign up or
   log in on the main page; **teachers log in at `/teacher`**, which turns away non-teachers.
   New profiles are always students (**17+, enforced by the database too**). Only the owner makes
@@ -249,8 +249,7 @@ low-data mode, Banglish→Bangla typing, festival themes, voice rooms, safety co
 ## Where we left off (27 Dec 2026), read this first in a new session
 The owner now works with Claude Code **on their own PC**, in `C:\Users\SUJON\Downloads\tong-app` (Windows).
 Earlier work happened in a cloud session; everything it built is in this repo and in the sections above.
-- **Database:** updates 1–11 are run. **Update 12 (`supabase/012_teacher_pack.sql`) is written but NOT run** yet:
-  until it is, attendance, rolls, homework, syllabus progress and office hours don't save on the live site.
+- **Database:** updates 1–12 and 14 are run (confirmed 29 Dec 2026 from the live site's own requests).
 - **Update 13 (security fixes)** exists only as a file the owner received from a reviewer
   (`013_security_fixes.sql`, not in this repo). Before it is run: test it on a local Postgres copy, check it
   against the app (it hides `chat_members.joined_at`, limits column reads on `chats`, and makes anonymous
