@@ -5,9 +5,10 @@ import { Link } from "react-router-dom";
 import { clockTime, useBi, useLang } from "../i18n";
 import { useStore } from "../data/store";
 import { CITIES } from "../data/profile";
-import { PER_DAY, likeSky, loadWall, postSky, postedToday, removeSky, reportSky, type Sky as SkyT, type SkySlot } from "../data/sky";
+import { PER_DAY, markSkiesSeen, likeSky, loadWall, postSky, postedToday, removeSky, reportSky, type Sky as SkyT, type SkySlot } from "../data/sky";
 import { checkSky } from "../data/skyCheck";
 import { MamaFace } from "../components/Mama";
+import { SkyWindow } from "../components/SkyWindow";
 
 const SLOT: Record<SkySlot, { bn: string; en: string; icon: string }> = {
   morning: { bn: "সকালের আকাশ", en: "Morning sky", icon: "🌤️" },
@@ -28,7 +29,7 @@ export default function Sky() {
   const pick = useRef<HTMLInputElement>(null);
 
   const refresh = () => loadWall().then(setFeed, () => setFeed([]));
-  useEffect(() => { void refresh(); const t = setInterval(() => void refresh(), 60_000); return () => clearInterval(t); }, []);
+  useEffect(() => { markSkiesSeen(); void refresh(); const t = setInterval(() => void refresh(), 60_000); return () => clearInterval(t); }, []);
   if (!me) return null;
   const left = Math.max(0, PER_DAY - postedToday(me.id));
 
@@ -71,7 +72,7 @@ export default function Sky() {
     <main className="sky">
       <header className="chat-bar sky-bar">
         <Link to="/" className="back" aria-label={bn ? "ফিরে যাও" : "Back"}>‹</Link>
-        <span className="chat-who"><span className="khata-ico" aria-hidden="true">🌅</span>
+        <span className="chat-who"><SkyWindow size={44} />
           <span><h1>{bn ? "আকাশ দেখো" : "Same Sky"}</h1><small>{bn ? "সারা দেশের আকাশ · কারো নাম দেখায় না" : "Skies from all over · no names shown"}</small></span>
         </span>
         <button className="btn sky-post" disabled={!!step || left === 0} onClick={() => pick.current?.click()}>{step === "checking" ? (bn ? "দেখতেছি…" : "Checking…") : step === "sending" ? (bn ? "পাঠাইতেছি…" : "Sending…") : bn ? "📷 আকাশ দাও" : "📷 Post"}</button>
@@ -92,7 +93,7 @@ export default function Sky() {
         {feed?.map((s) => (
           <li key={s.id} className="sky-post-card">
             <div className="sky-head">
-              <span>{SLOT[s.slot]?.icon ?? "☁️"} <b>{place(s.division)}</b>{s.mine && <i className="sky-mine">{bn ? "আমার" : "Mine"}</i>}</span>
+              <span className="sky-who"><SkyWindow size={28} slot={s.slot} /> <b>{place(s.division)}</b>{s.mine && <i className="sky-mine">{bn ? "আমার" : "Mine"}</i>}</span>
               <button className="linkish" onClick={() => setMenu(s)} aria-label={bn ? "আরো" : "More"}>⋯</button>
             </div>
             <img src={s.url} alt={`${tx(SLOT[s.slot] ?? SLOT.day)}, ${place(s.division)}`} loading="lazy" onDoubleClick={() => !s.liked && like(s)} />

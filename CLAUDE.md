@@ -213,8 +213,12 @@ can pick up without the earlier conversation.
   ("Nadia wrote that you owe her… true?"). Notebook look (ruled paper, red margin, Atma font).
 - **আকাশ দেখো** (`/sky`, `src/screens/Sky.tsx`, `src/data/sky.ts`, updates 16 + 18). **Changed by the owner (29 Dec):
   open all day, for everyone (teachers too), as an Instagram-style feed**: up to 5 photos a day each, last 7 days,
-  ❤️ likes (count only; `private.sky_likes`, `sky_like()`), labelled morning/day/sunset/night. A round 🌅 button sits
-  next to ☕ Levels on the Chats screen (icons only under 480 px). **Sky-only check on the phone, no API**
+  ❤️ likes (count only; `private.sky_likes`, `sky_like()`), labelled morning/day/sunset/night. Photos are shown whole
+  (not cropped). **Its sign is `SkyWindow`** (`src/components/SkyWindow.tsx`, owner asked for something unique, not an
+  emoji): a round barred window showing the sky as it is now in Bangladesh (morning/day/sunset/night, sun or moon and
+  stars, drifting cloud, bird, rooftops and a palm), as a glowing button next to the Chats search box, with a red dot
+  when others posted since your last look (`freshSkies`, checked at most every 5 min). Filter pills size by the list
+  column (container query), so the laptop split view fits. **Sky-only check on the phone, no API**
   (`src/data/skyCheck.ts`): colour + smoothness of the top of the photo, pure-white (paper/screens) and row-flip
   (lined pages, text) rules, skin rule for faces; tuned on 53 photos (OpenCV samples, SkyAR skies, app screenshots,
   a notes page, a meme; 52/53 in the browser, the miss is a hazy aerial shot). It can be fooled (a blue wall), so

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { authMessage, changePassword } from "../data/auth";
 import { MamaFace, useMamaOn } from "../components/Mama";
+import { SkyWindow } from "../components/SkyWindow";
 import { Link } from "react-router-dom";
 import { AVATARS, BATCHES, CITIES, INTERESTS, MAX_INTERESTS, MONTHS, STATUSES, daysIn } from "../data/profile";
 import { useBi, useLang } from "../i18n";
@@ -33,7 +34,7 @@ export default function Profile() {
       {(
         <div className="fun-links">
           {me.role !== "teacher" && <Link to="/khata" className="cha-link"><span aria-hidden="true">📒</span><span><b>{bn ? "ধার-বাকি খাতা" : "The udhar book"}</b><small>{bn ? "বন্ধুদের সাথে চা-সিঙ্গারার হিসাব" : "Who owes whom a tea or a singara"}</small></span><span aria-hidden="true">›</span></Link>}
-          <Link to="/sky" className="cha-link"><span aria-hidden="true">🌅</span><span><b>{bn ? "আকাশ দেখো" : "Same Sky"}</b><small>{bn ? "সারা দেশের আকাশের ছবি, যেকোনো সময়" : "Sky photos from all over the country, any time"}</small></span><span aria-hidden="true">›</span></Link>
+          <Link to="/sky" className="cha-link"><SkyWindow size={30} /><span><b>{bn ? "আকাশ দেখো" : "Same Sky"}</b><small>{bn ? "সারা দেশের আকাশের ছবি, যেকোনো সময়" : "Sky photos from all over the country, any time"}</small></span><span aria-hidden="true">›</span></Link>
         </div>
       )}
       {me.role !== "teacher" && (() => { const l = levelOf(me.chaPoints); return (

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useBi, useLang } from "../i18n";
 import type { Bi, GroupType, User } from "../data/types";
@@ -11,6 +11,8 @@ import { Mask } from "../components/Bubble";
 
 import { levelOf } from "../data/karma";
 import { MamaCard } from "../components/Mama";
+import { SkyWindow } from "../components/SkyWindow";
+import { freshSkies } from "../data/sky";
 const ChaIntro = lazy(() => import("./Levels").then((m) => ({ default: m.ChaIntro })));
 
 export default function Chats({ anon = false }: { anon?: boolean }) {
@@ -20,6 +22,8 @@ export default function Chats({ anon = false }: { anon?: boolean }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [adding, setAdding] = useState(false);
+  const [fresh, setFresh] = useState(0); // new skies since my last look
+  useEffect(() => { if (!anon) void freshSkies().then(setFresh); }, [anon]);
   const filters: [Filter, string][] = [["all", bn ? "সব" : "All"], ["unread", bn ? "না পড়া" : "Unread"], ["groups", bn ? "গ্রুপ" : "Groups"]];
 
   return (
@@ -34,12 +38,14 @@ export default function Chats({ anon = false }: { anon?: boolean }) {
         </div>
       )}
       <div className="chats-find">
-        <input className="field" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={bn ? "চ্যাট বা মেসেজ খোঁজো" : "Search chats and messages"} aria-label={bn ? "চ্যাট খোঁজো" : "Search chats"} />
+        <div className="find-row">
+          <input className="field" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={bn ? "চ্যাট বা মেসেজ খোঁজো" : "Search chats and messages"} aria-label={bn ? "চ্যাট খোঁজো" : "Search chats"} />
+          {!anon && <Link to="/sky" className="sky-door" aria-label={fresh ? (bn ? `আকাশ দেখো: ${fresh}টা নতুন আকাশ` : `Same Sky: ${fresh} new skies`) : bn ? "আকাশ দেখো" : "Same Sky"} title={bn ? "আকাশ দেখো" : "Same Sky"}><SkyWindow size={44} fresh={fresh > 0} /></Link>}
+        </div>
         {me?.schoolId && !anon && (
           <div className="chats-filter" role="group" aria-label={bn ? "বাছাই" : "Filter"}>
             {filters.map(([k, label]) => <button key={k} aria-pressed={filter === k} onClick={() => setFilter(k)}>{label}</button>)}
             <Link to="/levels" className="levels-btn" aria-label={bn ? "চা-পয়েন্ট ও লেভেল" : "Cha points & levels"}>{me?.role === "teacher" ? "☕" : levelOf(me?.chaPoints).icon}<span className="pill-word"> {bn ? "লেভেল" : "Levels"}</span></Link>
-            <Link to="/sky" className="levels-btn sky-btn" aria-label={bn ? "আকাশ দেখো" : "Same Sky"}>🌅<span className="pill-word"> {bn ? "আকাশ" : "Sky"}</span></Link>
           </div>
         )}
       </div>

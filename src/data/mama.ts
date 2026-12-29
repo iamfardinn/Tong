@@ -111,7 +111,7 @@ export function mamaTips(x: MamaInput): MamaTip[] {
   // 0b. A friend wrote me in the udhar book: right or not?
   for (const k of x.khataAsks ?? []) tips.push({ id: `khata-${k.id}`, say: { bn: `${k.from} খাতায় লিখছে: তুমি তারে ${k.what.bn} দিবা। ঠিক নাকি, মামা?`, en: `${k.from} wrote in the udhar book that you owe them ${k.what.en}. True?` }, action: { label: { bn: "📒 খাতা দেখো", en: "📒 Open the book" }, to: "/khata" } });
   // 0c. Sky time
-  if (x.skyOpen) tips.push({ id: `sky-${dateKey(now)}-${now.getHours() < 12 ? "am" : "pm"}`, say: { bn: "আকাশ দেখো, মামা! এখন সারা দেশ আকাশের ছবি দিতেছে। তোমার জানালার আকাশটা কেমন?", en: "Look up! Right now the whole country is sharing the sky. What does yours look like?" }, action: { label: { bn: "🌅 আকাশ দেখো", en: "🌅 Same Sky" }, to: "/sky" } });
+  if (x.skyOpen) tips.push({ id: `sky-${dateKey(now)}-${now.getHours() < 12 ? "am" : "pm"}`, say: { bn: "আকাশ দেখো, মামা! এখন সারা দেশ আকাশের ছবি দিতেছে। তোমার জানালার আকাশটা কেমন?", en: "Look up! Right now the whole country is sharing the sky. What does yours look like?" }, action: { label: { bn: "☁️ আকাশ দেখো", en: "☁️ Same Sky" }, to: "/sky" } });
 
   // 1. Exams in the student's own planner: kind words the day before and on the day.
   for (const e of x.exams) {

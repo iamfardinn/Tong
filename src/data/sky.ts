@@ -57,6 +57,17 @@ function demoWall(): Sky[] {
   return [...mine.map((m) => ({ ...m, likes: liked.includes(m.id) ? 1 : 0, liked: liked.includes(m.id) })), ...sample].sort((a, b) => b.at - a.at);
 }
 
+// ---------- new skies since my last look (for the dot on the sky window) ----------
+const SEEN_KEY = "tong-sky-seen";
+let cache: { at: number; skies: Sky[] } | null = null;
+export const markSkiesSeen = () => localStorage.setItem(SEEN_KEY, String(Date.now()));
+/** How many skies others posted since I last opened the feed (checked at most every 5 minutes). */
+export async function freshSkies(): Promise<number> {
+  if (!cache || Date.now() - cache.at > 5 * 60_000) cache = { at: Date.now(), skies: await loadWall().catch(() => []) };
+  const seen = Number(localStorage.getItem(SEEN_KEY) ?? 0);
+  return cache.skies.filter((s) => !s.mine && s.at > seen).length;
+}
+
 // ---------- both ----------
 export async function loadWall(): Promise<Sky[]> {
   if (!IS_LIVE) return demoWall();
